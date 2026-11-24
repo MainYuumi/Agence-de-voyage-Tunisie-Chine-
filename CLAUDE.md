@@ -23,16 +23,24 @@ Idée directrice : le visiteur pousse une porte bleue cloutée et entre dans la
 Tunisie. Chaque section est une nouvelle porte, une ruelle, un patio.
 
 Thème : Sidi Bou Saïd. Murs blanchis à la chaux, portes bleues cloutées,
-moucharabiehs et cages à oiseaux bleues, bougainvilliers, céramique de Nabeul.
+moucharabiehs et cages à oiseaux bleues, jasmin tunisien, céramique de Nabeul.
 Thème clair, plus coloré et vivant, toujours haut de gamme.
+
+Végétal : jasmin tunisien (`components/sbs/Jasmine.tsx`), pas de bougainvillier.
+Petites fleurs blanches en étoile à 5 pétales fins, centre jaune pâle très discret,
+quelques boutons fermés légèrement rosés, feuilles vert foncé, grappes fines et
+légères. Les pétales ont un liseré gris-bleu très fin pour rester lisibles sur
+le blanc chaux. Détail décoratif : le machmoum (bouquet de jasmin) au pied de
+la fenêtre du hero.
 
 Palette :
 - blanc chaux `#FBFCFD`
 - bleu Sidi Bou Saïd `#0F5BA7`
 - bleu profond `#0B3D6E`
 - bleu ciel `#6FB3E8`
-- rose bougainvillier `#D63A7A`
 - jaune céramique `#F2B33D` (accents rares)
+- couleurs du jasmin, réservées au dessin des fleurs : blanc `#FFFFFF`, liseré `#B9C8D8`,
+  cœur `#F3E6A6`, boutons rosés `#E9B7C6`, feuilles `#2E5A3A`
 
 Expérience 3D (CSS 3D transforms + Framer Motion, Three.js seulement si nécessaire) :
 - Intro : une grande porte bleue cloutée en SVG détaillé (arc, clous en motifs,
@@ -41,7 +49,7 @@ Expérience 3D (CSS 3D transforms + Framer Motion, Three.js seulement si nécess
   désactivée si `prefers-reduced-motion`.
 - Cartes de circuits en forme de portes : au survol, la porte s’entrouvre en 3D
   et laisse voir la photo du lieu.
-- Hero et sections avec parallaxe en plusieurs couches (mur, bougainvillier,
+- Hero et sections avec parallaxe en plusieurs couches (mur, jasmin,
   ciel) qui suit la souris et le scroll.
 - Séparateurs de sections en motifs de céramique SVG.
 - Une cage à oiseaux de Sidi Bou Saïd en SVG animé comme élément signature
@@ -55,8 +63,13 @@ avec glisser et clavier, section de défilement horizontal pour les expériences
 - Pas de dégradés violets, pas de glassmorphism.
 - Performances : animations sur `transform` / `opacity` uniquement.
 - Accessibilité (contrastes AA, focus visible, clavier, `prefers-reduced-motion`), 3 langues.
-- Le rose bougainvillier et le bleu ciel sont des couleurs d’accent et de décor :
-  pas de petit texte dans ces couleurs (contraste insuffisant).
+- Le bleu ciel et le jaune céramique sont des couleurs de décor : pas de petit texte
+  dans ces couleurs (contraste insuffisant sur le blanc chaux).
+- Défilement automatique (section expériences de l’accueil) : animation CSS en boucle
+  sur une liste dupliquée (copie `aria-hidden` et `inert`), pause au survol et au focus,
+  défilement manuel sans animation si `prefers-reduced-motion`.
+- La navbar est collante : `scroll-padding-top` sur `<html>` garantit qu’aucune ancre,
+  aucun focus clavier ni aucun titre ne passe dessous.
 
 Typographie : titres « Instrument Serif » (latin) / « Noto Serif SC » (chinois),
 texte « Manrope » (latin) / polices système chinoises (PingFang SC, Microsoft YaHei).

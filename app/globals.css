@@ -7,7 +7,6 @@
   --color-blue: #0f5ba7; /* Sidi Bou Saïd blue */
   --color-blue-deep: #0b3d6e;
   --color-sky: #6fb3e8; /* decorative only: too light for text */
-  --color-bougainvillea: #d63a7a; /* accent only: 4.3:1 on chaux, no small text */
   --color-ceramic: #f2b33d; /* rare accents */
   --color-studs: #16202c; /* door nails, wrought iron */
 
@@ -462,4 +461,65 @@ html[data-intro="1"] .door-intro {
 /* Leaflet tiles: cooler, lighter to sit on whitewash. */
 .leaflet-tile-pane {
   filter: grayscale(0.45) saturate(0.85) brightness(1.04);
+}
+
+/* ---------- Marquee (experiences on the home page) ---------- */
+.marquee {
+  overflow: hidden;
+  padding-block: 0.5rem 1.5rem;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, 75s) linear infinite;
+  will-change: transform;
+}
+/* Each copy ends with the same gap that separates its cards, so -50% is exactly one copy. */
+.marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  gap: 1.5rem;
+  padding-right: 1.5rem;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* No movement: a plain row the visitor scrolls by hand. */
+  .marquee {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+  .marquee-track {
+    animation: none;
+    padding-inline: 1.25rem;
+  }
+  .marquee-group > li {
+    scroll-snap-align: start;
+  }
+  .marquee-clone {
+    display: none;
+  }
+}
+
+/* ---------- Sticky header offset ---------- */
+/* Anchors, keyboard focus and scrollIntoView never land under the sticky header (h-16 / md:h-20). */
+/* Comfortable margin: titles also finish a 14px reveal slide after landing. */
+html {
+  scroll-padding-top: 6rem;
+}
+@media (min-width: 768px) {
+  html {
+    scroll-padding-top: 7.5rem;
+  }
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LazyMotion, domAnimation, m, useAnimationControls } from "framer-motion";
-import { Bougainvillea } from "./Bougainvillea";
+import { Jasmine } from "./Jasmine";
 import { DOUBLE_DOOR, DoorFrameSvg, DoorLeafSvg } from "./DoorArt";
 
 export const INTRO_STORAGE_KEY = "js-door-opened";
@@ -172,8 +172,8 @@ export function DoorIntro({ labels }: { labels: Labels }) {
             </div>
             {/* Doorstep. */}
             <div className="pointer-events-none absolute -bottom-3 left-[-4%] h-3 w-[108%] bg-plaster shadow-[0_1px_0_var(--color-rule)]" />
-            <Bougainvillea className="pointer-events-none absolute -left-[38%] -top-[14%] w-[80%]" seed={11} density={16} />
-            <Bougainvillea className="pointer-events-none absolute -right-[30%] top-[-6%] w-[52%]" seed={23} density={9} flip />
+            <Jasmine className="pointer-events-none absolute -left-[34%] -top-[12%] w-[74%]" seed={11} sprays={9} />
+            <Jasmine className="pointer-events-none absolute -right-[28%] top-[-4%] w-[50%]" seed={23} sprays={6} flip />
           </div>
 
           <p className="pointer-events-none absolute left-1/2 top-6 -translate-x-1/2 whitespace-nowrap font-serif text-xl text-blue-deep md:top-8 md:text-2xl">

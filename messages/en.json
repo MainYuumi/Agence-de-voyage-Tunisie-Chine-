@@ -145,7 +145,7 @@
     "experiencesEyebrow": "Experiences",
     "experiencesTitle": "Behind every door, someone",
     "experiencesLink": "All experiences",
-    "experiencesRegion": "Experiences, horizontal scroll"
+    "experiencesRegion": "Experiences, scrolling automatically (pauses on hover)"
   },
   "tours": {
     "metaTitle": "Private journeys in southern Tunisia",

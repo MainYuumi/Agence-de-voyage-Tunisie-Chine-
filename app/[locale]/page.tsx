@@ -3,7 +3,7 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { Bougainvillea } from "@/components/sbs/Bougainvillea";
+import { Jasmine } from "@/components/sbs/Jasmine";
 import { DoorCard } from "@/components/sbs/DoorCard";
 import { DoorIntro, INTRO_BOOT_SCRIPT } from "@/components/sbs/DoorIntro";
 import { ExperienceStrip } from "@/components/sbs/ExperienceStrip";
@@ -179,7 +179,7 @@ export default async function HomePage({ params }: Props) {
 
       {/* Experiences: a lane you walk sideways. */}
       {experiences.length > 0 ? (
-        <section className="pt-24 md:pt-36" aria-labelledby="experiences-title">
+        <section id="experiences" className="pt-24 md:pt-36" aria-labelledby="experiences-title">
           <div className="container-x flex flex-wrap items-end justify-between gap-6">
             <SectionHeading index="04" eyebrow={t("experiencesEyebrow")} title={<span id="experiences-title">{t("experiencesTitle")}</span>} />
             <Link href="/experiences" className="link-line reveal text-sm font-semibold tracking-wide text-blue">
@@ -188,7 +188,7 @@ export default async function HomePage({ params }: Props) {
           </div>
           <div className="mt-6">
             <ExperienceStrip
-              labels={{ region: t("experiencesRegion"), previous: c("previous"), next: c("next") }}
+              label={t("experiencesRegion")}
               items={experiences.map((e) => {
                 const p = resolvePhoto(e.image);
                 return {
@@ -243,7 +243,7 @@ export default async function HomePage({ params }: Props) {
             <Photo src="djerbaShore" locale={locale} sizes="(min-width: 768px) 40vw, 100vw" showCredit={false} className="absolute inset-0" />
           </div>
           <div className="relative flex flex-col justify-between gap-12 p-8 md:col-span-7 md:p-14 lg:p-20">
-            <Bougainvillea seed={42} density={10} flip className="pointer-events-none absolute -right-16 -top-16 w-72 opacity-95" />
+            <Jasmine seed={42} sprays={7} flip className="pointer-events-none absolute -right-14 -top-14 w-72" />
             <div className="reveal relative">
               <p className="eyebrow text-sky">{t("bespokeEyebrow")}</p>
               <h2 id="bespoke-title" className="display-md mt-5 max-w-xl">

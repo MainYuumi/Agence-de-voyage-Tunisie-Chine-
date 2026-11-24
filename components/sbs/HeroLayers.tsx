@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRef, type PointerEvent, type ReactNode } from "react";
 import { LazyMotion, domAnimation, m, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
-import { Bougainvillea } from "./Bougainvillea";
+import { Jasmine, Machmoum } from "./Jasmine";
 import { TILE_BACKGROUND } from "./tileBackground";
 
 type Props = {
@@ -14,7 +14,7 @@ type Props = {
 
 /**
  * Home hero in three layers: the sea and sky seen through an arched window
- * (back), the whitewashed wall (middle, static), bougainvillea (front). Layers
+ * (back), the whitewashed wall (middle, static), jasmine (front). Layers
  * follow the pointer and the scroll at different depths. Transforms only.
  */
 export function HeroLayers({ photo, caption, children }: Props) {
@@ -82,22 +82,24 @@ export function HeroLayers({ photo, caption, children }: Props) {
                 />
               </div>
             </div>
+            {/* A machmoum set down on the sill, leaning against the tiles. */}
+            <Machmoum className="pointer-events-none absolute -left-5 bottom-8 w-11 -rotate-[14deg] md:-left-7 md:w-14" />
             <p className="caption mt-3 text-right">{caption}</p>
 
-            {/* Front layer: bougainvillea over the top of the arch. */}
+            {/* Front layer: jasmine over the top of the arch. */}
             <m.div
               aria-hidden
               className="pointer-events-none absolute -right-[18%] -top-[10%] w-[78%] will-change-transform"
               style={{ x: flowersX, y: flowersY }}
             >
-              <Bougainvillea seed={5} density={18} flip className="w-full" />
+              <Jasmine seed={5} sprays={10} flip className="w-full" />
             </m.div>
             <m.div
               aria-hidden
               className="pointer-events-none absolute -left-[20%] top-[30%] hidden w-[38%] will-change-transform lg:block"
               style={{ x: flowers2X, y: flowers2Y }}
             >
-              <Bougainvillea seed={31} density={7} className="w-full" />
+              <Jasmine seed={31} sprays={5} className="w-full" />
             </m.div>
           </div>
 

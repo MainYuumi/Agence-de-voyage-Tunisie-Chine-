@@ -145,7 +145,7 @@
     "experiencesEyebrow": "体验",
     "experiencesTitle": "每一扇门后，都有一个人",
     "experiencesLink": "全部体验",
-    "experiencesRegion": "体验，横向滚动"
+    "experiencesRegion": "体验，自动滚动（鼠标悬停时暂停）"
   },
   "tours": {
     "metaTitle": "突尼斯南部私人线路",
