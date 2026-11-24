@@ -9,13 +9,16 @@
   --color-sky: #6fb3e8; /* decorative only: too light for text */
   --color-ceramic: #f2b33d; /* rare accents */
   --color-studs: #16202c; /* door nails, wrought iron */
+  /* Sidi Bou Saïd scarves: warm pastel grounds, alternated section by section. */
+  --color-peche: #fbf1e6; /* cream-peach */
+  --color-jaune: #fbf5dc; /* very pale yellow */
 
   /* Semantic tokens used across components (names kept from the first theme). */
-  --color-sand: var(--color-chaux); /* page background */
-  --color-surface: var(--color-plaster);
-  --color-ink: #0e2238; /* text: 15:1 on chaux */
-  --color-muted: #4b6584; /* secondary text: 5.8:1 on chaux */
-  --color-earth: var(--color-blue); /* primary accent: 6.6:1 on chaux */
+  --color-sand: var(--color-peche); /* page background */
+  --color-surface: #fffbf5; /* warm white: cards, fields */
+  --color-ink: #0e2238; /* text: 15:1 on chaux, 13.9:1 on peche */
+  --color-muted: #4b6584; /* secondary text: 5.4:1 on peche, 4.9:1 over the arabesque lines */
+  --color-earth: var(--color-blue); /* primary accent: 6.1:1 on peche */
   --color-earth-deep: var(--color-blue-deep);
   --color-sea: var(--color-blue-deep); /* focus rings */
   --color-rule: #d6e2ee;
@@ -410,11 +413,78 @@
 /* ---------- Sidi Bou Saïd ornaments ---------- */
 
 /* Door intro: rendered on the server, shown only when the boot script flags <html>. */
+/* Every animated property is transform or opacity, promoted ahead of time. */
 .door-intro {
   display: none;
+  opacity: 1;
+  will-change: opacity;
 }
-html[data-intro="1"] .door-intro {
+html[data-intro] .door-intro {
   display: block;
+}
+.door-leaf {
+  transform: rotateY(0deg);
+  will-change: transform;
+  transition: transform 1s cubic-bezier(0.33, 0, 0.2, 1);
+}
+.door-leaf-left {
+  transform-origin: 0% 50%;
+}
+.door-leaf-right {
+  transform-origin: 100% 50%;
+  transition-delay: 60ms;
+}
+.door-intro[data-phase="opening"] .door-leaf-left {
+  transform: rotateY(-105deg);
+}
+.door-intro[data-phase="opening"] .door-leaf-right {
+  transform: rotateY(105deg);
+}
+/* Warm light through the doorway: brightens, then fades with the door. */
+.door-glow {
+  background: radial-gradient(closest-side, rgb(255 241 214 / 0.95), rgb(255 226 178 / 0.55) 38%, rgb(251 241 230 / 0) 72%);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.35);
+  will-change: transform, opacity;
+}
+.door-intro[data-phase="opening"] .door-glow {
+  animation: door-glow 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+@keyframes door-glow {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+/* The door fades out; its transitionend removes the overlay. */
+.door-intro[data-phase="opening"] {
+  opacity: 0;
+  transition: opacity 0.75s cubic-bezier(0.22, 0.61, 0.36, 1) 0.45s;
+}
+.door-intro[data-phase="skipping"] {
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+/* The page underneath settles in, 1.04 to 1, over the same 1.2 s. */
+html[data-intro] .intro-stage {
+  transform: scale(1.04);
+  transform-origin: 50% 35%;
+  will-change: transform;
+}
+html[data-intro="opening"] .intro-stage,
+html[data-intro="skipping"] .intro-stage {
+  transform: scale(1);
+  transition: transform 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+html[data-intro="skipping"] .intro-stage {
+  transition-duration: 0.3s;
 }
 
 /* Birdcage: sways from its hook; the bird hops now and then. */
@@ -512,6 +582,11 @@ html[data-intro="1"] .door-intro {
   }
 }
 
+/* The door intro locks scrolling; a stable gutter keeps the page width (and layout) unchanged when it unlocks. */
+html {
+  scrollbar-gutter: stable;
+}
+
 /* ---------- Sticky header offset ---------- */
 /* Anchors, keyboard focus and scrollIntoView never land under the sticky header (h-16 / md:h-20). */
 /* Comfortable margin: titles also finish a 14px reveal slide after landing. */
@@ -521,5 +596,67 @@ html {
 @media (min-width: 768px) {
   html {
     scroll-padding-top: 7.5rem;
+  }
+}
+
+/* ---------- Scarf grounds: pastel colour + wrought-iron arabesque ---------- */
+/*
+ * Window grilles of Sidi Bou Saïd: vertical bars, back-to-back C-scrolls
+ * forming hearts, a collar at each crossing. Fine blue line at 8 % opacity,
+ * repeated as a 120 px tile. Text over it keeps AA contrast (see palette).
+ */
+:root {
+  --arabesque: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='%230F5BA7' stroke-opacity='.08' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M0 0V120M120 0V120M60 0V9M60 111V120'/%3E%3Cpath d='M60 56C44 50 26 38 30 22C33 10 50 8 52 20C53 27 45 30 41 25M60 56C76 50 94 38 90 22C87 10 70 8 68 20C67 27 75 30 79 25M60 64C44 70 26 82 30 98C33 110 50 112 52 100C53 93 45 90 41 95M60 64C76 70 94 82 90 98C87 110 70 112 68 100C67 93 75 90 79 95'/%3E%3Cpath d='M0 60C12 60 18 50 13 44C9 40 4 44 7 48M0 60C12 60 18 70 13 76C9 80 4 76 7 72M120 60C108 60 102 50 107 44C111 40 116 44 113 48M120 60C108 60 102 70 107 76C111 80 116 76 113 72'/%3E%3Cpath d='M54 60H66'/%3E%3Ccircle cx='60' cy='60' r='3'/%3E%3Ccircle cx='60' cy='0' r='4'/%3E%3Ccircle cx='60' cy='120' r='4'/%3E%3C/svg%3E");
+}
+body {
+  background-color: var(--color-peche);
+  background-image: var(--arabesque);
+  background-size: 120px 120px;
+}
+.bg-scarf-peche,
+.bg-scarf-jaune,
+.bg-scarf-peche-jaune,
+.bg-scarf-jaune-peche {
+  background-image: var(--arabesque);
+  background-size: 120px 120px;
+}
+.bg-scarf-peche {
+  background-color: var(--color-peche);
+}
+.bg-scarf-jaune {
+  background-color: var(--color-jaune);
+}
+/* Soft passage from one ground to the next. */
+.bg-scarf-peche-jaune {
+  background-image: var(--arabesque), linear-gradient(var(--color-peche), var(--color-jaune));
+  background-size: 120px 120px, 100% 100%;
+}
+.bg-scarf-jaune-peche {
+  background-image: var(--arabesque), linear-gradient(var(--color-jaune), var(--color-peche));
+  background-size: 120px 120px, 100% 100%;
+}
+
+/* ---------- Jasmine around the home title: a very slow sway ---------- */
+.jasmine-sway {
+  transform-origin: var(--sway-origin, 0% 0%);
+  animation: jasmine-sway 11s ease-in-out infinite;
+  will-change: transform;
+}
+.jasmine-sway-late {
+  animation-delay: -5.5s;
+}
+@keyframes jasmine-sway {
+  0%,
+  100% {
+    transform: rotate(-1.8deg);
+  }
+  50% {
+    transform: rotate(1.8deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jasmine-sway {
+    animation: none;
+    will-change: auto;
   }
 }

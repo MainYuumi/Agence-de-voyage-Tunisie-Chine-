@@ -145,7 +145,17 @@
     "experiencesEyebrow": "Experiences",
     "experiencesTitle": "Behind every door, someone",
     "experiencesLink": "All experiences",
-    "experiencesRegion": "Experiences, scrolling automatically (pauses on hover)"
+    "experiencesRegion": "Experiences, scrolling automatically (pauses on hover)",
+    "pledgesLabel": "Our commitments",
+    "pledge1Title": "A journey of your own",
+    "pledge1Body": "Your own vehicle, driver and guide from the first day to the last. Never a group tour.",
+    "pledge2Title": "A Mandarin-speaking guide",
+    "pledge2Body": "A French-speaking guide throughout, a Mandarin-speaking guide if you wish, and Chinese cuisine on request.",
+    "pledge3Title": "A team on the ground",
+    "pledge3Body": "Based in Tozeur since 2018, reachable on WeChat before, during and after your trip.",
+    "mosaicEyebrow": "Picture book",
+    "mosaicTitle": "From the blue of Sidi Bou Saïd to the gold of the Sahara",
+    "mosaicLink": "All experiences"
   },
   "tours": {
     "metaTitle": "Private journeys in southern Tunisia",

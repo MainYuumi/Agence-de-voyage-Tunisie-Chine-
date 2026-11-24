@@ -48,11 +48,11 @@ export function HeaderClient({ locale, links, user, labels }: Props) {
       <div className="container-x flex h-16 items-center justify-between gap-6 md:h-20">
         <Link href="/" className="group flex items-baseline gap-3" aria-label="Jasmin Secret · 茉莉秘境">
           <span className="font-serif text-[1.6rem] leading-none tracking-tight md:text-[1.85rem]">Jasmin Secret</span>
-          <span className="hidden font-serif text-sm text-muted sm:inline">茉莉秘境</span>
+          <span className="hidden font-serif text-sm text-muted sm:inline lg:hidden xl:inline">茉莉秘境</span>
         </Link>
 
         <nav aria-label={labels.primary} className="hidden lg:block">
-          <ul className="flex items-center gap-8 text-[0.9rem]">
+          <ul className="flex items-center gap-5 whitespace-nowrap text-[0.9rem] xl:gap-8">
             {links.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="link-quiet" aria-current={isActive(l.href) ? "page" : undefined}>
@@ -63,7 +63,7 @@ export function HeaderClient({ locale, links, user, labels }: Props) {
           </ul>
         </nav>
 
-        <div className="hidden items-center gap-6 lg:flex">
+        <div className="hidden items-center gap-4 whitespace-nowrap lg:flex xl:gap-6">
           <LanguageSwitcher locale={locale} label={labels.language} />
           <span aria-hidden className="h-4 w-px bg-rule" />
           {user?.isAdmin ? (

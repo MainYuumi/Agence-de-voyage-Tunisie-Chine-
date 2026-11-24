@@ -45,15 +45,22 @@ function lozenge(cx: number, cy: number, w: number, h: number, step: number): Pt
   return [top, ...line(top, right, step), right, ...line(right, bottom, step), bottom, ...line(bottom, left, step), left, ...line(left, top, step)];
 }
 
+/** Rounds coordinates: trigonometry differs in the last digits between server and browser (hydration mismatch). */
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
 function Studs({ points, r = 3.2 }: { points: Pt[]; r?: number }) {
   return (
     <g>
-      {points.map(([x, y], i) => (
+      {points.map(([px, py], i) => {
+        const x = r2(px);
+        const y = r2(py);
+        return (
         <g key={i}>
           <circle cx={x} cy={y} r={r} fill={STUD} />
-          <circle cx={x - r * 0.3} cy={y - r * 0.35} r={r * 0.32} fill="#FBFCFD" opacity={0.45} />
+          <circle cx={r2(x - r * 0.3)} cy={r2(y - r * 0.35)} r={r * 0.32} fill="#FBFCFD" opacity={0.45} />
         </g>
-      ))}
+        );
+      })}
     </g>
   );
 }

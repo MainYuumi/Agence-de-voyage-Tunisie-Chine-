@@ -145,7 +145,17 @@
     "experiencesEyebrow": "体验",
     "experiencesTitle": "每一扇门后，都有一个人",
     "experiencesLink": "全部体验",
-    "experiencesRegion": "体验，自动滚动（鼠标悬停时暂停）"
+    "experiencesRegion": "体验，自动滚动（鼠标悬停时暂停）",
+    "pledgesLabel": "我们的承诺",
+    "pledge1Title": "专属私人旅程",
+    "pledge1Body": "专车、专属司机与私人导游，从第一天陪伴到最后一天，从不拼团。",
+    "pledge2Title": "普通话导游随行",
+    "pledge2Body": "法语导游全程陪同，可加配普通话导游，并可选中式餐食。",
+    "pledge3Title": "扎根当地的团队",
+    "pledge3Body": "自2018年起扎根托泽尔，出发前、旅途中与归来后，都可通过微信联系我们。",
+    "mosaicEyebrow": "影像手记",
+    "mosaicTitle": "从西迪布赛义德的蓝，到撒哈拉的金",
+    "mosaicLink": "探索全部体验"
   },
   "tours": {
     "metaTitle": "突尼斯南部私人线路",

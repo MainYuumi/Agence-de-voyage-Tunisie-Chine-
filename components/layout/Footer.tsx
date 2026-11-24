@@ -38,7 +38,7 @@ export async function Footer() {
   ];
 
   return (
-    <footer className="mt-32 bg-surface">
+    <footer className="bg-scarf-jaune mt-32">
       <TileBand />
       <div className="container-x relative grid gap-14 py-16 md:grid-cols-12 md:py-20 md:pr-36 lg:pr-48">
         {/* Signature: a Sidi Bou Saïd birdcage hanging from the tiles. */}

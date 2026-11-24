@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, KeyRound, Languages, MapPin } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Jasmine } from "@/components/sbs/Jasmine";
@@ -8,6 +8,7 @@ import { DoorCard } from "@/components/sbs/DoorCard";
 import { DoorIntro, INTRO_BOOT_SCRIPT } from "@/components/sbs/DoorIntro";
 import { ExperienceStrip } from "@/components/sbs/ExperienceStrip";
 import { HeroLayers } from "@/components/sbs/HeroLayers";
+import { CornerSprig, JasmineFrame } from "@/components/sbs/Sprigs";
 import { TileBand } from "@/components/sbs/TileBand";
 import { Photo } from "@/components/ui/Photo";
 import { Price } from "@/components/ui/Price";
@@ -29,6 +30,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: `${t("siteName")} · ${t("siteNameAlt")} — ${t("home")}` },
   };
 }
+
+/** Photo mosaic under the hero: one large image, four smaller ones. */
+const MOSAIC = [
+  { key: "douzDune", cell: "col-span-2 aspect-[4/3] lg:col-span-2 lg:row-span-2 lg:aspect-auto", sizes: "(min-width: 1024px) 50vw, 100vw" },
+  { key: "tozeurScarves", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
+  { key: "kairouanGreatMosque", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
+  { key: "tataouineKsar", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
+  { key: "chebikaRock", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
+] as const;
+
+const PLEDGE_ICONS = [KeyRound, Languages, MapPin] as const;
 
 /** Splits a title at its first comma so the second half can be set in blue. */
 function splitTitle(title: string): [string, string] {
@@ -65,15 +77,17 @@ export default async function HomePage({ params }: Props) {
 
       <HeroLayers photo={{ src: hero.src, alt: pick(hero.alt, locale) }} caption={`${pick(hero.place, locale)} · © ${hero.credit} / Unsplash`}>
         <p className="eyebrow">{t("heroEyebrow")}</p>
-        <h1 className="display-xl mt-6">
-          {titleA}
-          {titleB ? (
-            <>
-              <br />
-              <span className="text-blue">{titleB}</span>
-            </>
-          ) : null}
-        </h1>
+        <JasmineFrame>
+          <h1 className="display-xl mt-1">
+            {titleA}
+            {titleB ? (
+              <>
+                <br />
+                <span className="text-blue">{titleB}</span>
+              </>
+            ) : null}
+          </h1>
+        </JasmineFrame>
         <p className="lead mt-8 max-w-lg">{t("heroLead")}</p>
         <div className="mt-10 flex flex-wrap gap-4">
           <Link href="/circuits" className="btn btn-primary">
@@ -88,34 +102,91 @@ export default async function HomePage({ params }: Props) {
 
       <TileBand className="mt-6 lg:mt-0" />
 
-      {/* Manifesto: a quiet lane between two doors. */}
-      <section className="container-x grid gap-12 py-24 md:grid-cols-12 md:py-36">
-        <div className="md:col-span-7">
-          <p className="eyebrow reveal flex gap-4">
-            <span className="index-num">01</span>
-            {t("manifestoEyebrow")}
-          </p>
-          <h2 className="display-lg reveal mt-6">{t("manifestoTitle")}</h2>
-          <div className="reveal mt-12 grid gap-8 text-[1.05rem] leading-relaxed text-muted md:grid-cols-2 md:gap-12">
-            <p>{t("manifestoBody1")}</p>
-            <p>{t("manifestoBody2")}</p>
-          </div>
-          <Link href="/a-propos" className="link-line reveal mt-10 inline-block text-sm font-semibold tracking-wide text-blue">
-            {t("manifestoLink")}
-          </Link>
+      {/* Three commitments, straight under the hero. */}
+      <section className="bg-scarf-jaune" aria-labelledby="pledges-title">
+        <div className="container-x py-14 md:py-20">
+          <h2 id="pledges-title" className="eyebrow">
+            {t("pledgesLabel")}
+          </h2>
+          <ul className="mt-8 grid gap-10 md:grid-cols-3 md:gap-0">
+            {[1, 2, 3].map((n, i) => {
+              const Icon = PLEDGE_ICONS[i];
+              return (
+                <li key={n} className={`reveal flex gap-5 ${n > 1 ? "md:border-l md:border-blue/25 md:pl-8 lg:pl-10" : ""} ${n < 3 ? "md:pr-8 lg:pr-10" : ""}`}>
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-blue/40 bg-surface text-blue">
+                    <Icon size={20} strokeWidth={1.25} aria-hidden />
+                  </span>
+                  <div>
+                    <h3 className="font-serif text-2xl leading-tight">{t(`pledge${n}Title` as "pledge1Title")}</h3>
+                    <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">{t(`pledge${n}Body` as "pledge1Body")}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </div>
-        <div className="reveal md:col-span-4 md:col-start-9">
-          <div className="img-zoom relative aspect-[3/4] overflow-hidden rounded-t-full bg-sky">
-            <Image src={PHOTOS.djerbaPalms.src} alt={pick(PHOTOS.djerbaPalms.alt, locale)} fill sizes="(min-width: 768px) 30vw, 100vw" className="object-cover" />
+      </section>
+
+      {/* Picture mosaic: a first glance at the country, before the words. */}
+      <section className="bg-scarf-jaune-peche pb-20 md:pb-28" aria-labelledby="mosaic-title">
+        <div className="container-x">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <SectionHeading eyebrow={t("mosaicEyebrow")} title={<span id="mosaic-title">{t("mosaicTitle")}</span>} size="md" />
+            <Link href="/experiences" className="link-line reveal text-sm font-semibold tracking-wide text-blue">
+              {t("mosaicLink")}
+            </Link>
           </div>
-          <p className="caption mt-3">
-            {pick(PHOTOS.djerbaPalms.place, locale)} · © {PHOTOS.djerbaPalms.credit} / Unsplash
-          </p>
+          <ul className="mt-10 grid grid-cols-2 gap-3 md:gap-4 lg:h-[min(76vh,760px)] lg:grid-cols-4 lg:grid-rows-2">
+            {MOSAIC.map(({ key, cell, sizes }) => {
+              const photo = PHOTOS[key];
+              return (
+                <li key={key} className={`img-zoom reveal relative overflow-hidden bg-rule/40 ${cell}`}>
+                  <Image src={photo.src} alt={pick(photo.alt, locale)} fill sizes={sizes} className="object-cover" />
+                  <span className="caption absolute bottom-3 left-3 bg-chaux/90 px-2.5 py-1 text-ink">{pick(photo.place, locale)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      {/* Manifesto: a quiet lane between two doors. */}
+      <section className="relative">
+        <CornerSprig corner="tr" seed={8} className="opacity-90" />
+        <div className="container-x relative grid gap-12 py-24 md:grid-cols-12 md:py-36">
+          <div className="md:col-span-7">
+            <p className="eyebrow reveal flex gap-4">
+              <span className="index-num">01</span>
+              {t("manifestoEyebrow")}
+            </p>
+            <h2 className="display-lg reveal mt-6">{t("manifestoTitle")}</h2>
+            <div className="reveal mt-12 grid gap-8 text-[1.05rem] leading-relaxed text-muted md:grid-cols-2 md:gap-12">
+              <p>{t("manifestoBody1")}</p>
+              <p>{t("manifestoBody2")}</p>
+            </div>
+            <Link href="/a-propos" className="link-line reveal mt-10 inline-block text-sm font-semibold tracking-wide text-blue">
+              {t("manifestoLink")}
+            </Link>
+          </div>
+          <div className="reveal md:col-span-4 md:col-start-9">
+            <div className="img-zoom relative aspect-[3/4] overflow-hidden rounded-t-full bg-sky">
+              <Image
+                src={PHOTOS.djerbaPalms.src}
+                alt={pick(PHOTOS.djerbaPalms.alt, locale)}
+                fill
+                sizes="(min-width: 768px) 30vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <p className="caption mt-3">
+              {pick(PHOTOS.djerbaPalms.place, locale)} · © {PHOTOS.djerbaPalms.credit} / Unsplash
+            </p>
+          </div>
         </div>
       </section>
 
       {/* Featured circuits: a row of doors, each opening on its place. */}
-      <section className="bg-plaster pb-24 pt-20 md:pb-36 md:pt-28" aria-labelledby="featured-title">
+      <section className="bg-scarf-peche-jaune pb-24 pt-20 md:pb-36 md:pt-28" aria-labelledby="featured-title">
         <div className="container-x flex flex-wrap items-end justify-between gap-6">
           <SectionHeading index="02" eyebrow={t("featuredEyebrow")} title={<span id="featured-title">{t("featuredTitle")}</span>} />
           <Link href="/circuits" className="link-line reveal text-sm font-semibold tracking-wide text-blue">
@@ -209,8 +280,9 @@ export default async function HomePage({ params }: Props) {
       {testimonials.length > 0 ? (
         <section className="mt-24 md:mt-36" aria-labelledby="testimonials-title">
           <TileBand />
-          <div className="bg-plaster py-20 md:py-28">
-            <div className="container-x">
+          <div className="bg-scarf-jaune relative py-20 md:py-28">
+            <CornerSprig corner="bl" seed={19} />
+            <div className="container-x relative">
               <SectionHeading index="05" eyebrow={t("testimonialsEyebrow")} title={<span id="testimonials-title">{t("testimonialsTitle")}</span>} size="md" />
               <div className="mt-14 grid gap-14 md:grid-cols-12">
                 {testimonials.map((q, i) => (

@@ -34,7 +34,13 @@ le blanc chaux. Détail décoratif : le machmoum (bouquet de jasmin) au pied de
 la fenêtre du hero.
 
 Palette :
-- blanc chaux `#FBFCFD`
+- fond « foulard de Sidi Bou Saïd » : crème-pêche `#FBF1E6` (fond par défaut, `--color-peche`)
+  et jaune très pâle `#FBF5DC` (`--color-jaune`), alternés selon les sections
+  (`bg-scarf-peche`, `bg-scarf-jaune`, passages doux `bg-scarf-peche-jaune` / `bg-scarf-jaune-peche`)
+- arabesques de ferronnerie (grilles de fenêtres) en fond : SVG répétable `--arabesque`,
+  trait bleu `#0F5BA7` à 8 % d'opacité ; le texte `muted` y garde 4,9:1 au pire (AA)
+- blanc chaux tiède `#FFFBF5` pour les cartes et champs (`--color-surface`)
+- blanc chaux `#FBFCFD` (mur de l'intro, émail des carreaux)
 - bleu Sidi Bou Saïd `#0F5BA7`
 - bleu profond `#0B3D6E`
 - bleu ciel `#6FB3E8`
@@ -44,14 +50,22 @@ Palette :
 
 Expérience 3D (CSS 3D transforms + Framer Motion, Three.js seulement si nécessaire) :
 - Intro : une grande porte bleue cloutée en SVG détaillé (arc, clous en motifs,
-  heurtoir). Au clic ou au scroll, les deux battants s’ouvrent en 3D (perspective,
-  rotateY) et révèlent l’accueil. Bouton « Passer », une seule fois par session,
+  heurtoir), en overlay au-dessus de l'accueil déjà rendu (image du hero en `priority`).
+  Au clic ou au scroll, les battants s’ouvrent en 3D (rotateY), une lumière chaude
+  traverse l'embrasure puis s'efface, la porte s'estompe et la page passe de scale 1.04 à 1
+  (~1,2 s, ease-out). Transitions CSS sur `transform`/`opacity` uniquement ; l'overlay quitte
+  le DOM sur son `transitionend`. Bouton « Passer », une seule fois par session,
   désactivée si `prefers-reduced-motion`.
 - Cartes de circuits en forme de portes : au survol, la porte s’entrouvre en 3D
   et laisse voir la photo du lieu.
 - Hero et sections avec parallaxe en plusieurs couches (mur, jasmin,
   ciel) qui suit la souris et le scroll.
-- Séparateurs de sections en motifs de céramique SVG.
+- Séparateurs de sections : frises de céramique bleue SVG (`TileBand` : carreaux de Nabeul
+  entre deux bordures de dents bleues).
+- Brins de jasmin et petites fleurs bleues dans quelques coins (`CornerSprig`), sans surcharger.
+- Titre de l'accueil sous un arc de jasmin (`JasmineFrame`, deux demi-arcs avec bouquet à la base),
+  balancement très lent en CSS, coupé si `prefers-reduced-motion`.
+- Favicon : fleur de jasmin (`app/icon.svg`, contour bleu), `app/apple-icon.png` 180 px généré depuis le SVG.
 - Une cage à oiseaux de Sidi Bou Saïd en SVG animé comme élément signature
   (loader, 404, pied de page).
 
@@ -112,5 +126,13 @@ Le détail du parcours de réservation, du modèle de données et du seed est da
 - Polices CJK : seul Noto Serif SC (titres, poids 400) est chargé, et seulement sur les pages
   chinoises ; le texte courant chinois utilise les polices système (une webfont coûtait 1,7 Mo par page).
 - Turbopack (`next dev --turbopack`) ignore le loader d’images personnalisé dans Next 15.5 : ne pas l’activer.
+- Intro de la porte : pas d'attribut `inert` sur le reste de la page (le retirer restyle tout le
+  document : tâche longue de 50 à 200 ms à la fin de l'animation). L'overlay est un dialogue
+  `aria-modal` avec piège de focus. `scrollbar-gutter: stable` sur `<html>` évite un relayout
+  complet quand le défilement est rendu.
+- Coordonnées SVG calculées en trigonométrie : les arrondir (`r2`), sinon les derniers chiffres
+  diffèrent entre serveur et navigateur et l'hydratation signale un écart.
+- Prettier n'a pas de configuration dans le projet : ne pas le lancer sur des fichiers entiers
+  (il reformate à 80 colonnes, le code est écrit vers 160).
 - `npm run build` ne lance pas `prisma generate` (verrou de la DLL Prisma sous Windows quand
   `npm run dev` tourne) ; le client est généré par `npm install` et `prisma db push`.

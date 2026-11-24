@@ -170,3 +170,63 @@ export function Machmoum({ className = "" }: { className?: string }) {
     </svg>
   );
 }
+
+/**
+ * Half of a jasmine arch: a bouquet at the base (bottom left) and a stem that
+ * rises and thins out towards the keystone (top right). Two halves, the second
+ * mirrored, form an arch over a title. Wide and low (210 x 100), so it never
+ * runs over the text it frames.
+ */
+export function JasmineArcHalf({ seed = 3, className = "", flip = false }: { seed?: number; className?: string; flip?: boolean }) {
+  const rand = seeded(seed);
+  const p0: Pt = [10, 92];
+  const p1: Pt = [44, 44];
+  const p2: Pt = [122, 16];
+  const p3: Pt = [206, 20];
+  const stem = `M${p0} C${p1} ${p2} ${p3}`;
+
+  const twigs: string[] = [];
+  const leaves: { x: number; y: number; size: number; rotate: number }[] = [];
+  const flowers: { x: number; y: number; size: number; rotate: number }[] = [];
+  const buds: { x: number; y: number; size: number; rotate: number }[] = [];
+
+  // Dense at the base (the bouquet), sparse towards the keystone.
+  const sprays = 7;
+  for (let i = 0; i < sprays; i++) {
+    const t = 0.04 + Math.pow(i / (sprays - 1), 1.6) * 0.9;
+    const [bx, by] = bezier(t, p0, p1, p2, p3);
+    const side = i % 2 ? 1 : -1;
+    const len = (1 - t) * 16 + 8 + rand() * 6;
+    const angle = (side > 0 ? 70 : -100) + (rand() - 0.5) * 30;
+    const tx = bx + Math.cos((angle * Math.PI) / 180) * len;
+    const ty = Math.min(by + Math.sin((angle * Math.PI) / 180) * len, 92);
+    twigs.push(`M${r2(bx)} ${r2(by)} Q ${r2((bx + tx) / 2 + side * 3)} ${r2((by + ty) / 2)} ${r2(tx)} ${r2(ty)}`);
+    leaves.push({ x: (bx + tx) / 2, y: (by + ty) / 2, size: 11 + rand() * 5, rotate: angle + 90 });
+    const count = t < 0.35 ? 3 + Math.floor(rand() * 3) : 1 + Math.floor(rand() * 2);
+    for (let j = 0; j < count; j++) {
+      const a = rand() * Math.PI * 2;
+      const d = 4 + rand() * 9;
+      flowers.push({ x: tx + Math.cos(a) * d, y: Math.min(ty + Math.sin(a) * d, 90), size: 7 + rand() * 3, rotate: rand() * 72 });
+    }
+    if (i % 3 === 0) buds.push({ x: tx + (rand() - 0.5) * 14, y: Math.min(ty + 6 + rand() * 5, 92), size: 6 + rand() * 2, rotate: (rand() - 0.5) * 50 });
+    if (i % 2 === 1) leaves.push({ x: bx, y: by, size: 10 + rand() * 4, rotate: rand() * 360 });
+  }
+
+  return (
+    <svg viewBox="0 0 210 100" className={className} aria-hidden focusable="false" style={flip ? { transform: "scaleX(-1)" } : undefined}>
+      <path d={stem} fill="none" stroke={STEM} strokeWidth={1.6} strokeLinecap="round" />
+      {twigs.map((d, i) => (
+        <path key={`t${i}`} d={d} fill="none" stroke={STEM} strokeWidth={0.9} strokeLinecap="round" />
+      ))}
+      {leaves.map((l, i) => (
+        <LeafPair key={`l${i}`} {...l} />
+      ))}
+      {buds.map((b, i) => (
+        <Bud key={`b${i}`} {...b} />
+      ))}
+      {flowers.map((f, i) => (
+        <Flower key={`f${i}`} {...f} />
+      ))}
+    </svg>
+  );
+}

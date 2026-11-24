@@ -55,7 +55,7 @@ export function HeroLayers({ photo, caption, children }: Props) {
           px.set(0);
           py.set(0);
         }}
-        className="relative overflow-hidden bg-chaux lg:h-[calc(100svh-5rem)] lg:min-h-[640px]"
+        className="intro-stage relative overflow-hidden lg:h-[calc(100svh-5rem)] lg:min-h-[640px]"
       >
         <div className="container-x relative grid h-full gap-10 pb-16 pt-6 lg:grid-cols-12 lg:items-center lg:pb-0 lg:pt-0">
           {/* Arched window: back layer, with its tile frame on the wall. */}
