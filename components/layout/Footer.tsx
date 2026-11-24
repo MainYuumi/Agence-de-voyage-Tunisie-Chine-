@@ -1,0 +1,95 @@
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { FakeQr } from "@/components/ui/FakeQr";
+import { CONTACT } from "@/lib/site";
+
+export async function Footer() {
+  const [t, nav] = await Promise.all([getTranslations("footer"), getTranslations("nav")]);
+  const year = new Date().getFullYear();
+
+  const columns = [
+    {
+      title: t("explore"),
+      links: [
+        { href: "/circuits", label: nav("tours") },
+        { href: "/experiences", label: nav("experiences") },
+        { href: "/sur-mesure", label: nav("bespoke") },
+      ],
+    },
+    {
+      title: t("agency"),
+      links: [
+        { href: "/a-propos", label: nav("about") },
+        { href: "/journal", label: nav("journal") },
+        { href: "/faq", label: nav("faq") },
+        { href: "/contact", label: nav("contact") },
+      ],
+    },
+    {
+      title: t("legal"),
+      links: [
+        { href: "/mentions-legales", label: t("legalNotice") },
+        { href: "/cgv", label: t("terms") },
+        { href: "/confidentialite", label: t("privacy") },
+      ],
+    },
+  ];
+
+  return (
+    <footer className="mt-32 border-t border-rule bg-surface">
+      <div className="container-x grid gap-14 py-16 md:grid-cols-12 md:py-20">
+        <div className="md:col-span-4">
+          <p className="font-serif text-4xl leading-none">Jasmin Secret</p>
+          <p className="mt-2 font-serif text-lg text-muted">茉莉秘境</p>
+          <address className="mt-8 max-w-xs text-sm not-italic leading-relaxed text-muted">
+            {t("address")}
+            <br />
+            <a href={`mailto:${CONTACT.email}`} className="link-quiet text-ink">
+              {CONTACT.email}
+            </a>
+            <br />
+            <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`} className="link-quiet text-ink">
+              {CONTACT.phone}
+            </a>
+          </address>
+        </div>
+
+        <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 md:col-span-5">
+          {columns.map((col) => (
+            <div key={col.title}>
+              <p className="eyebrow">{col.title}</p>
+              <ul className="mt-5 space-y-3 text-sm">
+                {col.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="link-quiet">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-start gap-5 md:col-span-3 md:justify-end">
+          <FakeQr seed="footer-wechat" label={`${t("wechat")} — ${t("wechatId")}`} size={104} />
+          <div className="text-sm">
+            <p className="eyebrow">{t("wechat")}</p>
+            <p className="mt-3 text-muted">{t("wechatId")}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-rule">
+        <div className="container-x flex flex-col gap-2 py-6 text-xs text-muted md:flex-row md:justify-between">
+          <p>
+            © {year} Jasmin Secret. {t("rights")} {t("licence")}
+          </p>
+          <p>
+            {t("photos")} {t("demo")}
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}

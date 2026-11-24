@@ -1,0 +1,261 @@
+// Jasmin Secret — data model.
+// SQLite has no native enums: status/role fields are strings, validated by zod
+// and typed through the constants in lib/constants.ts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String          @id @default(cuid())
+  email           String          @unique
+  passwordHash    String
+  name            String
+  phone           String?
+  wechatId        String?
+  preferredLocale String          @default("zh")
+  role            String          @default("CLIENT") // CLIENT | ADMIN
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  bookings        Booking[]
+  customRequests  CustomRequest[]
+  wishlist        Wishlist[]
+}
+
+model Tour {
+  id                  String     @id @default(cuid())
+  slug                String     @unique
+  titleZh             String
+  titleFr             String
+  titleEn             String
+  subtitleZh          String
+  subtitleFr          String
+  subtitleEn          String
+  descriptionZh       String
+  descriptionFr       String
+  descriptionEn       String
+  // Lists are stored one item per line.
+  includedZh          String
+  includedFr          String
+  includedEn          String
+  excludedZh          String
+  excludedFr          String
+  excludedEn          String
+  accommodationsZh    String
+  accommodationsFr    String
+  accommodationsEn    String
+  whyLoveZh           String
+  whyLoveFr           String
+  whyLoveEn           String
+  region              String // south | oases | sahara | north | djerba
+  theme               String // ksour | desert | oasis | heritage | island
+  durationDays        Int
+  priceEur            Int // per traveller, shared room
+  singleSupplementEur Int
+  heroImage           String
+  heroAlt             String     @default("")
+  published           Boolean    @default(false)
+  featured            Boolean    @default(false)
+  sortOrder           Int        @default(0)
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  days                TourDay[]
+  images              TourImage[]
+  bookings            Booking[]
+  wishlist            Wishlist[]
+  testimonials        Testimonial[]
+}
+
+model TourDay {
+  id            String  @id @default(cuid())
+  tourId        String
+  dayNumber     Int
+  titleZh       String
+  titleFr       String
+  titleEn       String
+  descriptionZh String
+  descriptionFr String
+  descriptionEn String
+  place         String
+  lat           Float
+  lng           Float
+  tour          Tour    @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@index([tourId])
+}
+
+model TourImage {
+  id        String @id @default(cuid())
+  tourId    String
+  url       String
+  altZh     String
+  altFr     String
+  altEn     String
+  credit    String
+  width     Int
+  height    Int
+  sortOrder Int    @default(0)
+  tour      Tour   @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@index([tourId])
+}
+
+model Experience {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  titleZh       String
+  titleFr       String
+  titleEn       String
+  descriptionZh String
+  descriptionFr String
+  descriptionEn String
+  placeZh       String
+  placeFr       String
+  placeEn       String
+  durationHours Float
+  priceEur      Int
+  image         String
+  imageCredit   String
+  published     Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Booking {
+  id         String          @id @default(cuid())
+  reference  String          @unique
+  userId     String
+  tourId     String
+  startDate  DateTime
+  travelers  Int
+  status     String          @default("PENDING") // PENDING | CONFIRMED | CANCELLED
+  baseEur    Int
+  optionsEur Int
+  totalEur   Int
+  notes      String?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tour       Tour            @relation(fields: [tourId], references: [id], onDelete: Restrict)
+  options    BookingOption[]
+  payment    Payment?
+
+  @@index([userId])
+  @@index([tourId])
+  @@index([status])
+}
+
+model BookingOption {
+  id        String  @id @default(cuid())
+  bookingId String
+  code      String // MANDARIN_GUIDE | SINGLE_ROOM | AIRPORT_TRANSFER | CHINESE_CUISINE
+  quantity  Int
+  unitEur   Int
+  totalEur  Int
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId])
+}
+
+model Payment {
+  id            String    @id @default(cuid())
+  bookingId     String    @unique
+  method        String? // WECHAT | ALIPAY | UNIONPAY | CARD
+  amountEur     Int
+  status        String    @default("PENDING") // PENDING | SUCCEEDED | FAILED
+  transactionId String?
+  paidAt        DateTime?
+  createdAt     DateTime  @default(now())
+  booking       Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
+
+model CustomRequest {
+  id            String    @id @default(cuid())
+  userId        String?
+  name          String
+  email         String
+  phone         String?
+  wechatId      String?
+  startDate     DateTime?
+  endDate       DateTime?
+  flexibleDates Boolean   @default(false)
+  adults        Int
+  children      Int       @default(0)
+  interests     String // comma separated codes
+  budget        String // band code
+  guideLanguage String // zh | fr | both
+  message       String?
+  locale        String    @default("zh")
+  status        String    @default("NEW") // NEW | HANDLED
+  reply         String?
+  repliedAt     DateTime?
+  createdAt     DateTime  @default(now())
+  user          User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model ContactMessage {
+  id        String    @id @default(cuid())
+  name      String
+  email     String
+  wechatId  String?
+  subject   String
+  message   String
+  locale    String    @default("zh")
+  status    String    @default("NEW") // NEW | HANDLED
+  reply     String?
+  repliedAt DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model Article {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  titleZh     String
+  titleFr     String
+  titleEn     String
+  excerptZh   String
+  excerptFr   String
+  excerptEn   String
+  // Paragraphs separated by a blank line.
+  bodyZh      String
+  bodyFr      String
+  bodyEn      String
+  coverImage  String
+  coverCredit String
+  author      String
+  published   Boolean  @default(true)
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Testimonial {
+  id        String  @id @default(cuid())
+  name      String
+  cityZh    String
+  cityFr    String
+  cityEn    String
+  quoteZh   String
+  quoteFr   String
+  quoteEn   String
+  tourId    String?
+  sortOrder Int     @default(0)
+  tour      Tour?   @relation(fields: [tourId], references: [id], onDelete: SetNull)
+}
+
+model Wishlist {
+  id        String   @id @default(cuid())
+  userId    String
+  tourId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tour      Tour     @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tourId])
+}

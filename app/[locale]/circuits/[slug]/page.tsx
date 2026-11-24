@@ -1,0 +1,338 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { ArrowDown, Check, Minus } from "lucide-react";
+import { auth } from "@/auth";
+import { Link } from "@/i18n/navigation";
+import { BookingWidget } from "@/components/tours/BookingWidget";
+import { ProgrammeAccordion } from "@/components/tours/ProgrammeAccordion";
+import { WishlistButton } from "@/components/tours/WishlistButton";
+import { RouteMap } from "@/components/map/RouteMap";
+import { Photo } from "@/components/ui/Photo";
+import { Price } from "@/components/ui/Price";
+import { MIN_LEAD_DAYS } from "@/lib/constants";
+import { addDays, formatEur, pad2, splitLines, splitParagraphs, toDateInput, todayUtc } from "@/lib/format";
+import { photoSrc, resolvePhoto } from "@/lib/images";
+import { pick, tr } from "@/lib/localized";
+import { getOtherTours, getTourBySlug, isInWishlist } from "@/lib/queries";
+import { SITE_URL, buildMetadata, localePath } from "@/lib/site";
+
+type Props = { params: Promise<{ locale: string; slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const tour = await getTourBySlug(slug);
+  if (!tour) return {};
+  return buildMetadata({
+    locale,
+    path: `/circuits/${tour.slug}`,
+    title: tr(tour, "title", locale),
+    description: tr(tour, "subtitle", locale),
+    image: photoSrc(tour.heroImage),
+  });
+}
+
+export default async function TourPage({ params }: Props) {
+  const { locale, slug } = await params;
+  const tour = await getTourBySlug(slug);
+  if (!tour) notFound();
+
+  const session = await auth();
+  const [t, c, regions, themes, saved, others] = await Promise.all([
+    getTranslations({ locale, namespace: "tour" }),
+    getTranslations({ locale, namespace: "common" }),
+    getTranslations({ locale, namespace: "regions" }),
+    getTranslations({ locale, namespace: "themes" }),
+    isInWishlist(session?.user?.id, tour.id),
+    getOtherTours(tour.id),
+  ]);
+
+  const title = tr(tour, "title", locale);
+  const heroPhoto = resolvePhoto(tour.heroImage);
+  const heroAlt = heroPhoto ? pick(heroPhoto.alt, locale) : tour.heroAlt || title;
+  const whyLove = splitLines(tr(tour, "whyLove", locale));
+  const portrait = tour.images.find((img) => img.height > img.width) ?? tour.images[0];
+  // The gallery skips the cover photo and the one used in the vertical card.
+  const coverSrc = photoSrc(tour.heroImage);
+  const gallery = tour.images.filter((img) => img.id !== portrait?.id && img.url !== coverSrc);
+  const minDate = toDateInput(addDays(todayUtc(), MIN_LEAD_DAYS));
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "TouristTrip",
+    name: title,
+    description: tr(tour, "subtitle", locale),
+    url: `${SITE_URL}${localePath(locale, `/circuits/${tour.slug}`)}`,
+    image: photoSrc(tour.heroImage),
+    itinerary: {
+      "@type": "ItemList",
+      itemListElement: tour.days.map((d) => ({
+        "@type": "ListItem",
+        position: d.dayNumber,
+        item: { "@type": "Place", name: d.place, geo: { "@type": "GeoCoordinates", latitude: d.lat, longitude: d.lng } },
+      })),
+    },
+    offers: { "@type": "Offer", price: tour.priceEur, priceCurrency: "EUR" },
+    provider: { "@type": "TravelAgency", name: "Jasmin Secret" },
+  };
+
+  return (
+    <article>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      {/* Title block */}
+      <header className="container-x pb-12 pt-12 md:pb-16 md:pt-20">
+        <nav aria-label="breadcrumb" className="caption">
+          <Link href="/circuits" className="link-quiet">
+            {c("back")} · {regions(tour.region)}
+          </Link>
+        </nav>
+        <div className="mt-8 grid gap-10 md:grid-cols-12">
+          <div className="md:col-span-8">
+            <h1 className="display-xl reveal">{title}</h1>
+            <p className="lead reveal mt-8 max-w-2xl">{tr(tour, "subtitle", locale)}</p>
+          </div>
+          <dl className="reveal grid grid-cols-2 gap-6 self-end border-t border-rule pt-6 md:col-span-4">
+            <div>
+              <dt className="caption">{c("duration")}</dt>
+              <dd className="mt-1 font-serif text-2xl">{c("days", { count: tour.durationDays })}</dd>
+            </div>
+            <div>
+              <dt className="caption">{c("theme")}</dt>
+              <dd className="mt-1 font-serif text-2xl">{themes(tour.theme)}</dd>
+            </div>
+            <div className="col-span-2 flex items-end justify-between gap-4">
+              <Price amount={tour.priceEur} locale={locale} />
+              <WishlistButton tourId={tour.id} initial={saved} signedIn={Boolean(session?.user)} />
+            </div>
+          </dl>
+        </div>
+      </header>
+
+      <div className="container-x">
+        <Photo
+          src={tour.heroImage}
+          alt={heroAlt}
+          locale={locale}
+          ratio="21/9"
+          priority
+          sizes="100vw"
+          caption={heroPhoto ? pick(heroPhoto.place, locale) : undefined}
+          className="reveal"
+        />
+      </div>
+
+      <div className="container-x mt-20 grid gap-16 lg:grid-cols-12 lg:gap-10">
+        <div className="space-y-24 lg:col-span-7 md:space-y-32">
+          {/* Overview */}
+          <section aria-labelledby="overview-title">
+            <p className="eyebrow">
+              <span className="index-num mr-4">01</span>
+              <span id="overview-title">{t("overview")}</span>
+            </p>
+            <div className="prose-editorial reveal mt-8 text-lg leading-relaxed">
+              {splitParagraphs(tr(tour, "description", locale)).map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </div>
+          </section>
+
+          {/* Why travellers love it: vertical, shareable */}
+          {whyLove.length > 0 && portrait ? (
+            <section aria-labelledby="why-title" className="reveal">
+              <div className="grid gap-8 border border-rule bg-surface p-5 sm:grid-cols-[minmax(0,15rem)_1fr] sm:p-8">
+                <Photo
+                  src={portrait.url}
+                  alt={tr(portrait, "alt", locale)}
+                  credit={portrait.credit}
+                  locale={locale}
+                  ratio="3/4"
+                  sizes="(min-width: 640px) 240px, 100vw"
+                  showCredit={false}
+                />
+                <div className="flex flex-col">
+                  <p className="caption">{t("whyLoveNote")}</p>
+                  <h2 id="why-title" className="mt-3 font-serif text-3xl md:text-4xl">
+                    {t("whyLove")}
+                  </h2>
+                  <ol className="mt-6 space-y-4">
+                    {whyLove.map((line, i) => (
+                      <li key={i} className="grid grid-cols-[2rem_1fr] gap-3">
+                        <span className="index-num">{pad2(i + 1)}</span>
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="mt-auto pt-6 text-xs text-muted">
+                    #{title.replace(/\s+/g, "")} #Tunisia #JasminSecret
+                  </p>
+                </div>
+              </div>
+            </section>
+          ) : null}
+
+          {/* Programme */}
+          <section aria-labelledby="programme-title">
+            <p className="eyebrow">
+              <span className="index-num mr-4">02</span>
+              <span id="programme-title">{t("programme")}</span>
+            </p>
+            <div className="mt-4">
+              <ProgrammeAccordion
+                days={tour.days.map((d) => ({
+                  id: d.id,
+                  dayNumber: d.dayNumber,
+                  title: tr(d, "title", locale),
+                  description: tr(d, "description", locale),
+                  place: d.place,
+                }))}
+              />
+            </div>
+          </section>
+
+          {/* Map */}
+          <section aria-labelledby="map-title">
+            <p className="eyebrow">
+              <span className="index-num mr-4">03</span>
+              <span id="map-title">{t("map")}</span>
+            </p>
+            <div className="mt-8">
+              <RouteMap
+                label={t("mapLabel")}
+                stops={tour.days.map((d) => ({ lat: d.lat, lng: d.lng, label: d.place, index: pad2(d.dayNumber) }))}
+              />
+            </div>
+            <ol className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+              {tour.days.map((d) => (
+                <li key={d.id}>
+                  <span className="index-num mr-2">{pad2(d.dayNumber)}</span>
+                  {d.place}
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          {/* Gallery: offset, mixed sizes */}
+          {gallery.length > 0 ? (
+            <section aria-labelledby="gallery-title">
+              <p className="eyebrow">
+                <span className="index-num mr-4">04</span>
+                <span id="gallery-title">{t("gallery")}</span>
+              </p>
+              <div className="mt-8 grid grid-cols-6 gap-4 md:gap-6">
+                {gallery.map((img, i) => {
+                  const spans = ["col-span-6", "col-span-6 sm:col-span-3 sm:mt-16", "col-span-6 sm:col-span-3"];
+                  return (
+                    <Photo
+                      key={img.id}
+                      src={img.url}
+                      alt={tr(img, "alt", locale)}
+                      credit={img.credit}
+                      locale={locale}
+                      ratio={i === 0 ? "16/9" : "4/5"}
+                      sizes={i === 0 ? "(min-width: 1024px) 58vw, 100vw" : "(min-width: 1024px) 29vw, 50vw"}
+                      className={`reveal ${spans[i % spans.length]}`}
+                    />
+                  );
+                })}
+              </div>
+            </section>
+          ) : null}
+
+          {/* Included / not included */}
+          <section className="grid gap-12 md:grid-cols-2" aria-label={`${t("included")} / ${t("excluded")}`}>
+            <div>
+              <h2 className="eyebrow">{t("included")}</h2>
+              <ul className="mt-6 divide-y divide-rule border-y border-rule">
+                {splitLines(tr(tour, "included", locale)).map((line, i) => (
+                  <li key={i} className="flex gap-3 py-3 text-[0.95rem]">
+                    <Check size={16} strokeWidth={1.25} className="mt-1 shrink-0 text-earth" aria-hidden />
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h2 className="eyebrow">{t("excluded")}</h2>
+              <ul className="mt-6 divide-y divide-rule border-y border-rule">
+                {splitLines(tr(tour, "excluded", locale)).map((line, i) => (
+                  <li key={i} className="flex gap-3 py-3 text-[0.95rem] text-muted">
+                    <Minus size={16} strokeWidth={1.25} className="mt-1 shrink-0" aria-hidden />
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          {/* Accommodation */}
+          <section aria-labelledby="stay-title">
+            <p className="eyebrow">
+              <span className="index-num mr-4">05</span>
+              <span id="stay-title">{t("accommodations")}</span>
+            </p>
+            <ul className="mt-8 border-t border-rule">
+              {splitLines(tr(tour, "accommodations", locale)).map((line, i) => {
+                const [place, ...rest] = line.split("·");
+                return (
+                  <li key={i} className="grid gap-1 border-b border-rule py-5 sm:grid-cols-[12rem_1fr] sm:gap-6">
+                    <span className="font-serif text-xl">{place.trim()}</span>
+                    <span className="text-muted">{rest.join("·").trim()}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-6 text-sm text-muted">{t("singleSupplement", { amount: formatEur(tour.singleSupplementEur, locale) })}</p>
+          </section>
+        </div>
+
+        {/* Sticky booking form */}
+        <aside id="reserver" className="scroll-mt-24 lg:col-span-4 lg:col-start-9">
+          <div className="lg:sticky lg:top-28">
+            <BookingWidget
+              tour={{ slug: tour.slug, priceEur: tour.priceEur, singleSupplementEur: tour.singleSupplementEur, durationDays: tour.durationDays }}
+              minDate={minDate}
+            />
+            <p className="mt-4 text-xs leading-relaxed text-muted">{c("indicativeNote")}</p>
+          </div>
+        </aside>
+      </div>
+
+      {/* Small screens: the form sits low on the page, so a slim bar links to it. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-rule bg-sand px-5 py-3 lg:hidden">
+        <p className="text-sm">
+          <span className="text-muted">{c("from")}</span> <span className="font-serif text-xl">{formatEur(tour.priceEur, locale)}</span>
+        </p>
+        <a href="#reserver" className="btn btn-primary btn-sm">
+          {t("bookNow")}
+          <ArrowDown size={14} strokeWidth={1.25} aria-hidden />
+        </a>
+      </div>
+      <div aria-hidden className="h-16 lg:hidden" />
+
+      {/* Other tours */}
+      {others.length > 0 ? (
+        <section className="container-x mt-32 border-t border-rule pt-16" aria-labelledby="others-title">
+          <h2 id="others-title" className="display-md">
+            {t("otherTours")}
+          </h2>
+          <div className="mt-12 grid gap-12 md:grid-cols-12">
+            {others.map((o, i) => (
+              <Link
+                key={o.id}
+                href={`/circuits/${o.slug}`}
+                className={`img-zoom group reveal block ${i === 0 ? "md:col-span-7" : "md:col-span-4 md:col-start-9 md:mt-24"}`}
+              >
+                <Photo src={o.heroImage} locale={locale} ratio={i === 0 ? "3/2" : "4/5"} sizes="(min-width: 768px) 50vw, 100vw" showCredit={false} />
+                <p className="caption mt-5">
+                  {regions(o.region)} · {c("days", { count: o.durationDays })}
+                </p>
+                <p className="mt-2 font-serif text-3xl transition-colors group-hover:text-earth-deep">{tr(o, "title", locale)}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+    </article>
+  );
+}

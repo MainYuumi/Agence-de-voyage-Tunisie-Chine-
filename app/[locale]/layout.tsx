@@ -1,0 +1,93 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { NextIntlClientProvider, hasLocale } from "next-intl";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { routing } from "@/i18n/routing";
+import { fontVariablesFor } from "@/lib/fonts";
+import { SITE_URL, htmlLang } from "@/lib/site";
+import { Header } from "@/components/layout/Header";
+import { NavigationProgress } from "@/components/layout/NavigationProgress";
+import { Footer } from "@/components/layout/Footer";
+import { RevealProvider } from "@/components/ui/Reveal";
+
+const CLIENT_NAMESPACES = [
+  "common",
+  "tour",
+  "bookingWidget",
+  "options",
+  "booking",
+  "payment",
+  "auth",
+  "account",
+  "bespoke",
+  "interests",
+  "budgets",
+  "guideLanguages",
+  "contact",
+  "errors",
+  "validation",
+  "status",
+] as const;
+
+type Props = { children: ReactNode; params: Promise<{ locale: string }> };
+
+// Content comes from the database (editable in the back office) and the header
+// depends on the session, so pages are rendered per request.
+export const dynamic = "force-dynamic";
+
+export const viewport: Viewport = {
+  themeColor: "#F5F0E8",
+  colorScheme: "light",
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: `${t("siteName")} · ${t("siteNameAlt")}`, template: `%s · ${t("siteName")}` },
+    description: t("description"),
+    applicationName: "Jasmin Secret",
+  };
+}
+
+export default async function LocaleLayout({ children, params }: Props) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "nav" });
+  const all = await getMessages();
+  // Only the namespaces used by client components are serialized to the browser.
+  const clientMessages = Object.fromEntries(CLIENT_NAMESPACES.map((ns) => [ns, all[ns]]));
+
+  return (
+    <html lang={htmlLang(locale)} className={fontVariablesFor(locale)} data-scroll-behavior="smooth">
+      <body className="min-h-screen bg-sand text-ink">
+        <noscript>
+          <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
+        <NextIntlClientProvider messages={clientMessages}>
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink focus:px-4 focus:py-3 focus:text-surface"
+          >
+            {t("skip")}
+          </a>
+          <Header />
+          {/* useSearchParams needs a Suspense boundary. */}
+          <Suspense fallback={null}>
+            <NavigationProgress />
+          </Suspense>
+          <RevealProvider>
+            <main id="main" tabIndex={-1} className="outline-none">
+              {children}
+            </main>
+          </RevealProvider>
+          <Footer />
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

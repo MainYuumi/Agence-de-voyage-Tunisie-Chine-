@@ -1,0 +1,401 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sand: #f5f0e8;
+  --color-surface: #fbf8f3;
+  --color-ink: #1c1a17;
+  --color-muted: #6b635a;
+  --color-earth: #9a5b3a;
+  --color-earth-deep: #7c4529;
+  --color-sea: #1e4e79;
+  --color-rule: #d9cfc1;
+  --color-danger: #9b2c2c;
+  --color-ok: #2f5d3a;
+
+  --font-serif: var(--font-instrument), var(--font-noto-serif-sc), "Songti SC", "STSong", serif;
+  --font-sans: var(--font-manrope), var(--font-noto-sans-sc), system-ui, sans-serif;
+
+  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --breakpoint-3xl: 1800px;
+}
+
+@layer base {
+  /*
+   * Fallbacks for the CJK font variables, which next/font only sets on Chinese
+   * pages. Element selector (lower specificity than next/font classes) so the
+   * real fonts win when present; without it the font stacks would be invalid.
+   */
+  html {
+    --font-noto-serif-sc: "Songti SC", "STSong", "SimSun";
+    --font-noto-sans-sc: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC";
+  }
+  html {
+    background: var(--color-sand);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--color-sand);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+  :lang(zh) body {
+    line-height: 1.85;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  :lang(zh) h1,
+  :lang(zh) h2,
+  :lang(zh) h3,
+  :lang(zh) h4 {
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-earth);
+    color: var(--color-surface);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-sea);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-x {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .container-x {
+      padding-inline: 2.5rem;
+    }
+  }
+  @media (min-width: 1280px) {
+    .container-x {
+      padding-inline: 4rem;
+    }
+  }
+
+  /* Small spaced capitals above headings. */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  :lang(zh) .eyebrow {
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+  }
+
+  .display-xl {
+    font-size: clamp(2.75rem, 8vw, 6rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  .display-lg {
+    font-size: clamp(2.25rem, 5.5vw, 4.5rem);
+    line-height: 1;
+  }
+  .display-md {
+    font-size: clamp(1.85rem, 3.6vw, 3rem);
+    line-height: 1.05;
+  }
+  :lang(zh) .display-xl {
+    font-size: clamp(2.4rem, 6.8vw, 5.25rem);
+    line-height: 1.12;
+    letter-spacing: 0.02em;
+  }
+  :lang(zh) .display-lg {
+    font-size: clamp(2rem, 4.8vw, 4rem);
+    line-height: 1.18;
+  }
+  :lang(zh) .display-md {
+    font-size: clamp(1.65rem, 3.2vw, 2.6rem);
+    line-height: 1.22;
+  }
+
+  .lead {
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+
+  .caption {
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  :lang(zh) .caption {
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+  }
+
+  .index-num {
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    color: var(--color-earth);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rule {
+    border-color: var(--color-rule);
+  }
+
+  /* Buttons: rectangular, thin border or ink fill. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.8rem 1.6rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    border: 1px solid var(--color-ink);
+    border-radius: 0;
+    transition:
+      background-color 250ms var(--ease-soft),
+      color 250ms var(--ease-soft),
+      border-color 250ms var(--ease-soft);
+    cursor: pointer;
+  }
+  :lang(zh) .btn {
+    font-size: 0.875rem;
+    letter-spacing: 0.2em;
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--color-ink);
+    color: var(--color-surface);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-earth-deep);
+    border-color: var(--color-earth-deep);
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--color-ink);
+  }
+  .btn-outline:hover:not(:disabled) {
+    background: var(--color-ink);
+    color: var(--color-surface);
+  }
+  .btn-light {
+    background: transparent;
+    color: var(--color-surface);
+    border-color: var(--color-surface);
+  }
+  .btn-light:hover {
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+  .btn-sm {
+    min-height: 2.25rem;
+    padding: 0.45rem 1rem;
+    font-size: 0.7rem;
+  }
+
+  /* Text link with a fine underline that slides in. */
+  .link-line {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 100% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    padding-bottom: 2px;
+    transition: background-size 300ms var(--ease-soft);
+  }
+  .link-line:hover {
+    background-size: 0% 1px;
+    background-position: 100% 100%;
+  }
+  .link-quiet {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    padding-bottom: 2px;
+    transition: background-size 300ms var(--ease-soft);
+  }
+  .link-quiet:hover,
+  .link-quiet[aria-current="page"] {
+    background-size: 100% 1px;
+  }
+
+  /* Form fields. */
+  .field-label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  :lang(zh) .field-label {
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+  }
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.9rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-rule);
+    border-radius: 0;
+    color: var(--color-ink);
+    font-size: 1rem;
+    transition: border-color 200ms var(--ease-soft);
+  }
+  .field:hover {
+    border-color: var(--color-muted);
+  }
+  .field:focus-visible {
+    outline: 2px solid var(--color-sea);
+    outline-offset: 0;
+    border-color: var(--color-sea);
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+  textarea.field {
+    min-height: 8rem;
+    resize: vertical;
+  }
+  select.field {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231c1a17' stroke-width='1.2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+  }
+  .field-error {
+    margin-top: 0.35rem;
+    font-size: 0.82rem;
+    color: var(--color-danger);
+  }
+  .check {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--color-ink);
+    flex-shrink: 0;
+  }
+
+  /* Scroll reveal: fade + small slide, 400 ms ease-out. */
+  .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 400ms var(--ease-soft),
+      transform 400ms var(--ease-soft);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .img-zoom img {
+    transition: transform 700ms var(--ease-soft);
+  }
+  .img-zoom:hover img {
+    transform: scale(1.025);
+  }
+
+  .prose-editorial p + p {
+    margin-top: 1.25em;
+  }
+  .prose-editorial p:first-of-type::first-letter {
+    font-family: var(--font-serif);
+    float: left;
+    font-size: 4.2em;
+    line-height: 0.85;
+    padding: 0.08em 0.1em 0 0;
+    color: var(--color-earth);
+  }
+  :lang(zh) .prose-editorial p:first-of-type::first-letter {
+    font-size: 1em;
+    float: none;
+    padding: 0;
+    color: inherit;
+  }
+}
+
+/* Leaflet adjustments to match the palette. */
+.leaflet-container {
+  background: var(--color-surface);
+  font-family: var(--font-sans);
+}
+.leaflet-tile-pane {
+  filter: grayscale(0.55) sepia(0.18) contrast(0.95);
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  border-radius: 0;
+  box-shadow: none;
+  border: 1px solid var(--color-rule);
+}
+.leaflet-control-zoom a {
+  border-radius: 0 !important;
+}
+
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes loading-bar {
+  from {
+    transform: translateX(-100%) scaleX(0.4);
+  }
+  to {
+    transform: translateX(100%) scaleX(0.4);
+  }
+}
