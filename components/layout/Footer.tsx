@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { FakeQr } from "@/components/ui/FakeQr";
+import { Birdcage } from "@/components/sbs/Birdcage";
+import { TileBand } from "@/components/sbs/TileBand";
 import { CONTACT } from "@/lib/site";
 
 export async function Footer() {
@@ -36,8 +38,11 @@ export async function Footer() {
   ];
 
   return (
-    <footer className="mt-32 border-t border-rule bg-surface">
-      <div className="container-x grid gap-14 py-16 md:grid-cols-12 md:py-20">
+    <footer className="mt-32 bg-surface">
+      <TileBand />
+      <div className="container-x relative grid gap-14 py-16 md:grid-cols-12 md:py-20 md:pr-36 lg:pr-48">
+        {/* Signature: a Sidi Bou Saïd birdcage hanging from the tiles. */}
+        <Birdcage className="pointer-events-none absolute -top-px right-6 hidden h-40 w-24 md:block lg:right-16" />
         <div className="md:col-span-4">
           <p className="font-serif text-4xl leading-none">Jasmin Secret</p>
           <p className="mt-2 font-serif text-lg text-muted">茉莉秘境</p>

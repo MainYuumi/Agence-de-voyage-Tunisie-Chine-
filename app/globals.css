@@ -1,16 +1,27 @@
 @import "tailwindcss";
 
 @theme {
-  --color-sand: #f5f0e8;
-  --color-surface: #fbf8f3;
-  --color-ink: #1c1a17;
-  --color-muted: #6b635a;
-  --color-earth: #9a5b3a;
-  --color-earth-deep: #7c4529;
-  --color-sea: #1e4e79;
-  --color-rule: #d9cfc1;
-  --color-danger: #9b2c2c;
-  --color-ok: #2f5d3a;
+  /* Sidi Bou Saïd palette. */
+  --color-chaux: #fbfcfd; /* whitewash */
+  --color-plaster: #f1f5f9; /* shaded whitewash, for surfaces */
+  --color-blue: #0f5ba7; /* Sidi Bou Saïd blue */
+  --color-blue-deep: #0b3d6e;
+  --color-sky: #6fb3e8; /* decorative only: too light for text */
+  --color-bougainvillea: #d63a7a; /* accent only: 4.3:1 on chaux, no small text */
+  --color-ceramic: #f2b33d; /* rare accents */
+  --color-studs: #16202c; /* door nails, wrought iron */
+
+  /* Semantic tokens used across components (names kept from the first theme). */
+  --color-sand: var(--color-chaux); /* page background */
+  --color-surface: var(--color-plaster);
+  --color-ink: #0e2238; /* text: 15:1 on chaux */
+  --color-muted: #4b6584; /* secondary text: 5.8:1 on chaux */
+  --color-earth: var(--color-blue); /* primary accent: 6.6:1 on chaux */
+  --color-earth-deep: var(--color-blue-deep);
+  --color-sea: var(--color-blue-deep); /* focus rings */
+  --color-rule: #d6e2ee;
+  --color-danger: #a3243b;
+  --color-ok: #23633f;
 
   --font-serif: var(--font-instrument), var(--font-noto-serif-sc), "Songti SC", "STSong", serif;
   --font-sans: var(--font-manrope), var(--font-noto-sans-sc), system-ui, sans-serif;
@@ -369,9 +380,6 @@
   background: var(--color-surface);
   font-family: var(--font-sans);
 }
-.leaflet-tile-pane {
-  filter: grayscale(0.55) sepia(0.18) contrast(0.95);
-}
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
   border-radius: 0;
@@ -398,4 +406,60 @@
   to {
     transform: translateX(100%) scaleX(0.4);
   }
+}
+
+/* ---------- Sidi Bou Saïd ornaments ---------- */
+
+/* Door intro: rendered on the server, shown only when the boot script flags <html>. */
+.door-intro {
+  display: none;
+}
+html[data-intro="1"] .door-intro {
+  display: block;
+}
+
+/* Birdcage: sways from its hook; the bird hops now and then. */
+.birdcage-swing {
+  transform-box: view-box;
+  transform-origin: 60px 4px;
+  animation: cage-sway 6s ease-in-out infinite;
+}
+.birdcage-bird {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bird-hop 5s ease-in-out infinite;
+}
+@keyframes cage-sway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes bird-hop {
+  0%,
+  70%,
+  82%,
+  100% {
+    transform: translateY(0);
+  }
+  76% {
+    transform: translateY(-5px);
+  }
+  88% {
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .birdcage-swing,
+  .birdcage-bird {
+    animation: none;
+  }
+}
+
+/* Leaflet tiles: cooler, lighter to sit on whitewash. */
+.leaflet-tile-pane {
+  filter: grayscale(0.45) saturate(0.85) brightness(1.04);
 }

@@ -52,15 +52,15 @@ export function FakeQr({ seed, label, size = 176 }: { seed: string; label: strin
       className="bg-surface"
       shapeRendering="crispEdges"
     >
-      <rect x={-2} y={-2} width={SIZE + 4} height={SIZE + 4} fill="#FBF8F3" />
+      <rect x={-2} y={-2} width={SIZE + 4} height={SIZE + 4} fill="#FBFCFD" />
       {cells.map(([x, y]) => (
-        <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill="#1C1A17" />
+        <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill="#0B3D6E" />
       ))}
       {finders.map(([x, y]) => (
         <g key={`f-${x}-${y}`}>
-          <rect x={x} y={y} width={7} height={7} fill="#1C1A17" />
-          <rect x={x + 1} y={y + 1} width={5} height={5} fill="#FBF8F3" />
-          <rect x={x + 2} y={y + 2} width={3} height={3} fill="#1C1A17" />
+          <rect x={x} y={y} width={7} height={7} fill="#0B3D6E" />
+          <rect x={x + 1} y={y + 1} width={5} height={5} fill="#FBFCFD" />
+          <rect x={x + 2} y={y + 2} width={3} height={3} fill="#0B3D6E" />
         </g>
       ))}
     </svg>

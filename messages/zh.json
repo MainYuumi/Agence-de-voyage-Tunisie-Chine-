@@ -138,7 +138,14 @@
     "bespokeTitle": "您定日期，我们来找地方。",
     "bespokeBody": "告诉我们您有多少时间、谁一起出行、对什么感兴趣。我们会在 48 小时内用中文或法文发给您一份详细行程。",
     "bespokeCta": "描述我的旅行",
-    "contactWechat": "或通过微信联系我们"
+    "contactWechat": "或通过微信联系我们",
+    "introEnter": "推开这扇门",
+    "introHint": "点击大门或向下滚动即可进入",
+    "introSkip": "跳过",
+    "experiencesEyebrow": "体验",
+    "experiencesTitle": "每一扇门后，都有一个人",
+    "experiencesLink": "全部体验",
+    "experiencesRegion": "体验，横向滚动"
   },
   "tours": {
     "metaTitle": "突尼斯南部私人线路",

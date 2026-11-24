@@ -138,7 +138,14 @@
     "bespokeTitle": "Vous avez des dates, nous avons les adresses.",
     "bespokeBody": "Dites-nous combien de temps vous avez, qui voyage et ce qui vous intéresse. Nous vous envoyons un itinéraire détaillé sous 48 heures, en chinois ou en français.",
     "bespokeCta": "Décrire mon voyage",
-    "contactWechat": "Ou écrivez-nous sur WeChat"
+    "contactWechat": "Ou écrivez-nous sur WeChat",
+    "introEnter": "Pousser la porte",
+    "introHint": "Cliquez sur la porte ou faites défiler pour entrer",
+    "introSkip": "Passer",
+    "experiencesEyebrow": "Expériences",
+    "experiencesTitle": "Derrière chaque porte, quelqu’un",
+    "experiencesLink": "Toutes les expériences",
+    "experiencesRegion": "Expériences, défilement horizontal"
   },
   "tours": {
     "metaTitle": "Circuits privés dans le Sud tunisien",

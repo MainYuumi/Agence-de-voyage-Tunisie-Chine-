@@ -56,14 +56,14 @@ export default function LeafletMap({
       />
       <FitBounds bounds={bounds} />
       {showRoute && positions.length > 1 ? (
-        <Polyline positions={positions} pathOptions={{ color: "#9A5B3A", weight: 2, dashArray: "4 6" }} />
+        <Polyline positions={positions} pathOptions={{ color: "#0F5BA7", weight: 2, dashArray: "4 6" }} />
       ) : null}
       {stops.map((s, i) => (
         <CircleMarker
           key={`${s.lat}-${s.lng}-${i}`}
           center={[s.lat, s.lng]}
           radius={7}
-          pathOptions={{ color: "#1C1A17", weight: 1.5, fillColor: "#FBF8F3", fillOpacity: 1 }}
+          pathOptions={{ color: "#0E2238", weight: 1.5, fillColor: "#F1F5F9", fillOpacity: 1 }}
         >
           <Tooltip direction="top" offset={[0, -6]}>
             {s.index ? `${s.index} · ` : ""}

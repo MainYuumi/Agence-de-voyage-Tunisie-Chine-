@@ -11,17 +11,17 @@ const escape = (s: string) =>
 
 function layout(locale: string, title: string, body: string): string {
   const lang = locale === "zh" ? "zh-Hans" : locale;
-  return `<!doctype html><html lang="${lang}"><body style="margin:0;background:#F5F0E8;color:#1C1A17;font-family:Helvetica,Arial,'PingFang SC','Microsoft YaHei',sans-serif">
+  return `<!doctype html><html lang="${lang}"><body style="margin:0;background:#FBFCFD;color:#0E2238;font-family:Helvetica,Arial,'PingFang SC','Microsoft YaHei',sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:40px 16px">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FBF8F3;border:1px solid #D9CFC1">
-<tr><td style="padding:32px 40px;border-bottom:1px solid #D9CFC1"><span style="font-family:Georgia,'Songti SC',serif;font-size:26px">Jasmin Secret</span><span style="font-family:Georgia,'Songti SC',serif;font-size:15px;color:#6B635A;margin-left:10px">茉莉秘境</span></td></tr>
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#F1F5F9;border:1px solid #D6E2EE">
+<tr><td style="padding:32px 40px;border-bottom:1px solid #D6E2EE"><span style="font-family:Georgia,'Songti SC',serif;font-size:26px">Jasmin Secret</span><span style="font-family:Georgia,'Songti SC',serif;font-size:15px;color:#4B6584;margin-left:10px">茉莉秘境</span></td></tr>
 <tr><td style="padding:36px 40px"><h1 style="font-family:Georgia,'Songti SC',serif;font-weight:400;font-size:30px;line-height:1.15;margin:0 0 24px">${escape(title)}</h1>${body}</td></tr>
-<tr><td style="padding:24px 40px;border-top:1px solid #D9CFC1;font-size:12px;color:#6B635A">Avenue Abou el Kacem Chebbi, 2200 Tozeur · bonjour@jasminsecret.tn · WeChat JasminSecretTN</td></tr>
+<tr><td style="padding:24px 40px;border-top:1px solid #D6E2EE;font-size:12px;color:#4B6584">Avenue Abou el Kacem Chebbi, 2200 Tozeur · bonjour@jasminsecret.tn · WeChat JasminSecretTN</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
 const row = (label: string, value: string) =>
-  `<tr><td style="padding:8px 0;color:#6B635A;font-size:14px;border-bottom:1px solid #D9CFC1">${escape(label)}</td><td style="padding:8px 0;font-size:14px;text-align:right;border-bottom:1px solid #D9CFC1">${escape(value)}</td></tr>`;
+  `<tr><td style="padding:8px 0;color:#4B6584;font-size:14px;border-bottom:1px solid #D6E2EE">${escape(label)}</td><td style="padding:8px 0;font-size:14px;text-align:right;border-bottom:1px solid #D6E2EE">${escape(value)}</td></tr>`;
 
 const COPY = {
   subject: { zh: "预订确认", fr: "Confirmation de réservation", en: "Booking confirmation" },
@@ -78,7 +78,7 @@ export function bookingConfirmationEmail(input: {
   const html = layout(
     l,
     title,
-    `<p style="font-size:15px;line-height:1.7;margin:0 0 24px">${escape(intro)}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table><p style="font-size:12px;color:#6B635A;margin:24px 0 0">${escape(pickL(COPY.demo, l))}</p>`,
+    `<p style="font-size:15px;line-height:1.7;margin:0 0 24px">${escape(intro)}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table><p style="font-size:12px;color:#4B6584;margin:24px 0 0">${escape(pickL(COPY.demo, l))}</p>`,
   );
   const text = [
     title,

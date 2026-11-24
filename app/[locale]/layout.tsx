@@ -38,7 +38,7 @@ type Props = { children: ReactNode; params: Promise<{ locale: string }> };
 export const dynamic = "force-dynamic";
 
 export const viewport: Viewport = {
-  themeColor: "#F5F0E8",
+  themeColor: "#FBFCFD",
   colorScheme: "light",
 };
 
@@ -63,7 +63,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   const clientMessages = Object.fromEntries(CLIENT_NAMESPACES.map((ns) => [ns, all[ns]]));
 
   return (
-    <html lang={htmlLang(locale)} className={fontVariablesFor(locale)} data-scroll-behavior="smooth">
+    <html lang={htmlLang(locale)} className={fontVariablesFor(locale)} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="min-h-screen bg-sand text-ink">
         <noscript>
           <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>

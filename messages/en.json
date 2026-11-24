@@ -138,7 +138,14 @@
     "bespokeTitle": "You have the dates. We have the addresses.",
     "bespokeBody": "Tell us how much time you have, who is travelling and what interests you. We will send a detailed itinerary within 48 hours, in Chinese or French.",
     "bespokeCta": "Describe my journey",
-    "contactWechat": "Or message us on WeChat"
+    "contactWechat": "Or message us on WeChat",
+    "introEnter": "Push the door open",
+    "introHint": "Click the door or scroll to enter",
+    "introSkip": "Skip",
+    "experiencesEyebrow": "Experiences",
+    "experiencesTitle": "Behind every door, someone",
+    "experiencesLink": "All experiences",
+    "experiencesRegion": "Experiences, horizontal scroll"
   },
   "tours": {
     "metaTitle": "Private journeys in southern Tunisia",
