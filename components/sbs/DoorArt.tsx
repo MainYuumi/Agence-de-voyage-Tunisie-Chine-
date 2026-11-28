@@ -152,52 +152,6 @@ export function DoorLeafSvg({ side, idPrefix }: { side: "left" | "right"; idPref
   );
 }
 
-/*
- * Single door for cards: 300 x 520 units, semicircular arch of radius 150.
- */
-export const SINGLE_DOOR = { width: 300, height: 520, radius: 150 } as const;
-
-export function SingleDoorSvg({ idPrefix }: { idPrefix: string }) {
-  const { width: W, height: H, radius: R } = SINGLE_DOOR;
-  const shape = `M0 ${H} V${R} A${R} ${R} 0 0 1 ${W} ${R} V${H} Z`;
-  const clipId = `${idPrefix}-single-clip`;
-  const inset = 13;
-  const border: Pt[] = [
-    ...arc(R, R, R - inset, 180, 360, 20),
-    ...line([W - inset, R], [W - inset, H - inset], 20),
-    [W - inset, H - inset],
-    ...line([W - inset, H - inset], [inset, H - inset], 20),
-    [inset, H - inset],
-    ...line([inset, H - inset], [inset, R], 20),
-  ];
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="block h-full w-full" aria-hidden focusable="false" preserveAspectRatio="none">
-      <defs>
-        <clipPath id={clipId}>
-          <path d={shape} />
-        </clipPath>
-      </defs>
-      <Planks width={W} height={H} count={8} clipId={clipId} />
-      <path d={shape} fill="none" stroke={BLUE_DEEP} strokeWidth={4} />
-      {/* Moucharabieh grille in the arch. */}
-      <g clipPath={`url(#${clipId})`}>
-        <path d={`M${R - 58} ${R} A58 58 0 0 1 ${R + 58} ${R} Z`} fill={BLUE_DEEP} opacity={0.55} />
-        {Array.from({ length: 7 }, (_, i) => (
-          <line key={i} x1={R - 48 + i * 16} y1={R - 56} x2={R - 48 + i * 16} y2={R} stroke="#FBFCFD" strokeOpacity={0.55} strokeWidth={2} />
-        ))}
-        {Array.from({ length: 3 }, (_, i) => (
-          <line key={`h${i}`} x1={R - 58} y1={R - 16 - i * 16} x2={R + 58} y2={R - 16 - i * 16} stroke="#FBFCFD" strokeOpacity={0.55} strokeWidth={2} />
-        ))}
-      </g>
-      <Studs points={border} r={3} />
-      <Studs points={arc(R, R, 70, 180, 360, 16)} r={2.6} />
-      <Studs points={[...ring(R, 300, 40, 16), ...ring(R, 300, 20, 8), [R, 300]]} r={2.8} />
-      <Studs points={lozenge(R, 430, 44, 52, 16)} r={2.6} />
-      <Knocker x={W - 36} y={300} />
-    </svg>
-  );
-}
-
 /** Nabeul ceramic tile, as an SVG pattern definition (40 x 40 units). */
 export function TilePatternDef({ id, scale = 1 }: { id: string; scale?: number }) {
   return (

@@ -60,8 +60,10 @@ Expérience 3D (CSS 3D transforms + Framer Motion, Three.js seulement si nécess
   (~1,2 s, ease-out). Transitions CSS sur `transform`/`opacity` uniquement ; l'overlay quitte
   le DOM sur son `transitionend`. Bouton « Passer », une seule fois par session,
   désactivée si `prefers-reduced-motion`.
-- Cartes de circuits en forme de portes : au survol, la porte s’entrouvre en 3D
-  et laisse voir la photo du lieu.
+- Cartes de circuits : photo dans une arche de Sidi Bou Saïd (`ArchPhoto` / `ArchCard`),
+  passe-partout = trait `#0B3D6E` de 1 px décalé de 8 px, même hauteur pour toutes, alignées en
+  haut. Survol : zoom lent (1.06, 800 ms), voile sombre en bas avec « Découvrir le circuit → ».
+  Couleurs des photos naturelles, aucun filtre.
 - Hero et sections avec parallaxe en plusieurs couches (mur, jasmin,
   ciel) qui suit la souris et le scroll.
 - Séparateurs de sections : frises de céramique bleue SVG (`TileBand` : carreaux de Nabeul

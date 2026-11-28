@@ -40,6 +40,7 @@
     "demo": "演示项目：不会产生任何真实付款。"
   },
   "common": {
+    "discoverTour": "探索这条线路",
     "from": "起价",
     "perPerson": "每人",
     "days": "{count}天",

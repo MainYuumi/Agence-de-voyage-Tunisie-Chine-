@@ -3,7 +3,7 @@ import Image from "next/image";
 import { ArrowRight, KeyRound, Languages, MapPin } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { DoorCard } from "@/components/sbs/DoorCard";
+import { ArchCard } from "@/components/sbs/ArchPhoto";
 import { Decor, JasmineAccent, JasmineSpray, MachmoumDivider } from "@/components/sbs/JasminePhotos";
 import { DoorIntro, INTRO_BOOT_SCRIPT } from "@/components/sbs/DoorIntro";
 import { ExperienceStrip } from "@/components/sbs/ExperienceStrip";
@@ -210,7 +210,7 @@ export default async function HomePage({ params }: Props) {
 
       <MachmoumDivider className="pb-4" />
 
-      {/* Featured circuits: a row of doors, each opening on its place. */}
+      {/* Featured circuits: each place seen through an arch of Sidi Bou Saïd. */}
       <section className="bg-scarf-peche-jaune pb-24 pt-20 md:pb-36 md:pt-28" aria-labelledby="featured-title">
         <div className="container-x flex flex-wrap items-end justify-between gap-6">
           <SectionHeading index="02" eyebrow={t("featuredEyebrow")} title={<span id="featured-title">{t("featuredTitle")}</span>} />
@@ -218,14 +218,14 @@ export default async function HomePage({ params }: Props) {
             {t("featuredLink")}
           </Link>
         </div>
-        <ol className="container-x mt-16 grid gap-16 sm:grid-cols-2 md:mt-20 lg:grid-cols-3 lg:gap-10">
+        <ol className="container-x mt-16 grid items-start gap-16 sm:grid-cols-2 md:mt-20 lg:grid-cols-3 lg:gap-10">
           {tours.map((tour, i) => {
             const photo = resolvePhoto(tour.heroImage);
             return (
-              <li key={tour.id} className={`reveal mx-auto w-full max-w-[20rem] sm:max-w-none ${["lg:mt-0", "lg:mt-24", "lg:mt-10"][i % 3]}`}>
-                <DoorCard
+              <li key={tour.id} className="reveal mx-auto w-full max-w-[22rem] sm:max-w-none">
+                <ArchCard
                   href={`/circuits/${tour.slug}`}
-                  idPrefix={`featured-${i}`}
+                  hoverLabel={c("discoverTour")}
                   image={{ src: photoSrc(tour.heroImage), alt: photo ? pick(photo.alt, locale) : tr(tour, "title", locale) }}
                 >
                   <div className="flex items-baseline justify-between gap-4">
@@ -239,7 +239,7 @@ export default async function HomePage({ params }: Props) {
                   <div className="mt-6 border-t border-rule pt-5">
                     <Price amount={tour.priceEur} locale={locale} />
                   </div>
-                </DoorCard>
+                </ArchCard>
               </li>
             );
           })}

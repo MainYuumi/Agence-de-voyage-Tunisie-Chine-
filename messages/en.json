@@ -40,6 +40,7 @@
     "demo": "Demo project: no real payment is ever taken."
   },
   "common": {
+    "discoverTour": "Discover the journey",
     "from": "From",
     "perPerson": "per person",
     "days": "{count, plural, one {# day} other {# days}}",
