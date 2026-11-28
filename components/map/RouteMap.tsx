@@ -1,5 +1,9 @@
 "use client";
 
+// Leaflet's stylesheet ships with the page's own CSS, not with the lazily loaded
+// map chunk: if that chunk's CSS ever failed to load, the tiles would spill out
+// of the frame unpositioned.
+import "leaflet/dist/leaflet.css";
 import dynamic from "next/dynamic";
 import type { MapStop } from "./LeafletMap";
 
