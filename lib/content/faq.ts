@@ -4,7 +4,7 @@ type Item = { q: string; a: string[] };
 
 /**
  * Practical answers. Visa information checked in November 2026 against several
- * sources (Chinese ordinary passports: visa-free stay up to 90 days since 2023);
+ * sources (Chinese ordinary passports: visa-free stay up to 90 days since February 2017);
  * sources differ on supporting documents, hence the advice to carry them.
  */
 export const FAQ: Record<Locale, Item[]> = {
@@ -12,7 +12,7 @@ export const FAQ: Record<Locale, Item[]> = {
     {
       q: "Faut-il un visa ?",
       a: [
-        "Les titulaires d’un passeport chinois ordinaire peuvent entrer en Tunisie sans visa pour un séjour touristique de 90 jours maximum, mesure en vigueur depuis 2023. Les ressortissants de l’Union européenne sont également exemptés de visa pour 90 jours.",
+        "Les titulaires d’un passeport chinois ordinaire peuvent entrer en Tunisie sans visa pour un séjour touristique de 90 jours maximum, mesure en vigueur depuis février 2017. Les ressortissants de l’Union européenne sont également exemptés de visa pour 90 jours.",
         "Prévoyez un passeport valable au moins six mois après la date d’arrivée, votre billet retour et la confirmation de vos hébergements : les sources divergent sur ce qui est demandé à la frontière, mieux vaut les avoir sur vous. Nous vous envoyons une attestation de voyage avec la confirmation.",
       ],
     },
@@ -75,7 +75,7 @@ export const FAQ: Record<Locale, Item[]> = {
     {
       q: "需要签证吗？",
       a: [
-        "自 2023 年起，持中国普通护照可免签入境突尼斯，以旅游为目的停留不超过 90 天。",
+        "自 2017 年 2 月起，持中国普通护照可免签入境突尼斯，以旅游为目的停留不超过 90 天。",
         "请确保护照自入境之日起有效期不少于六个月，并随身携带返程机票和酒店预订确认。不同来源对边检要求的说法不一，建议备齐。我们会随确认邮件一并提供行程证明。",
       ],
     },
@@ -132,7 +132,7 @@ export const FAQ: Record<Locale, Item[]> = {
     {
       q: "Do I need a visa?",
       a: [
-        "Holders of an ordinary Chinese passport can enter Tunisia visa-free for tourist stays of up to 90 days, a measure in force since 2023. EU, UK and many other nationals are also visa-exempt for 90 days.",
+        "Holders of an ordinary Chinese passport can enter Tunisia visa-free for tourist stays of up to 90 days, a measure in force since February 2017. EU, UK and many other nationals are also visa-exempt for 90 days.",
         "Carry a passport valid for at least six months after arrival, your return ticket and your hotel confirmations: sources differ on what border officers ask for, so it is best to have them. We send a travel certificate with your confirmation.",
       ],
     },
