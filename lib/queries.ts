@@ -21,7 +21,8 @@ export function getFeaturedTours() {
 
 export function getTours(filters: TourFilters) {
   const where: Prisma.TourWhereInput = { published: true };
-  if (filters.region) where.region = filters.region;
+  // A region also lists the grand tour that crosses all three.
+  if (filters.region) where.region = { in: [filters.region, "TROIS"] };
   if (filters.theme) where.theme = filters.theme;
   if (filters.duration === "short") where.durationDays = { lte: 6 };
   if (filters.duration === "medium") where.durationDays = { gte: 7, lte: 8 };
@@ -65,8 +66,8 @@ export function getTestimonials() {
   return prisma.testimonial.findMany({ orderBy: { sortOrder: "asc" }, include: { tour: true }, take: 3 });
 }
 
-export function getExperiences() {
-  return prisma.experience.findMany({ where: { published: true }, orderBy: { sortOrder: "asc" } });
+export function getExperiences(region?: string) {
+  return prisma.experience.findMany({ where: { published: true, ...(region ? { region } : {}) }, orderBy: { sortOrder: "asc" } });
 }
 
 export function getArticles() {

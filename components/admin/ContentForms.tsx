@@ -6,6 +6,7 @@ import { useForm, type Path } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { articleSchema, experienceSchema, type ArticleFormInput, type ExperienceFormInput } from "@/lib/admin-validators";
 import { saveArticle, saveExperience, type ActionResult } from "@/lib/actions/admin";
+import { REGION_FR, REGIONS } from "@/lib/constants";
 import { AdminField, ImageRefInput, PhotoKeysDatalist, TrFields } from "./fields";
 
 function useSave<T extends Record<string, unknown>>(base: string, id: string | undefined, setError: (p: Path<T>, e: { message: string }) => void) {
@@ -78,6 +79,15 @@ export function ExperienceForm({ initial, id }: { initial: ExperienceFormInput; 
         <ImageRefInput<ExperienceFormInput> name="image" label="Image" register={register} errors={errors} value={watch("image")} />
         <AdminField id="imageCredit" label="Crédit photo" error={errors.imageCredit?.message}>
           <input id="imageCredit" className="field" {...register("imageCredit")} />
+        </AdminField>
+        <AdminField id="region" label="Région" error={errors.region?.message}>
+          <select id="region" className="field" {...register("region")}>
+            {REGIONS.map((r) => (
+              <option key={r} value={r}>
+                {REGION_FR[r]}
+              </option>
+            ))}
+          </select>
         </AdminField>
       </div>
       <TrFields base="title" label="Titre" register={register} errors={errors} />

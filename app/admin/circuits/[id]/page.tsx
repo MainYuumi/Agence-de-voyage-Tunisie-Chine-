@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdminPage } from "@/lib/admin";
 import { TourForm } from "@/components/admin/TourForm";
 import type { TourFormInput } from "@/lib/admin-validators";
-import type { Region, Theme } from "@/lib/constants";
+import type { Theme, TourRegion } from "@/lib/constants";
 
 export const metadata: Metadata = { title: "Modifier un circuit" };
 
@@ -41,7 +41,7 @@ export default async function EditTourPage({ params }: { params: Promise<{ id: s
     whyLoveZh: tour.whyLoveZh,
     whyLoveFr: tour.whyLoveFr,
     whyLoveEn: tour.whyLoveEn,
-    region: tour.region as Region,
+    region: tour.region as TourRegion,
     theme: tour.theme as Theme,
     priceEur: tour.priceEur,
     singleSupplementEur: tour.singleSupplementEur,

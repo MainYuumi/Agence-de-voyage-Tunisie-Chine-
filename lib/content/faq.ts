@@ -19,8 +19,16 @@ export const FAQ: Record<Locale, Item[]> = {
     {
       q: "Quelle est la meilleure saison ?",
       a: [
-        "D’octobre à avril pour le Sud et le désert. Mars et avril sont nos mois préférés ; octobre et novembre sont la saison des dattes. De juin à septembre, la chaleur dans le Sud dépasse souvent 40 °C : nous proposons alors le Nord et Djerba.",
+        "Les trois régions se relaient, il y a donc toujours une Tunisie de saison. Le Sud et le désert : d’octobre à avril ; mars et avril sont nos mois préférés, octobre et novembre la saison des dattes ; de juin à septembre, il dépasse souvent 40 °C. Le Sahel : de mai à octobre, la mer est bonne dès juin et le festival d’El Jem a lieu en juillet et août. Le Nord : d’avril à juin et de septembre à octobre pour marcher ; en janvier et février, la neige tombe certaines années à Aïn Draham.",
         "En hiver, les nuits au désert peuvent descendre près de 0 °C. Nous fournissons duvets et couvertures au campement.",
+      ],
+    },
+    {
+      q: "Quel temps fait-il dans chaque région ?",
+      a: [
+        "Le Nord (Kroumirie, Tabarka, Dougga) : hivers frais et pluvieux, 8 à 14 °C le jour, neige certaines années à Aïn Draham, à 800 mètres d’altitude ; étés doux, souvent sous 30 °C.",
+        "Le Sahel (Monastir, Sousse, Mahdia) : climat méditerranéen, 12 à 18 °C en hiver, 28 à 33 °C en été avec la brise de mer.",
+        "Le Sud (Tozeur, Douz, Djerba) : 18 à 22 °C le jour en hiver, nuits froides ; en été, souvent plus de 40 °C à l’intérieur des terres, un peu moins à Djerba grâce à la mer.",
       ],
     },
     {
@@ -74,8 +82,16 @@ export const FAQ: Record<Locale, Item[]> = {
     {
       q: "什么季节最好？",
       a: [
-        "南部和沙漠的最佳季节是 10 月至次年 4 月。我们最推荐 3、4 月；10、11 月是椰枣收获季。6 月至 9 月南部气温常超过 40 摄氏度，这段时间我们只安排北部和杰尔巴岛。",
+        "三个地区的季节正好互补，所以全年都有适合出行的地方。南部和沙漠：10 月至次年 4 月，我们最推荐 3、4 月，10、11 月是椰枣收获季；6 月至 9 月常超过 40 摄氏度。萨赫勒海岸：5 月至 10 月，海水 6 月起变暖，7、8 月有杰姆音乐节。北部：4 月至 6 月、9 月至 10 月最宜徒步；1、2 月艾因德拉哈姆有时下雪。",
         "冬季沙漠夜间可能接近 0 摄氏度，营地会提供睡袋和毛毯。",
+      ],
+    },
+    {
+      q: "各地区的天气如何？",
+      a: [
+        "北部（克鲁米里、塔巴尔卡、杜加）：冬季凉爽多雨，白天 8 至 14 摄氏度，海拔八百米的艾因德拉哈姆有些年份会下雪；夏季温和，常在 30 摄氏度以下。",
+        "萨赫勒（莫纳斯提尔、苏塞、马赫迪耶）：地中海气候，冬季 12 至 18 摄氏度，夏季 28 至 33 摄氏度，有海风。",
+        "南部（托泽尔、杜兹、杰尔巴岛）：冬季白天 18 至 22 摄氏度、夜间寒冷；夏季内陆常超过 40 摄氏度，杰尔巴岛因海风稍凉。",
       ],
     },
     {
@@ -123,8 +139,16 @@ export const FAQ: Record<Locale, Item[]> = {
     {
       q: "When is the best season?",
       a: [
-        "October to April for the South and the desert. March and April are our favourite months; October and November are the date harvest. From June to September the South often passes 40 °C, so we only run the North and Djerba.",
+        "The three regions complement each other, so there is always somewhere in season. The South and the desert: October to April; March and April are our favourites and October–November is the date harvest; June to September often passes 40 °C. The Sahel coast: May to October, with the sea warm from June and the El Jem festival in July and August. The North: April to June and September to October for walking; in January and February, Ain Draham sometimes gets snow.",
         "In winter, desert nights can approach 0 °C. Sleeping bags and blankets are provided at camp.",
+      ],
+    },
+    {
+      q: "What is the weather like in each region?",
+      a: [
+        "The North (Kroumirie, Tabarka, Dougga): cool, rainy winters, 8 to 14 °C by day, with snow some years at Ain Draham, 800 metres up; mild summers, often under 30 °C.",
+        "The Sahel (Monastir, Sousse, Mahdia): Mediterranean, 12 to 18 °C in winter, 28 to 33 °C in summer with a sea breeze.",
+        "The South (Tozeur, Douz, Djerba): 18 to 22 °C by day in winter with cold nights; inland summers often pass 40 °C, Djerba a little cooler thanks to the sea.",
       ],
     },
     {

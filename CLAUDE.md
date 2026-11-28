@@ -3,6 +3,18 @@
 Site complet et fonctionnel pour une agence de voyage de luxe sur la Tunisie
 profonde, destinée à la nouvelle clientèle chinoise.
 
+## Concept : « Trois Tunisie, un seul voyage »
+Le site ne parle plus seulement du Sud. Trois régions, à quelques heures de route :
+- **Le Nord** : forêts de Kroumirie, Aïn Draham (neige certains hivers), Tabarka, Dougga, Bulla Regia, El Kef.
+- **Le Sahel** : Monastir, médina de Sousse, Mahdia et ses pêcheurs, amphithéâtre d'El Jem.
+- **Le Sud** : Sahara à Douz, oasis de Tozeur et Chebika, ksour de Tataouine, Matmata, Djerba.
+
+Données : `region` = `NORD | SAHEL | SUD` sur les circuits et les expériences ; `TROIS` pour un circuit
+qui traverse les trois (« Les trois Tunisie »), listé sous chaque région dans le filtre de `/circuits`.
+Accueil : hero « Trois Tunisie », section `ThreeTunisias` juste après (trois panneaux en arche + carte SVG
+dont le survol met en avant le panneau). Photos du Nord et du Sahel : Wikimedia Commons, hébergées dans
+`public/photos` en 640 / 1080 / 1800 px (choisies par `lib/image-loader.ts`), crédits dans `docs/credits.md`.
+
 ## Stack (ne pas changer sans raison)
 - Next.js 15 (App Router) + TypeScript
 - Tailwind CSS 4

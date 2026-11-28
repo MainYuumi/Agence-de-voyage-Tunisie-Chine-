@@ -52,8 +52,8 @@ model Tour {
   whyLoveZh           String
   whyLoveFr           String
   whyLoveEn           String
-  region              String // south | oases | sahara | north | djerba
-  theme               String // ksour | desert | oasis | heritage | island
+  region              String // NORD | SAHEL | SUD | TROIS (the grand tour across all three)
+  theme               String // ksour | desert | oasis | heritage | island | forest | coast | grand
   durationDays        Int
   priceEur            Int // per traveller, shared room
   singleSupplementEur Int
@@ -121,6 +121,7 @@ model Experience {
   priceEur      Int
   image         String
   imageCredit   String
+  region        String   @default("SUD") // NORD | SAHEL | SUD
   published     Boolean  @default(true)
   sortOrder     Int      @default(0)
   createdAt     DateTime @default(now())

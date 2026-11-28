@@ -665,3 +665,12 @@ body {
     will-change: auto;
   }
 }
+
+/* Home title in Chinese: between 1024 and 1279 px the text column is narrow; keep
+   "三个突尼斯，" on one line instead of breaking inside the name. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  :lang(zh) .hero-title {
+    font-size: 4rem;
+    word-break: keep-all;
+  }
+}

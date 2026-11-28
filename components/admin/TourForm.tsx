@@ -7,12 +7,20 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { tourSchema, type TourFormInput, type TourFormOutput } from "@/lib/admin-validators";
 import { saveTour } from "@/lib/actions/admin";
-import { REGIONS, THEMES } from "@/lib/constants";
+import { REGION_FR, THEMES, TOUR_REGIONS } from "@/lib/constants";
 import { PHOTOS, isPhotoKey } from "@/lib/images";
 import { AdminField, ImageRefInput, PhotoKeysDatalist, TrFields, errorAt } from "./fields";
 
-const REGION_FR: Record<string, string> = { south: "Ksour du Sud", oases: "Oasis de montagne", sahara: "Sahara", north: "Nord et centre", djerba: "Djerba" };
-const THEME_FR: Record<string, string> = { ksour: "Architecture berbère", desert: "Désert", oasis: "Oasis", heritage: "Patrimoine", island: "Île" };
+const THEME_FR: Record<string, string> = {
+  ksour: "Architecture berbère",
+  desert: "Désert",
+  oasis: "Oasis",
+  heritage: "Patrimoine",
+  island: "Île",
+  forest: "Forêts et montagne",
+  coast: "Côte et ports",
+  grand: "Grand voyage",
+};
 
 const emptyDay = { titleZh: "", titleFr: "", titleEn: "", descriptionZh: "", descriptionFr: "", descriptionEn: "", place: "", lat: 33.9, lng: 8.13 };
 const emptyImage = { url: "", altZh: "", altFr: "", altEn: "", credit: "", width: 1600, height: 1067 };
@@ -72,7 +80,7 @@ export function TourForm({ initial, id }: { initial: TourFormInput; id?: string 
           </AdminField>
           <AdminField id="region" label="Région" error={errors.region?.message}>
             <select id="region" className="field" {...register("region")}>
-              {REGIONS.map((r) => (
+              {TOUR_REGIONS.map((r) => (
                 <option key={r} value={r}>
                   {REGION_FR[r]}
                 </option>

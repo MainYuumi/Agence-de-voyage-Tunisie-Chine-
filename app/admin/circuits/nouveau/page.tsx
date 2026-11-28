@@ -29,7 +29,7 @@ const EMPTY: TourFormInput = {
   whyLoveZh: "",
   whyLoveFr: "",
   whyLoveEn: "",
-  region: "south",
+  region: "SUD",
   theme: "desert",
   priceEur: 3880,
   singleSupplementEur: 580,

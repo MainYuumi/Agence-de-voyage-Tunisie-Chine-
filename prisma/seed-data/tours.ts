@@ -12,7 +12,7 @@ export type TourSeed = {
   excluded: L3;
   accommodations: L3;
   whyLove: L3;
-  region: string;
+  region: string; // NORD | SAHEL | SUD | TROIS (crosses all three)
   theme: string;
   durationDays: number;
   priceEur: number;
@@ -23,13 +23,13 @@ export type TourSeed = {
   days: Day[];
 };
 
-const INCLUDED_COMMON: L3 = {
+export const INCLUDED_COMMON: L3 = {
   zh: "专属车辆与司机，全程\n法语导游，全程\n行程所列住宿，含早餐\n行程所列晚餐\n景点门票与当地向导费\n托泽尔或杰尔巴办公室 24 小时紧急联络",
   fr: "Véhicule privé avec chauffeur, tout le séjour\nGuide francophone, tout le séjour\nHébergements indiqués, petits-déjeuners inclus\nDîners indiqués au programme\nEntrées des sites et guides locaux\nAssistance 24 h/24 depuis notre bureau de Tozeur",
   en: "Private vehicle and driver throughout\nFrench-speaking guide throughout\nAccommodation as listed, breakfast included\nDinners as listed in the programme\nSite entrance fees and local guides\n24-hour assistance from our Tozeur office",
 };
 
-const EXCLUDED_COMMON: L3 = {
+export const EXCLUDED_COMMON: L3 = {
   zh: "国际机票\n旅行保险（强烈建议购买）\n未列明的午餐与饮品\n小费\n普通话导游、中餐与机场接送（可选加购）",
   fr: "Vols internationaux\nAssurance voyage (vivement recommandée)\nDéjeuners et boissons non mentionnés\nPourboires\nGuide mandarinophone, cuisine chinoise et transferts aéroport (en option)",
   en: "International flights\nTravel insurance (strongly recommended)\nLunches and drinks not listed\nTips\nMandarin-speaking guide, Chinese cuisine and airport transfers (optional extras)",
@@ -61,7 +61,7 @@ export const TOURS: TourSeed[] = [
       fr: "Dîner chez une famille, dans une maison creusée sous terre\nUn matin à Chenini, presque sans autres visiteurs\nLa source chaude en plein désert de Ksar Ghilane\nLe chott el-Jérid traversé au lever du soleil",
       en: "Dinner with a family in a house dug underground\nA morning in Chenini with hardly any other visitors\nThe hot spring in the desert at Ksar Ghilane\nCrossing Chott el Djerid at sunrise",
     },
-    region: "south",
+    region: "SUD",
     theme: "ksour",
     durationDays: 8,
     priceEur: 5880,
@@ -185,14 +185,14 @@ export const TOURS: TourSeed[] = [
       fr: "L’eau qui sort de la roche à Chebika\nUne chambre face au vieux Tamerza\nLa marche du matin au bord du canyon de Midès\nLe coucher du soleil sur la corbeille de Nefta",
       en: "Water running out of the rock at Chebika\nA room facing old Tamerza\nA morning walk on the rim of the Midès canyon\nSunset over the Nefta corbeille",
     },
-    region: "oases",
+    region: "SUD",
     theme: "oasis",
     durationDays: 5,
     priceEur: 3880,
     singleSupplementEur: 580,
     hero: "chebikaRock",
     gallery: ["chebikaRock", "tozeurCamel", "tozeurScarves", "chottJerid"],
-    featured: true,
+    featured: false,
     days: [
       {
         place: "Tozeur",
@@ -276,14 +276,14 @@ export const TOURS: TourSeed[] = [
       fr: "Un campement entier pour votre seul groupe\nLe pain cuit sous le sable\nAucune route en vue une fois la caravane partie\nUne deuxième nuit sur d’autres dunes",
       en: "A whole camp for your group alone\nBread baked under the sand\nNo road in sight once the caravan leaves\nA second night on different dunes",
     },
-    region: "sahara",
+    region: "SUD",
     theme: "desert",
     durationDays: 6,
     priceEur: 6880,
     singleSupplementEur: 980,
     hero: "tozeurCamel",
     gallery: ["douzDune", "tozeurCamel", "chottJerid", "tozeurScarves"],
-    featured: true,
+    featured: false,
     days: [
       {
         place: "Douz",
@@ -378,7 +378,7 @@ export const TOURS: TourSeed[] = [
       fr: "Le théâtre de Dougga au petit matin, pour vous seuls\nLes villas souterraines de Bulla Regia\nLa cour de marbre de la Grande Mosquée de Kairouan\nLes makroudh aux dattes, sortis du four",
       en: "Dougga’s theatre early in the morning, all to yourselves\nThe underground villas of Bulla Regia\nThe marble courtyard of the Great Mosque of Kairouan\nDate makroudh straight from the oven",
     },
-    region: "north",
+    region: "NORD",
     theme: "heritage",
     durationDays: 7,
     priceEur: 3680,
@@ -491,7 +491,7 @@ export const TOURS: TourSeed[] = [
       fr: "Tout le Sud tunisien en un seul voyage\nJamais plus de quatre heures de route par jour\nUne nuit au bivouac, une nuit sous terre\nArrivée à Tunis, départ de Djerba : aucun retour en arrière",
       en: "All of southern Tunisia in one journey\nNever more than four hours on the road a day\nOne night in a desert camp, one night underground\nIn through Tunis, out through Djerba: no backtracking",
     },
-    region: "south",
+    region: "SUD",
     theme: "desert",
     durationDays: 10,
     priceEur: 8880,
@@ -637,7 +637,7 @@ export const TOURS: TourSeed[] = [
       fr: "Tourner une poterie dans un atelier enterré de Guellala\nRelever les filets avec les pêcheurs d’Ajim\nLes étourneaux dans les palmiers au petit matin\nDormir dans la médina, pas dans un complexe hôtelier",
       en: "Throwing a pot in a sunken workshop in Guellala\nHauling nets with the fishermen of Ajim\nStarlings in the palms early in the morning\nSleeping in the medina, not a resort",
     },
-    region: "djerba",
+    region: "SUD",
     theme: "island",
     durationDays: 5,
     priceEur: 2980,

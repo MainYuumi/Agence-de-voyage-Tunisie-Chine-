@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { resolvePhoto } from "@/lib/images";
+import { creditLine, resolvePhoto } from "@/lib/images";
 import { pick } from "@/lib/localized";
 
 type Props = {
@@ -57,7 +57,7 @@ export function Photo({
       {image}
       <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         {caption ? <span className="caption">{caption}</span> : <span />}
-        {showCredit && creditText ? <span className="text-[0.68rem] text-muted">© {creditText} / Unsplash</span> : null}
+        {showCredit && creditText ? <span className="text-[0.68rem] text-muted">© {creditLine(creditText)}</span> : null}
       </figcaption>
     </figure>
   );

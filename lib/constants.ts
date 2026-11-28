@@ -13,10 +13,18 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export const REQUEST_STATUSES = ["NEW", "HANDLED"] as const;
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
 
-export const REGIONS = ["south", "oases", "sahara", "north", "djerba"] as const;
+/** The three Tunisias: the filter on /circuits, and the region of each experience. */
+export const REGIONS = ["NORD", "SAHEL", "SUD"] as const;
 export type Region = (typeof REGIONS)[number];
 
-export const THEMES = ["ksour", "desert", "oasis", "heritage", "island"] as const;
+/** A circuit stays in one region, or crosses all three (the grand tour, shown under every region). */
+export const TOUR_REGIONS = [...REGIONS, "TROIS"] as const;
+export type TourRegion = (typeof TOUR_REGIONS)[number];
+
+/** Region names in the (French-only) back office. */
+export const REGION_FR: Record<string, string> = { NORD: "Le Nord", SAHEL: "Le Sahel", SUD: "Le Sud", TROIS: "Les trois Tunisie" };
+
+export const THEMES = ["ksour", "desert", "oasis", "heritage", "island", "forest", "coast", "grand"] as const;
 export type Theme = (typeof THEMES)[number];
 
 export const INTERESTS = [

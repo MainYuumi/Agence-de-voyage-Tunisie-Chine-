@@ -9,13 +9,14 @@ import { DoorIntro, INTRO_BOOT_SCRIPT } from "@/components/sbs/DoorIntro";
 import { ExperienceStrip } from "@/components/sbs/ExperienceStrip";
 import { HeroLayers } from "@/components/sbs/HeroLayers";
 import { CornerSprig } from "@/components/sbs/Sprigs";
+import { ThreeTunisias } from "@/components/sbs/ThreeTunisias";
 import { TileBand } from "@/components/sbs/TileBand";
 import { Photo } from "@/components/ui/Photo";
 import { Price } from "@/components/ui/Price";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { FakeQr } from "@/components/ui/FakeQr";
 import { formatCny, formatEur, pad2 } from "@/lib/format";
-import { PHOTOS, photoSrc, resolvePhoto } from "@/lib/images";
+import { PHOTOS, creditLine, photoSrc, resolvePhoto } from "@/lib/images";
 import { pick, tr } from "@/lib/localized";
 import { buildMetadata } from "@/lib/site";
 import { getExperiences, getFeaturedTours, getTestimonials } from "@/lib/queries";
@@ -33,11 +34,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** Photo mosaic under the hero: one large image, four smaller ones. */
 const MOSAIC = [
-  { key: "douzDune", cell: "col-span-2 aspect-[4/3] lg:col-span-2 lg:row-span-2 lg:aspect-auto", sizes: "(min-width: 1024px) 50vw, 100vw" },
-  { key: "tozeurScarves", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
-  { key: "kairouanGreatMosque", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
-  { key: "tataouineKsar", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
-  { key: "chebikaRock", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
+  { key: "chebikaRock", cell: "col-span-2 aspect-[4/3] lg:col-span-2 lg:row-span-2 lg:aspect-auto", sizes: "(min-width: 1024px) 50vw, 100vw" },
+  { key: "kroumirieHills", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
+  { key: "elJemAmphitheatre", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
+  { key: "tabarkaFort", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
+  { key: "sousseMedina", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
+] as const;
+
+/** The three Tunisias, in panel order, with the photo shown in each arch. */
+const THREE = [
+  { region: "NORD", key: "nord", photo: "ainDrahamSnow" },
+  { region: "SAHEL", key: "sahel", photo: "mahdiaHarbour" },
+  { region: "SUD", key: "sud", photo: "douzDune" },
 ] as const;
 
 const PLEDGE_ICONS = [KeyRound, Languages, MapPin] as const;
@@ -93,9 +101,9 @@ export default async function HomePage({ params }: Props) {
         }}
       />
 
-      <HeroLayers photo={{ src: hero.src, alt: pick(hero.alt, locale) }} caption={`${pick(hero.place, locale)} · © ${hero.credit} / Unsplash`}>
+      <HeroLayers photo={{ src: hero.src, alt: pick(hero.alt, locale) }} caption={`${pick(hero.place, locale)} · © ${creditLine(hero.credit)}`}>
         <p className="eyebrow">{t("heroEyebrow")}</p>
-        <h1 className="display-xl mt-4">
+        <h1 className="display-xl hero-title mt-4">
           {titleB ? (
             <>
               {titleA}
@@ -124,6 +132,30 @@ export default async function HomePage({ params }: Props) {
       </HeroLayers>
 
       <TileBand className="mt-6 lg:mt-0" />
+
+      {/* The three Tunisias, right under the hero: the North, the Sahel, the South. */}
+      <section className="bg-scarf-peche py-20 md:py-28" aria-labelledby="three-title">
+        <div className="container-x">
+          <div className="grid gap-6 md:grid-cols-12 md:items-end">
+            <SectionHeading eyebrow={t("threeEyebrow")} title={<span id="three-title">{t("threeTitle")}</span>} className="md:col-span-7" />
+            <p className="lead reveal md:col-span-5">{t("threeLead")}</p>
+          </div>
+          <div className="mt-14 md:mt-20">
+            <ThreeTunisias
+              labels={{ season: t("threeSeason"), mapLabel: t("threeMapLabel") }}
+              panels={THREE.map(({ region, key, photo }) => ({
+                region,
+                name: t(`${key}Name`),
+                places: t(`${key}Places`),
+                body: t(`${key}Body`),
+                season: t(`${key}Season`),
+                link: t(`${key}Link`),
+                image: { src: PHOTOS[photo].src, alt: pick(PHOTOS[photo].alt, locale) },
+              }))}
+            />
+          </div>
+        </div>
+      </section>
 
       {/* Three commitments, straight under the hero. */}
       <section className="bg-scarf-jaune" aria-labelledby="pledges-title">
@@ -202,7 +234,7 @@ export default async function HomePage({ params }: Props) {
               />
             </div>
             <p className="caption mt-3">
-              {pick(PHOTOS.djerbaPalms.place, locale)} · © {PHOTOS.djerbaPalms.credit} / Unsplash
+              {pick(PHOTOS.djerbaPalms.place, locale)} · © {creditLine(PHOTOS.djerbaPalms.credit)}
             </p>
           </div>
         </div>
@@ -257,7 +289,7 @@ export default async function HomePage({ params }: Props) {
         <figure className="img-zoom reveal relative mt-14 h-[62vh] min-h-[360px] overflow-hidden md:mt-20 md:h-[78vh]">
           <Image src={PHOTOS.chottJerid.src} alt={pick(PHOTOS.chottJerid.alt, locale)} fill sizes="100vw" className="object-cover" />
           <figcaption className="caption absolute bottom-4 left-5 bg-chaux/90 px-3 py-1.5 text-ink md:left-10">
-            {pick(PHOTOS.chottJerid.place, locale)} · © {PHOTOS.chottJerid.credit} / Unsplash
+            {pick(PHOTOS.chottJerid.place, locale)} · © {creditLine(PHOTOS.chottJerid.credit)}
           </figcaption>
         </figure>
         <div className="container-x">

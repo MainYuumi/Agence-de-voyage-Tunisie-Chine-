@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BOOKING_STATUSES, REGIONS, REQUEST_STATUSES, ROLES, THEMES } from "./constants";
+import { BOOKING_STATUSES, REGIONS, REQUEST_STATUSES, ROLES, THEMES, TOUR_REGIONS } from "./constants";
 import { isPhotoKey } from "./images";
 
 /** A photo-library key, or an image on the Unsplash CDN (the only remote host allowed by next/image). */
@@ -50,7 +50,7 @@ export const tourSchema = z.object({
   ...translated("excluded", 3000),
   ...translated("accommodations", 3000),
   ...translated("whyLove", 2000),
-  region: z.enum(REGIONS),
+  region: z.enum(TOUR_REGIONS),
   theme: z.enum(THEMES),
   priceEur: z.coerce.number().int().min(100, "Prix trop bas").max(100000),
   singleSupplementEur: z.coerce.number().int().min(0).max(20000),
@@ -73,6 +73,7 @@ export const experienceSchema = z.object({
   priceEur: z.coerce.number().int().min(0).max(20000),
   image: imageRef,
   imageCredit: req(80),
+  region: z.enum(REGIONS),
   published: z.boolean(),
   sortOrder: z.coerce.number().int().min(0).max(999),
 });

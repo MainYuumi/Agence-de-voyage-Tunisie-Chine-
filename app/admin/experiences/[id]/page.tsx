@@ -1,3 +1,4 @@
+import type { Region } from "@/lib/constants";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,6 +24,7 @@ const EMPTY: ExperienceFormInput = {
   priceEur: 88,
   image: "",
   imageCredit: "",
+  region: "SUD",
   published: true,
   sortOrder: 10,
 };
@@ -51,6 +53,7 @@ export default async function ExperienceEditPage({ params }: { params: Promise<{
         priceEur: row.priceEur,
         image: row.image,
         imageCredit: row.imageCredit,
+        region: row.region as Region,
         published: row.published,
         sortOrder: row.sortOrder,
       }

@@ -1,4 +1,6 @@
-# Crédits des images décoratives (jasmin)
+# Crédits des images
+
+## Images décoratives (jasmin)
 
 Les fichiers de `public/decor/` sont des photographies de Wikimedia Commons,
 détourées avec rembg (modèle `isnet-general-use`), nettoyées (petits fragments
@@ -24,3 +26,30 @@ dans les mentions légales du site (`lib/content/legal.ts`, 3 langues).
 
 Écartées : deux photos CC0 classées « Jasminum sambac » sur Commons qui montrent en
 réalité du jasmin de Chine (Tabernaemontana, pétales en hélice).
+
+## Photos des lieux du Nord et du Sahel (`public/photos/`)
+
+Photographies Wikimedia Commons, redimensionnées (640, 1080 et 1800 px de large) et converties en WebP,
+sans autre retouche. Le crédit (auteur, licence, « Wikimedia Commons ») s'affiche sous chaque image.
+
+| Clé (`lib/images.ts`) | Fichier | Source | Auteur | Licence |
+|---|---|---|---|---|
+| `ainDrahamSnow` | `ain-draham-snow` | [Aïn Draham](https://commons.wikimedia.org/wiki/File:A%C3%AFn_Draham.jpg) | BEN M'BAREK Mejdi | CC BY-SA 4.0 |
+| `kroumirieHills` | `kroumirie-hills` | [Paysage de Kroumirie (Tunisie) 7](https://commons.wikimedia.org/wiki/File:Paysage_de_Kroumirie_(Tunisie)_7.jpg) | Noomen9 | CC BY-SA 4.0 |
+| `kroumirieForest` | `kroumirie-forest` | [Forêt de pin et de chênes à Aïn Draham](https://commons.wikimedia.org/wiki/File:Foret_de_pin_et_de_chenes_%C3%A0_Ain_Draham.jpg) | Skander Zarrad | CC BY-SA 4.0 |
+| `ainDrahamCork` | `ain-draham-cork` | [Tas de liège à Aïn Draham](https://commons.wikimedia.org/wiki/File:Tas_de_li%C3%A8ge_%C3%A0_Ain_draham_devant_la_foret.jpg) | Skander Zarrad | CC BY-SA 4.0 |
+| `tabarkaFort` | `tabarka-fort` | [Fort de Tabarka, mai 2014](https://commons.wikimedia.org/wiki/File:Fort_de_Tabarka_-_Mai_2014.JPG) | Selma Jmii | CC BY-SA 3.0 |
+| `tabarkaNeedles` | `tabarka-needles` | [Aiguilles de Tabarka](https://commons.wikimedia.org/wiki/File:Aiguilles_de_Tabarka.jpg) | Mourad Ben Abdallah | CC BY-SA 4.0 |
+| `douggaCapitol` | `dougga-capitol` | [Dougga Capitol](https://commons.wikimedia.org/wiki/File:Dougga_Capitol.jpg) | Mohamed Amine Abassi | CC BY 2.0 |
+| `douggaCapitolPortrait` | `dougga-capitol-portrait` | [The Capitol, Dougga](https://commons.wikimedia.org/wiki/File:The_Capitol,_Dougga_(8158871605).jpg) | Carole Raddato | CC BY-SA 2.0 |
+| `bullaRegia` | `bulla-regia` | [Bulla Regia 13](https://commons.wikimedia.org/wiki/File:Bulla_regia_13.jpg) | Wael Ghabara | CC BY-SA 4.0 |
+| `elKefKasbah` | `el-kef-kasbah` | [Fort of El Kef](https://commons.wikimedia.org/wiki/File:Fort_of_El_Kef.jpg) | Adbar | CC BY-SA 3.0 |
+| `mahdiaHarbour` | `mahdia-harbour` | [Costa de Mahdia, 2016](https://commons.wikimedia.org/wiki/File:Costa_de_Mahdia,_T%C3%BAnez,_2016-09-03,_DD_07.jpg) | Diego Delso | CC BY-SA 4.0 |
+| `mahdiaFishermen` | `mahdia-fishermen` | [Pescatori a Mahdia](https://commons.wikimedia.org/wiki/File:Pescatori_a_mahdia.JPG) | Gigi Sorrentino | CC BY-SA 3.0 |
+| `monastirRibat` | `monastir-ribat` | [Ribat of Monastir, April 2025](https://commons.wikimedia.org/wiki/File:Ribat_of_Monastir,_April_3,_2025_(01).jpg) | Habib M'henni | CC BY-SA 4.0 |
+| `sousseRibat` | `sousse-ribat` | [Medina of Sousse – Fortress Ribat](https://commons.wikimedia.org/wiki/File:Medina_of_Sousse,_Sousse_Governorate,_Tunisia,_January_2024_-_Fortress_Ribat.jpg) | Sharon Hahn Darlin | CC BY 2.0 |
+| `sousseMedina` | `sousse-medina` | [Sousse, the Medina 4](https://commons.wikimedia.org/wiki/File:Sousse,_the_Medina_4.jpg) | Poliphilo | CC0 |
+| `elJemAmphitheatre` | `el-jem-amphitheatre` | [Anfiteatro, El Jem, 2016](https://commons.wikimedia.org/wiki/File:Anfiteatro,_El_Jem,_T%C3%BAnez,_2016-09-04,_DD_38-40_HDR.jpg) | Diego Delso | CC BY-SA 4.0 |
+| `elJemFestival` | `el-jem-festival` | [El Jem Symphonic music festival](https://commons.wikimedia.org/wiki/File:El_Jem_Symphonic_music_festival.jpg) | Nasreddine Nas'h | CC BY-SA 4.0 |
+
+Les photos du Sud restent celles d'Unsplash (licence Unsplash, crédit sous chaque image).

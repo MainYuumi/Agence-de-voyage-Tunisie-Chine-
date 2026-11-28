@@ -15,6 +15,8 @@ export type Photo = {
 };
 
 const u = (id: string) => `https://images.unsplash.com/photo-${id}`;
+/** A Wikimedia Commons photograph hosted in public/photos (three widths, see lib/image-loader.ts). */
+const c = (name: string) => `/photos/${name}.webp`;
 
 export const PHOTOS = {
   douzDune: {
@@ -185,6 +187,214 @@ export const PHOTOS = {
       en: "The white and blue houses of Sidi Bou Said facing the sea",
     },
   },
+
+  // ---- The North (Wikimedia Commons, hosted in public/photos) ----
+  ainDrahamSnow: {
+    src: c("ain-draham-snow"),
+    width: 1800,
+    height: 1350,
+    credit: "BEN M’BAREK Mejdi · CC BY-SA 4.0 / Wikimedia Commons",
+    place: { zh: "艾因德拉哈姆", fr: "Aïn Draham", en: "Ain Draham" },
+    alt: {
+      zh: "艾因德拉哈姆林中积雪的石阶",
+      fr: "Un escalier de pierre sous la neige dans la forêt d’Aïn Draham",
+      en: "A stone stairway under snow in the Ain Draham forest",
+    },
+  },
+  kroumirieHills: {
+    src: c("kroumirie-hills"),
+    width: 1800,
+    height: 1200,
+    credit: "Noomen9 · CC BY-SA 4.0 / Wikimedia Commons",
+    place: { zh: "克鲁米里山区", fr: "Kroumirie", en: "Kroumirie" },
+    alt: {
+      zh: "克鲁米里山区连绵的森林山丘",
+      fr: "Les collines boisées de Kroumirie à perte de vue",
+      en: "The wooded hills of Kroumirie rolling into the distance",
+    },
+  },
+  kroumirieForest: {
+    src: c("kroumirie-forest"),
+    width: 1800,
+    height: 1200,
+    credit: "Skander Zarrad · CC BY-SA 4.0 / Wikimedia Commons",
+    place: { zh: "艾因德拉哈姆", fr: "Aïn Draham", en: "Ain Draham" },
+    alt: {
+      zh: "艾因德拉哈姆的松树与橡树林",
+      fr: "Forêt de pins et de chênes à Aïn Draham",
+      en: "Pine and oak forest at Ain Draham",
+    },
+  },
+  ainDrahamCork: {
+    src: c("ain-draham-cork"),
+    width: 1800,
+    height: 1200,
+    credit: "Skander Zarrad · CC BY-SA 4.0 / Wikimedia Commons",
+    place: { zh: "艾因德拉哈姆", fr: "Aïn Draham", en: "Ain Draham" },
+    alt: {
+      zh: "森林边堆放的新剥软木",
+      fr: "Écorces de liège fraîchement récoltées au bord de la forêt",
+      en: "Freshly harvested cork bark stacked at the edge of the forest",
+    },
+  },
+  tabarkaFort: {
+    src: c("tabarka-fort"),
+    width: 1800,
+    height: 1198,
+    credit: "Selma Jmii · CC BY-SA 3.0 / Wikimedia Commons",
+    place: { zh: "塔巴尔卡", fr: "Tabarka", en: "Tabarka" },
+    alt: {
+      zh: "塔巴尔卡海角上的热那亚城堡",
+      fr: "Le fort génois de Tabarka sur son cap, au-dessus de la mer",
+      en: "The Genoese fort of Tabarka on its headland above the sea",
+    },
+  },
+  tabarkaNeedles: {
+    src: c("tabarka-needles"),
+    width: 1350,
+    height: 1800,
+    credit: "Mourad Ben Abdallah · CC BY-SA 4.0 / Wikimedia Commons",
+    place: { zh: "塔巴尔卡", fr: "Tabarka", en: "Tabarka" },
+    alt: {
+      zh: "塔巴尔卡海边的针岩",
+      fr: "Les Aiguilles, rochers dressés au bord de la mer à Tabarka",
+      en: "The Needles, rock spires by the sea at Tabarka",
+    },
+  },
+  douggaCapitol: {
+    src: c("dougga-capitol"),
+    width: 1800,
+    height: 1196,
+    credit: "Mohamed Amine Abassi · CC BY 2.0 / Wikimedia Commons",
+    place: { zh: "杜加", fr: "Dougga", en: "Dougga" },
+    alt: {
+      zh: "杜加古城的卡比托利欧神庙",
+      fr: "Le Capitole de Dougga sous un ciel bleu",
+      en: "The Capitol of Dougga under a blue sky",
+    },
+  },
+  douggaCapitolPortrait: {
+    src: c("dougga-capitol-portrait"),
+    width: 1349,
+    height: 1800,
+    credit: "Carole Raddato · CC BY-SA 2.0 / Wikimedia Commons",
+    place: { zh: "杜加", fr: "Dougga", en: "Dougga" },
+    alt: {
+      zh: "杜加卡比托利欧神庙的立柱与山墙",
+      fr: "Les colonnes et le fronton du Capitole de Dougga",
+      en: "The columns and pediment of the Capitol at Dougga",
+    },
+  },
+  bullaRegia: {
+    src: c("bulla-regia"),
+    width: 1800,
+    height: 1014,
+    credit: "Wael Ghabara · CC BY-SA 4.0 / Wikimedia Commons",
+    place: { zh: "布拉雷吉亚", fr: "Bulla Regia", en: "Bulla Regia" },
+    alt: {
+      zh: "布拉雷吉亚遗址与远处的山丘",
+      fr: "Les ruines de Bulla Regia au pied des collines",
+      en: "The ruins of Bulla Regia below the hills",
+    },
+  },
+  elKefKasbah: {
+    src: c("el-kef-kasbah"),
+    width: 1800,
+    height: 1350,
+    credit: "Adbar · CC BY-SA 3.0 / Wikimedia Commons",
+    place: { zh: "卡夫", fr: "El Kef", en: "El Kef" },
+    alt: {
+      zh: "卡夫城堡的石砌拱廊",
+      fr: "Les arcades de pierre de la kasbah du Kef",
+      en: "The stone arcades of the El Kef kasbah",
+    },
+  },
+
+  // ---- The Sahel (Wikimedia Commons, hosted in public/photos) ----
+  mahdiaHarbour: {
+    src: c("mahdia-harbour"),
+    width: 1800,
+    height: 1200,
+    credit: "Diego Delso · CC BY-SA 4.0 / Wikimedia Commons",
+    place: { zh: "马赫迪耶", fr: "Mahdia", en: "Mahdia" },
+    alt: {
+      zh: "马赫迪耶白色房屋前的小渔船",
+      fr: "Barques de pêcheurs devant les maisons blanches de Mahdia",
+      en: "Fishing boats in front of the white houses of Mahdia",
+    },
+  },
+  mahdiaFishermen: {
+    src: c("mahdia-fishermen"),
+    width: 1800,
+    height: 1350,
+    credit: "Gigi Sorrentino · CC BY-SA 3.0 / Wikimedia Commons",
+    place: { zh: "马赫迪耶", fr: "Mahdia", en: "Mahdia" },
+    alt: {
+      zh: "黄昏时马赫迪耶渔民在小船上收网",
+      fr: "Des pêcheurs relèvent leur filet au crépuscule, à Mahdia",
+      en: "Fishermen hauling in their net at dusk off Mahdia",
+    },
+  },
+  monastirRibat: {
+    src: c("monastir-ribat"),
+    width: 1800,
+    height: 1304,
+    credit: "Habib M’henni · CC BY-SA 4.0 / Wikimedia Commons",
+    place: { zh: "莫纳斯提尔", fr: "Monastir", en: "Monastir" },
+    alt: {
+      zh: "莫纳斯提尔海边的里巴特城堡",
+      fr: "Le ribat de Monastir au bord de la mer",
+      en: "The ribat of Monastir by the sea",
+    },
+  },
+  sousseRibat: {
+    src: c("sousse-ribat"),
+    width: 1800,
+    height: 1350,
+    credit: "Sharon Hahn Darlin · CC BY 2.0 / Wikimedia Commons",
+    place: { zh: "苏塞", fr: "Sousse", en: "Sousse" },
+    alt: {
+      zh: "苏塞老城中的里巴特城堡",
+      fr: "Le ribat de Sousse dans la médina",
+      en: "The ribat of Sousse inside the medina",
+    },
+  },
+  sousseMedina: {
+    src: c("sousse-medina"),
+    width: 1350,
+    height: 1800,
+    credit: "Poliphilo · CC0 / Wikimedia Commons",
+    place: { zh: "苏塞老城", fr: "Médina de Sousse", en: "Sousse medina" },
+    alt: {
+      zh: "苏塞老城中白墙蓝窗的小巷",
+      fr: "Une ruelle de la médina de Sousse, murs blancs et fenêtres bleues",
+      en: "A lane in the Sousse medina, white walls and blue windows",
+    },
+  },
+  elJemAmphitheatre: {
+    src: c("el-jem-amphitheatre"),
+    width: 1800,
+    height: 995,
+    credit: "Diego Delso · CC BY-SA 4.0 / Wikimedia Commons",
+    place: { zh: "杰姆", fr: "El Jem", en: "El Jem" },
+    alt: {
+      zh: "杰姆罗马圆形剧场的内部看台",
+      fr: "L’intérieur de l’amphithéâtre romain d’El Jem",
+      en: "Inside the Roman amphitheatre of El Jem",
+    },
+  },
+  elJemFestival: {
+    src: c("el-jem-festival"),
+    width: 1800,
+    height: 1200,
+    credit: "Nasreddine Nas’h · CC BY-SA 4.0 / Wikimedia Commons",
+    place: { zh: "杰姆", fr: "El Jem", en: "El Jem" },
+    alt: {
+      zh: "夏夜杰姆圆形剧场中的交响音乐会",
+      fr: "Un concert symphonique la nuit dans l’amphithéâtre d’El Jem",
+      en: "A symphony concert at night in the El Jem amphitheatre",
+    },
+  },
 } satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof PHOTOS;
@@ -198,6 +408,11 @@ export function isPhotoKey(value: string): value is PhotoKey {
 /** Image references are stored either as a library key or as an absolute URL. */
 export function resolvePhoto(ref: string): Photo | null {
   return isPhotoKey(ref) ? PHOTOS[ref] : null;
+}
+
+/** Credit line under a photo: Commons credits name their source; the others are Unsplash. */
+export function creditLine(credit: string): string {
+  return /wikimedia/i.test(credit) ? credit : `${credit} / Unsplash`;
 }
 
 export function photoSrc(ref: string): string {

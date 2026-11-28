@@ -10,6 +10,7 @@ export type ExperienceSeed = {
   durationHours: number;
   priceEur: number;
   image: PhotoKey;
+  region: "NORD" | "SAHEL" | "SUD";
 };
 
 export const EXPERIENCES: ExperienceSeed[] = [
@@ -25,6 +26,7 @@ export const EXPERIENCES: ExperienceSeed[] = [
     durationHours: 18,
     priceEur: 680,
     image: "douzDune",
+    region: "SUD",
   },
   {
     slug: "diner-troglodyte-matmata",
@@ -38,6 +40,7 @@ export const EXPERIENCES: ExperienceSeed[] = [
     durationHours: 3,
     priceEur: 128,
     image: "tataouineKsar",
+    region: "SUD",
   },
   {
     slug: "poterie-guellala",
@@ -51,6 +54,7 @@ export const EXPERIENCES: ExperienceSeed[] = [
     durationHours: 3,
     priceEur: 98,
     image: "djerbaPalms",
+    region: "SUD",
   },
   {
     slug: "montgolfiere-tozeur",
@@ -64,6 +68,7 @@ export const EXPERIENCES: ExperienceSeed[] = [
     durationHours: 3,
     priceEur: 388,
     image: "chottJerid",
+    region: "SUD",
   },
   {
     slug: "cueillette-dattes",
@@ -77,6 +82,7 @@ export const EXPERIENCES: ExperienceSeed[] = [
     durationHours: 4,
     priceEur: 88,
     image: "djerbaStarlings",
+    region: "SUD",
   },
   {
     slug: "kairouan-tapis-makroudh",
@@ -90,6 +96,49 @@ export const EXPERIENCES: ExperienceSeed[] = [
     durationHours: 5,
     priceEur: 158,
     image: "kairouanOkba",
+    region: "SAHEL",
+  },
+  {
+    slug: "randonnee-chenes-lieges-ain-draham",
+    title: { zh: "艾因德拉哈姆软木橡树林徒步", fr: "Randonnée sous les chênes-lièges d’Aïn Draham", en: "Cork-oak forest walk at Ain Draham" },
+    description: {
+      zh: "与护林员一起走进克鲁米里的软木橡树林，看软木如何每九年采剥一次，在林中泉水边野餐。冬天若下雪，改为雪中漫步。",
+      fr: "Avec un garde forestier, dans la forêt de chênes-lièges de Kroumirie : comment l’écorce se récolte tous les neuf ans, pique-nique près d’une source. S’il a neigé, la marche se fait dans la neige.",
+      en: "With a forest ranger in the cork-oak forest of Kroumirie: how the bark is harvested every nine years, and a picnic by a spring. If it has snowed, the walk is through the snow.",
+    },
+    place: { zh: "艾因德拉哈姆", fr: "Aïn Draham", en: "Ain Draham" },
+    durationHours: 4,
+    priceEur: 98,
+    image: "ainDrahamCork",
+    region: "NORD",
+  },
+  {
+    slug: "en-mer-pecheurs-mahdia",
+    title: { zh: "与马赫迪耶渔民出海", fr: "En mer avec les pêcheurs de Mahdia", en: "At sea with the fishermen of Mahdia" },
+    description: {
+      zh: "黎明登上马赫迪耶的木制渔船，随渔民收网，回港后在船上用炭火烤当天的鱼作早餐。",
+      fr: "À l’aube, à bord d’une barque de Mahdia, on relève les filets avec l’équipage ; au retour, le poisson du jour grillé sur la braise, à bord, en guise de petit-déjeuner.",
+      en: "At dawn, aboard a wooden boat from Mahdia, you haul in the nets with the crew; on the way back, the catch of the day grilled over embers on board for breakfast.",
+    },
+    place: { zh: "马赫迪耶", fr: "Mahdia", en: "Mahdia" },
+    durationHours: 4,
+    priceEur: 188,
+    image: "mahdiaFishermen",
+    region: "SAHEL",
+  },
+  {
+    slug: "concert-amphitheatre-el-jem",
+    title: { zh: "杰姆圆形剧场音乐会", fr: "Concert dans l’amphithéâtre d’El Jem", en: "A concert in the El Jem amphitheatre" },
+    description: {
+      zh: "七月至八月的交响音乐节期间，在灯光下的罗马圆形剧场听一场音乐会。含前排座位、往返接送与音乐会前的晚餐。",
+      fr: "Pendant le festival de musique symphonique, en juillet et août, un concert sous les arcades éclairées de l’amphithéâtre romain. Places en premiers rangs, transferts et dîner avant le concert.",
+      en: "During the symphony music festival in July and August, a concert under the lit arcades of the Roman amphitheatre. Front-row seats, transfers and dinner before the concert.",
+    },
+    place: { zh: "杰姆", fr: "El Jem", en: "El Jem" },
+    durationHours: 5,
+    priceEur: 288,
+    image: "elJemFestival",
+    region: "SAHEL",
   },
 ];
 

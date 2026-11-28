@@ -2,7 +2,27 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { PHOTOS } from "../lib/images";
 import { computePrice } from "../lib/pricing";
-import { TOURS } from "./seed-data/tours";
+import { TOURS as TOURS_SUD } from "./seed-data/tours";
+import { TOURS_NORD_SAHEL } from "./seed-data/tours-nord-sahel";
+
+/**
+ * Display order (sortOrder): one featured circuit per region first (North,
+ * Sahel, South), then the grand tour across the three, then the rest.
+ */
+const ORDER = [
+  "kroumirie-forets-et-neige",
+  "sahel-ribats-et-rivages",
+  "ksour-et-etoiles-du-sud",
+  "les-trois-tunisie",
+  "tunisie-romaine-du-nord",
+  "oasis-de-montagne",
+  "sahara-prive-douz",
+  "tunisie-romaine-et-kairouan",
+  "grand-sud-absolu",
+  "djerba-secrete",
+];
+const TOURS = [...TOURS_NORD_SAHEL, ...TOURS_SUD].sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug));
+if (TOURS.some((t) => !ORDER.includes(t.slug))) throw new Error("Every tour needs a place in ORDER");
 import { ARTICLES, EXPERIENCES, TESTIMONIALS } from "./seed-data/content";
 
 const prisma = new PrismaClient();
@@ -153,6 +173,7 @@ async function seedContent(tourIdBySlug: Map<string, string>) {
         priceEur: e.priceEur,
         image: e.image,
         imageCredit: PHOTOS[e.image].credit,
+        region: e.region,
         sortOrder: i,
       },
     });
