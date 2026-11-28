@@ -636,23 +636,28 @@ body {
   background-size: 120px 120px, 100% 100%;
 }
 
-/* ---------- Jasmine around the home title: a very slow sway ---------- */
+/* ---------- Jasmine photos: a few flowers sway very slowly ---------- */
 .jasmine-sway {
-  transform-origin: var(--sway-origin, 0% 0%);
-  animation: jasmine-sway 11s ease-in-out infinite;
+  transform-origin: var(--sway-origin, 50% 90%);
+  animation: jasmine-sway var(--sway-duration, 9s) ease-in-out var(--sway-delay, 0s) infinite;
   will-change: transform;
-}
-.jasmine-sway-late {
-  animation-delay: -5.5s;
 }
 @keyframes jasmine-sway {
   0%,
   100% {
-    transform: rotate(-1.8deg);
+    transform: rotate(-3deg);
   }
   50% {
-    transform: rotate(1.8deg);
+    transform: rotate(3deg);
   }
+}
+/* Logo flower: a hairline of Sidi Bou Saïd blue around the white petals, so they read on cream. */
+.logo-flower {
+  filter: drop-shadow(0 0 0.5px #0f5ba7) drop-shadow(0 0 0.5px #0f5ba7) drop-shadow(0 1px 1.5px rgb(11 61 110 / 0.25));
+}
+/* Soft shadow under the photographed flowers (one filter per group, not per flower). */
+.decor-shadow {
+  filter: drop-shadow(0 3px 4px rgb(11 61 110 / 0.2));
 }
 @media (prefers-reduced-motion: reduce) {
   .jasmine-sway {

@@ -27,6 +27,7 @@ export const LEGAL: Docs = {
           p: [
             "Les textes et la mise en page sont la propriété de l’éditeur. Les photographies proviennent d’Unsplash et sont utilisées selon la licence Unsplash ; le nom de chaque photographe figure sous l’image.",
             "Les fonds de carte sont fournis par OpenStreetMap et ses contributeurs (licence ODbL).",
+            "Les fleurs de jasmin et les machmoums décoratifs sont des photographies de Wikimedia Commons, détourées et retouchées : Habib M’henni, Sami Mlouhi, David J. Stang et Sneha Jayaraman (CC BY-SA 3.0 / 4.0), B. Traeger, Forest et Kim Starr (CC BY 3.0). Ces images dérivées sont diffusées sous les mêmes licences.",
           ],
         },
       ],
@@ -37,7 +38,7 @@ export const LEGAL: Docs = {
         { h: "演示项目", p: [DEMO_ZH] },
         { h: "网站发布者", p: ["茉莉秘境旅行社（虚构），突尼斯托泽尔 Abou el Kacem Chebbi 大道，邮编 2200。A 类执照第 1858 号（虚构）。联系邮箱：bonjour@jasminsecret.tn。", "发布负责人：阿米拉·本·萨利姆。"] },
         { h: "托管", p: ["本网站可部署于任何支持 Node.js 的托管服务商，正式上线时将公布托管方信息。"] },
-        { h: "知识产权", p: ["文字与版式归发布者所有。图片来自 Unsplash，依据 Unsplash 许可使用，每张图片下方注明摄影师。", "地图底图由 OpenStreetMap 及其贡献者提供（ODbL 许可）。"] },
+        { h: "知识产权", p: ["文字与版式归发布者所有。图片来自 Unsplash，依据 Unsplash 许可使用，每张图片下方注明摄影师。", "地图底图由 OpenStreetMap 及其贡献者提供（ODbL 许可）。", "装饰用的茉莉花与茉莉花束（machmoum）图片来自维基共享资源，经抠图与修饰：Habib M’henni、Sami Mlouhi、David J. Stang、Sneha Jayaraman（CC BY-SA 3.0 / 4.0），B. Traeger、Forest 与 Kim Starr（CC BY 3.0）。衍生图片按相同许可发布。"] },
       ],
     },
     en: {
@@ -46,7 +47,7 @@ export const LEGAL: Docs = {
         { h: "Demonstration project", p: [DEMO_EN] },
         { h: "Publisher", p: ["Jasmin Secret SARL (fictitious), travel agency, Avenue Abou el Kacem Chebbi, 2200 Tozeur, Tunisia. Category A licence no. 1858 (fictitious). Contact: bonjour@jasminsecret.tn.", "Publication director: Amira Ben Salem."] },
         { h: "Hosting", p: ["The site can be hosted by any Node.js-compatible provider. The host’s details will be published when the site goes live."] },
-        { h: "Intellectual property", p: ["Texts and layout belong to the publisher. Photographs come from Unsplash and are used under the Unsplash License; each photographer is credited under the image.", "Map tiles are provided by OpenStreetMap and its contributors (ODbL licence)."] },
+        { h: "Intellectual property", p: ["Texts and layout belong to the publisher. Photographs come from Unsplash and are used under the Unsplash License; each photographer is credited under the image.", "Map tiles are provided by OpenStreetMap and its contributors (ODbL licence).", "The decorative jasmine flowers and machmoums are Wikimedia Commons photographs, cut out and retouched: Habib M’henni, Sami Mlouhi, David J. Stang and Sneha Jayaraman (CC BY-SA 3.0 / 4.0), B. Traeger, Forest and Kim Starr (CC BY 3.0). These derived images are shared under the same licences."] },
       ],
     },
   },

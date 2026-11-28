@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import NextLink from "next/link";
 import { Menu, X } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
+import { Decor } from "@/components/sbs/JasminePhotos";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 type Props = {
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export function HeaderClient({ locale, links, user, labels }: Props) {
+  const zh = locale === "zh";
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -46,9 +48,18 @@ export function HeaderClient({ locale, links, user, labels }: Props) {
       }`}
     >
       <div className="container-x flex h-16 items-center justify-between gap-6 md:h-20">
-        <Link href="/" className="group flex items-baseline gap-3" aria-label="Jasmin Secret · 茉莉秘境">
-          <span className="font-serif text-[1.6rem] leading-none tracking-tight md:text-[1.85rem]">Jasmin Secret</span>
-          <span className="hidden font-serif text-sm text-muted sm:inline lg:hidden xl:inline">茉莉秘境</span>
+        {/* Logo: "Jasmin Secret", a jasmine flower as separator, "茉莉秘境". On small
+            screens only the name in the page's script is kept, with its flower. */}
+        <Link href="/" className="group flex items-baseline whitespace-nowrap" aria-label="Jasmin Secret · 茉莉秘境">
+          <span className={`font-serif text-[1.6rem] leading-none tracking-tight md:text-[1.85rem] ${zh ? "max-sm:hidden" : ""}`}>Jasmin Secret</span>
+          <span aria-hidden className={`mx-[0.5em] flex w-[0.6em] self-center text-[1.6rem] md:text-[1.85rem] ${zh ? "max-sm:order-last max-sm:mr-0" : ""}`}>
+            <Decor name="mark" loading="eager" className="logo-flower block w-full transition-transform duration-500 group-hover:rotate-[36deg]" />
+          </span>
+          <span
+            className={`font-serif leading-none ${zh ? "text-[1.45rem] text-ink sm:text-lg sm:text-muted md:text-xl" : "text-lg text-muted max-sm:hidden lg:hidden xl:inline md:text-xl"}`}
+          >
+            茉莉秘境
+          </span>
         </Link>
 
         <nav aria-label={labels.primary} className="hidden lg:block">

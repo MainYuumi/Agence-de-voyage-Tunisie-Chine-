@@ -3,12 +3,12 @@ import Image from "next/image";
 import { ArrowRight, KeyRound, Languages, MapPin } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { Jasmine } from "@/components/sbs/Jasmine";
 import { DoorCard } from "@/components/sbs/DoorCard";
+import { Decor, JasmineAccent, JasmineSpray, MachmoumDivider } from "@/components/sbs/JasminePhotos";
 import { DoorIntro, INTRO_BOOT_SCRIPT } from "@/components/sbs/DoorIntro";
 import { ExperienceStrip } from "@/components/sbs/ExperienceStrip";
 import { HeroLayers } from "@/components/sbs/HeroLayers";
-import { CornerSprig, JasmineFrame } from "@/components/sbs/Sprigs";
+import { CornerSprig } from "@/components/sbs/Sprigs";
 import { TileBand } from "@/components/sbs/TileBand";
 import { Photo } from "@/components/ui/Photo";
 import { Price } from "@/components/ui/Price";
@@ -48,6 +48,24 @@ function splitTitle(title: string): [string, string] {
   return m ? [m[1], m[2]] : [title, ""];
 }
 
+/**
+ * A single jasmine flower set on the end of the title, like one dropped from
+ * the garland. It stays glued to the last word so it never wraps alone.
+ */
+function WithAccent({ text }: { text: string }) {
+  const cut = text.lastIndexOf(" ");
+  const [head, tail] = cut === -1 ? ["", text] : [text.slice(0, cut + 1), text.slice(cut + 1)];
+  return (
+    <>
+      {head}
+      <span className="whitespace-nowrap">
+        {tail}
+        <JasmineAccent loading="eager" className="-mt-[0.18em] ml-[0.06em] w-[0.5em] rotate-[18deg]" />
+      </span>
+    </>
+  );
+}
+
 export default async function HomePage({ params }: Props) {
   const { locale } = await params;
   const [t, c, regions, tours, experiences, testimonials] = await Promise.all([
@@ -77,19 +95,21 @@ export default async function HomePage({ params }: Props) {
 
       <HeroLayers photo={{ src: hero.src, alt: pick(hero.alt, locale) }} caption={`${pick(hero.place, locale)} · © ${hero.credit} / Unsplash`}>
         <p className="eyebrow">{t("heroEyebrow")}</p>
-        <JasmineFrame>
-          <h1 className="display-xl mt-1">
-            {titleA}
-            {titleB ? (
-              <>
-                <br />
-                <span className="text-blue">{titleB}</span>
-              </>
-            ) : null}
-          </h1>
-        </JasmineFrame>
+        <h1 className="display-xl mt-4">
+          {titleB ? (
+            <>
+              {titleA}
+              <br />
+              <span className="text-blue">
+                <WithAccent text={titleB} />
+              </span>
+            </>
+          ) : (
+            <WithAccent text={titleA} />
+          )}
+        </h1>
         <p className="lead mt-8 max-w-lg">{t("heroLead")}</p>
-        <div className="mt-10 flex flex-wrap gap-4">
+        <div className="mt-10 flex flex-wrap items-center gap-4">
           <Link href="/circuits" className="btn btn-primary">
             {t("heroCta")}
             <ArrowRight size={16} strokeWidth={1.25} aria-hidden />
@@ -97,6 +117,9 @@ export default async function HomePage({ params }: Props) {
           <Link href="/sur-mesure" className="btn btn-outline">
             {t("heroCtaSecondary")}
           </Link>
+          <span aria-hidden className="decor-shadow relative ml-2 hidden h-20 w-16 sm:block">
+            <Decor name="machmoum-2" loading="eager" className="absolute left-1/2 top-1/2 w-full max-w-none -translate-x-1/2 -translate-y-1/2 rotate-[8deg]" />
+          </span>
         </div>
       </HeroLayers>
 
@@ -152,7 +175,7 @@ export default async function HomePage({ params }: Props) {
 
       {/* Manifesto: a quiet lane between two doors. */}
       <section className="relative">
-        <CornerSprig corner="tr" seed={8} className="opacity-90" />
+        <CornerSprig corner="tr" />
         <div className="container-x relative grid gap-12 py-24 md:grid-cols-12 md:py-36">
           <div className="md:col-span-7">
             <p className="eyebrow reveal flex gap-4">
@@ -184,6 +207,8 @@ export default async function HomePage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      <MachmoumDivider className="pb-4" />
 
       {/* Featured circuits: a row of doors, each opening on its place. */}
       <section className="bg-scarf-peche-jaune pb-24 pt-20 md:pb-36 md:pt-28" aria-labelledby="featured-title">
@@ -281,7 +306,7 @@ export default async function HomePage({ params }: Props) {
         <section className="mt-24 md:mt-36" aria-labelledby="testimonials-title">
           <TileBand />
           <div className="bg-scarf-jaune relative py-20 md:py-28">
-            <CornerSprig corner="bl" seed={19} />
+            <CornerSprig corner="bl" variant="b" />
             <div className="container-x relative">
               <SectionHeading index="05" eyebrow={t("testimonialsEyebrow")} title={<span id="testimonials-title">{t("testimonialsTitle")}</span>} size="md" />
               <div className="mt-14 grid gap-14 md:grid-cols-12">
@@ -315,7 +340,7 @@ export default async function HomePage({ params }: Props) {
             <Photo src="djerbaShore" locale={locale} sizes="(min-width: 768px) 40vw, 100vw" showCredit={false} className="absolute inset-0" />
           </div>
           <div className="relative flex flex-col justify-between gap-12 p-8 md:col-span-7 md:p-14 lg:p-20">
-            <Jasmine seed={42} sprays={7} flip className="pointer-events-none absolute -right-14 -top-14 w-72" />
+            <JasmineSpray variant="b" flip className="absolute -right-10 -top-12 w-56 md:w-64" />
             <div className="reveal relative">
               <p className="eyebrow text-sky">{t("bespokeEyebrow")}</p>
               <h2 id="bespoke-title" className="display-md mt-5 max-w-xl">

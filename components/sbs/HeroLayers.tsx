@@ -3,8 +3,7 @@
 import Image from "next/image";
 import { useRef, type PointerEvent, type ReactNode } from "react";
 import { LazyMotion, domAnimation, m, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
-import { Jasmine, Machmoum } from "./Jasmine";
-import { TILE_BACKGROUND } from "./tileBackground";
+import { Decor, JasmineWreath } from "./JasminePhotos";
 
 type Props = {
   photo: { src: string; alt: string };
@@ -14,8 +13,9 @@ type Props = {
 
 /**
  * Home hero in three layers: the sea and sky seen through an arched window
- * (back), the whitewashed wall (middle, static), jasmine (front). Layers
- * follow the pointer and the scroll at different depths. Transforms only.
+ * (back), the whitewashed wall (middle, static), the jasmine garland on the
+ * frame (front). Layers follow the pointer (and the photo the scroll) at
+ * different depths. Transforms only.
  */
 export function HeroLayers({ photo, caption, children }: Props) {
   const ref = useRef<HTMLElement>(null);
@@ -33,10 +33,9 @@ export function HeroLayers({ photo, caption, children }: Props) {
   // Back layer (photo) moves against the pointer; front layer (flowers) with it, further.
   const photoX = useTransform(sx, (v) => v * -14 * k);
   const photoY = useTransform(() => (sy.get() * -10 + scrollYProgress.get() * 120) * k);
-  const flowersX = useTransform(sx, (v) => v * 26 * k);
-  const flowersY = useTransform(() => (sy.get() * 18 - scrollYProgress.get() * 160) * k);
-  const flowers2X = useTransform(sx, (v) => v * 14 * k);
-  const flowers2Y = useTransform(() => (sy.get() * 10 - scrollYProgress.get() * 80) * k);
+  // The garland stays on the frame: only a slight drift, enough to read as a nearer layer.
+  const flowersX = useTransform(sx, (v) => v * 5 * k);
+  const flowersY = useTransform(sy, (v) => v * 4 * k);
   const textY = useTransform(scrollYProgress, (s) => s * -40 * k);
 
   const onMove = (e: PointerEvent<HTMLElement>) => {
@@ -58,13 +57,10 @@ export function HeroLayers({ photo, caption, children }: Props) {
         className="intro-stage relative overflow-hidden lg:h-[calc(100svh-5rem)] lg:min-h-[640px]"
       >
         <div className="container-x relative grid h-full gap-10 pb-16 pt-6 lg:grid-cols-12 lg:items-center lg:pb-0 lg:pt-0">
-          {/* Arched window: back layer, with its tile frame on the wall. */}
-          <div className="relative order-2 mx-auto w-full max-w-[24rem] sm:max-w-[30rem] lg:order-2 lg:col-span-6 lg:col-start-7 lg:mx-0 lg:max-w-none lg:self-end">
-            <div
-              className="relative rounded-t-full p-[10px] md:p-[14px]"
-              style={{ backgroundImage: TILE_BACKGROUND, backgroundSize: "28px 28px" }}
-            >
-              <div className="relative aspect-[4/5] overflow-hidden rounded-t-full bg-sky lg:aspect-auto lg:h-[calc(100svh-5rem-7rem)] lg:max-h-[860px]">
+          {/* Arched window: back layer, outlined by a thin blue line and wreathed in jasmine. */}
+          <div className="relative order-2 mx-auto w-full max-w-[min(17.5rem,76vw)] sm:max-w-[26rem] lg:order-2 lg:col-span-6 lg:col-start-7 lg:mx-0 lg:max-w-none lg:self-end lg:px-[6%]">
+            <div className="relative rounded-t-full border-[1.5px] border-blue p-[6px] md:p-[8px]">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-t-full bg-sky lg:aspect-auto lg:h-[calc(100svh-5rem-11rem)] lg:max-h-[800px]">
                 <m.div className="absolute inset-[-6%] will-change-transform" style={{ x: photoX, y: photoY }}>
                   <Image
                     src={photo.src}
@@ -81,26 +77,16 @@ export function HeroLayers({ photo, caption, children }: Props) {
                   className="pointer-events-none absolute inset-0 rounded-t-full shadow-[inset_0_18px_24px_-12px_rgba(11,61,110,0.35)]"
                 />
               </div>
+              {/* Front layer: the garland follows the arch; it moves a little with the pointer. */}
+              <m.div className="absolute inset-0 will-change-transform" style={{ x: flowersX, y: flowersY }}>
+                <JasmineWreath loading="eager" />
+              </m.div>
+              {/* A large machmoum set down at the foot of the window, over the frame. */}
+              <div aria-hidden className="decor-shadow pointer-events-none absolute -bottom-[9%] -left-[9%] w-[27%] -rotate-[16deg] lg:-left-[12%] lg:w-[24%]">
+                <Decor name="machmoum-1" loading="eager" className="block w-full" />
+              </div>
             </div>
-            {/* A machmoum set down on the sill, leaning against the tiles. */}
-            <Machmoum className="pointer-events-none absolute -left-5 bottom-8 w-11 -rotate-[14deg] md:-left-7 md:w-14" />
-            <p className="caption mt-3 text-right">{caption}</p>
-
-            {/* Front layer: jasmine over the top of the arch. */}
-            <m.div
-              aria-hidden
-              className="pointer-events-none absolute -right-[18%] -top-[10%] w-[78%] will-change-transform"
-              style={{ x: flowersX, y: flowersY }}
-            >
-              <Jasmine seed={5} sprays={10} flip className="w-full" />
-            </m.div>
-            <m.div
-              aria-hidden
-              className="pointer-events-none absolute -left-[20%] top-[30%] hidden w-[38%] will-change-transform lg:block"
-              style={{ x: flowers2X, y: flowers2Y }}
-            >
-              <Jasmine seed={31} sprays={5} className="w-full" />
-            </m.div>
+            <p className="caption mt-12 text-right md:mt-14">{caption}</p>
           </div>
 
           <m.div className="relative z-10 order-1 pt-6 lg:col-span-6 lg:pr-8 lg:pt-0" style={{ y: textY }}>

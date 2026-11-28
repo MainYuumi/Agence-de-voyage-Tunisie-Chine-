@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { FakeQr } from "@/components/ui/FakeQr";
 import { Birdcage } from "@/components/sbs/Birdcage";
+import { MachmoumDivider } from "@/components/sbs/JasminePhotos";
 import { TileBand } from "@/components/sbs/TileBand";
 import { CONTACT } from "@/lib/site";
 
@@ -46,6 +47,7 @@ export async function Footer() {
         <div className="md:col-span-4">
           <p className="font-serif text-4xl leading-none">Jasmin Secret</p>
           <p className="mt-2 font-serif text-lg text-muted">茉莉秘境</p>
+          <MachmoumDivider className="mt-6 justify-start [&>span:first-child]:hidden" />
           <address className="mt-8 max-w-xs text-sm not-italic leading-relaxed text-muted">
             {t("address")}
             <br />

@@ -26,12 +26,16 @@ Thème : Sidi Bou Saïd. Murs blanchis à la chaux, portes bleues cloutées,
 moucharabiehs et cages à oiseaux bleues, jasmin tunisien, céramique de Nabeul.
 Thème clair, plus coloré et vivant, toujours haut de gamme.
 
-Végétal : jasmin tunisien (`components/sbs/Jasmine.tsx`), pas de bougainvillier.
-Petites fleurs blanches en étoile à 5 pétales fins, centre jaune pâle très discret,
-quelques boutons fermés légèrement rosés, feuilles vert foncé, grappes fines et
-légères. Les pétales ont un liseré gris-bleu très fin pour rester lisibles sur
-le blanc chaux. Détail décoratif : le machmoum (bouquet de jasmin) au pied de
-la fenêtre du hero.
+Végétal : jasmin tunisien en vraies photos détourées (`public/decor/*.webp`,
+`components/sbs/JasminePhotos.tsx`), pas de dessins SVG, pas de bougainvillier.
+Sources Wikimedia Commons, licences et retouches dans `docs/credits.md`
+(attribution publique dans les mentions légales). Couronne dense autour de
+l'arche du hero (`JasmineWreath`, placements calculés une fois avec une graine
+fixe et arrondis, unités `cqw`), grand machmoum au pied de la fenêtre, petit
+machmoum près des boutons, `MachmoumDivider` entre deux sections et dans le pied
+de page, `JasmineSpray` dans les coins et l'intro, une seule fleur en accent
+au bout du titre. Logo : « Jasmin Secret ✿ 茉莉秘境 » (fleur à liseré bleu ;
+à 375 px seul le nom dans l'écriture de la page reste).
 
 Palette :
 - fond « foulard de Sidi Bou Saïd » : crème-pêche `#FBF1E6` (fond par défaut, `--color-peche`)
@@ -63,8 +67,9 @@ Expérience 3D (CSS 3D transforms + Framer Motion, Three.js seulement si nécess
 - Séparateurs de sections : frises de céramique bleue SVG (`TileBand` : carreaux de Nabeul
   entre deux bordures de dents bleues).
 - Brins de jasmin et petites fleurs bleues dans quelques coins (`CornerSprig`), sans surcharger.
-- Titre de l'accueil sous un arc de jasmin (`JasmineFrame`, deux demi-arcs avec bouquet à la base),
-  balancement très lent en CSS, coupé si `prefers-reduced-motion`.
+- Quelques fleurs se balancent très lentement (`.jasmine-sway`), coupé si `prefers-reduced-motion`.
+  Ombre douce : un seul `filter` par groupe (`.decor-shadow`), pas un par fleur.
+  Images décoratives en `loading="lazy"`, sauf celles du hero et de l'intro.
 - Favicon : fleur de jasmin (`app/icon.svg`, contour bleu), `app/apple-icon.png` 180 px généré depuis le SVG.
 - Une cage à oiseaux de Sidi Bou Saïd en SVG animé comme élément signature
   (loader, 404, pied de page).
