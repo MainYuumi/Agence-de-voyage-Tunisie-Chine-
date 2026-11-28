@@ -395,6 +395,68 @@ export const PHOTOS = {
       en: "A symphony concert at night in the El Jem amphitheatre",
     },
   },
+
+  // ---- The South, extra (Wikimedia Commons): Matmata at last, Ksar Ouled Soltane, Douz ----
+  matmataTroglodyte: {
+    src: c("matmata-troglodyte"),
+    width: 1800,
+    height: 1224,
+    credit: "Robert Linsdell · CC BY 2.0 / Wikimedia Commons",
+    place: { zh: "马特马塔", fr: "Matmata", en: "Matmata" },
+    alt: {
+      zh: "马特马塔挖入地下的穴居庭院",
+      fr: "La cour d’une maison troglodyte creusée dans le sol, à Matmata",
+      en: "The courtyard of a troglodyte house dug into the ground in Matmata",
+    },
+  },
+  matmataKitchen: {
+    src: c("matmata-kitchen"),
+    width: 1800,
+    height: 2406,
+    credit: "KarimJerbi · CC BY-SA 4.0 / Wikimedia Commons",
+    place: { zh: "马特马塔", fr: "Matmata", en: "Matmata" },
+    alt: {
+      zh: "马特马塔穴居人家的厨房一角，陶罐与炉灶",
+      fr: "Le coin cuisine d’une maison troglodyte de Matmata, jarres et foyer",
+      en: "The cooking corner of a Matmata troglodyte house, with jars and hearth",
+    },
+  },
+  ksarOuledSoltane: {
+    src: c("ksar-ouled-soltane"),
+    width: 1600,
+    height: 1200,
+    credit: "Ian Sewell · CC BY 2.5 / Wikimedia Commons",
+    place: { zh: "乌拉德苏尔坦谷仓", fr: "Ksar Ouled Soltane", en: "Ksar Ouled Soltane" },
+    alt: {
+      zh: "乌拉德苏尔坦层层叠起的谷仓与外梯",
+      fr: "Les greniers étagés et leurs escaliers à Ksar Ouled Soltane",
+      en: "The stacked granaries and outside stairs of Ksar Ouled Soltane",
+    },
+  },
+  douzDunes: {
+    src: c("douz-dunes"),
+    width: 1800,
+    height: 1110,
+    credit: "Smailtn · CC BY-SA 4.0 / Wikimedia Commons",
+    place: { zh: "杜兹", fr: "Douz", en: "Douz" },
+    alt: {
+      zh: "杜兹以南连绵的撒哈拉沙丘",
+      fr: "Les dunes du Sahara à perte de vue au sud de Douz",
+      en: "Sahara dunes stretching away south of Douz",
+    },
+  },
+  douzCamels: {
+    src: c("douz-camels"),
+    width: 1800,
+    height: 1195,
+    credit: "Dennis G. Jarvis · CC BY-SA 2.0 / Wikimedia Commons",
+    place: { zh: "杜兹", fr: "Douz", en: "Douz" },
+    alt: {
+      zh: "杜兹沙丘间牵着骆驼的驼夫",
+      fr: "Un chamelier mène ses dromadaires entre les dunes de Douz",
+      en: "A camel driver leading his camels between the dunes of Douz",
+    },
+  },
 } satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof PHOTOS;
@@ -406,8 +468,23 @@ export function isPhotoKey(value: string): value is PhotoKey {
 }
 
 /** Image references are stored either as a library key or as an absolute URL. */
+const BY_SRC = new Map<string, Photo>(Object.values(PHOTOS).map((p) => [p.src, p]));
+
+/** Image references are a library key, or a URL (gallery rows store the photo's src). */
 export function resolvePhoto(ref: string): Photo | null {
-  return isPhotoKey(ref) ? PHOTOS[ref] : null;
+  return isPhotoKey(ref) ? PHOTOS[ref] : (BY_SRC.get(ref) ?? null);
+}
+
+/**
+ * The first of `candidates` (keys or URLs) not already shown on the page, then
+ * marked as shown. Lets a page avoid repeating a photo: a tour card falls back
+ * on its gallery when its cover is already used elsewhere. If all are used,
+ * the first candidate is returned anyway.
+ */
+export function pickUnused(candidates: string[], used: Set<string>): string {
+  const ref = candidates.find((c) => !used.has(photoSrc(c))) ?? candidates[0];
+  used.add(photoSrc(ref));
+  return ref;
 }
 
 /** Credit line under a photo: Commons credits name their source; the others are Unsplash. */

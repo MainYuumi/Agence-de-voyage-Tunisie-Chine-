@@ -15,6 +15,7 @@ export function getFeaturedTours() {
   return prisma.tour.findMany({
     where: { published: true, featured: true },
     orderBy: { sortOrder: "asc" },
+    include: { images: { orderBy: { sortOrder: "asc" }, select: { url: true } } },
     take: 3,
   });
 }
@@ -58,6 +59,7 @@ export function getOtherTours(excludeId: string) {
   return prisma.tour.findMany({
     where: { published: true, id: { not: excludeId } },
     orderBy: [{ featured: "desc" }, { sortOrder: "asc" }],
+    include: { images: { orderBy: { sortOrder: "asc" }, select: { url: true } } },
     take: 2,
   });
 }

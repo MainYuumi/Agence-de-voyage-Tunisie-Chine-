@@ -12,7 +12,7 @@ import { Photo } from "@/components/ui/Photo";
 import { Price } from "@/components/ui/Price";
 import { MIN_LEAD_DAYS } from "@/lib/constants";
 import { addDays, formatEur, pad2, splitLines, splitParagraphs, toDateInput, todayUtc } from "@/lib/format";
-import { photoSrc, resolvePhoto } from "@/lib/images";
+import { photoSrc, pickUnused, resolvePhoto } from "@/lib/images";
 import { pick, tr } from "@/lib/localized";
 import { getOtherTours, getTourBySlug, isInWishlist } from "@/lib/queries";
 import { SITE_URL, buildMetadata, localePath } from "@/lib/site";
@@ -51,10 +51,15 @@ export default async function TourPage({ params }: Props) {
   const heroPhoto = resolvePhoto(tour.heroImage);
   const heroAlt = heroPhoto ? pick(heroPhoto.alt, locale) : tour.heroAlt || title;
   const whyLove = splitLines(tr(tour, "whyLove", locale));
-  const portrait = tour.images.find((img) => img.height > img.width) ?? tour.images[0];
   // The gallery skips the cover photo and the one used in the vertical card.
   const coverSrc = photoSrc(tour.heroImage);
+  // The vertical card never repeats the cover photo.
+  const notCover = tour.images.filter((img) => img.url !== coverSrc);
+  const portrait = notCover.find((img) => img.height > img.width) ?? notCover[0];
   const gallery = tour.images.filter((img) => img.id !== portrait?.id && img.url !== coverSrc);
+  // Photos already on this page: the other tours' cards pick one of their own that is not.
+  const used = new Set([coverSrc, ...(portrait ? [portrait.url] : []), ...gallery.map((g) => g.url)]);
+  const otherCards = others.map((o) => ({ tour: o, image: pickUnused([o.heroImage, ...o.images.map((im) => im.url)], used) }));
   const minDate = toDateInput(addDays(todayUtc(), MIN_LEAD_DAYS));
 
   const jsonLd = {
@@ -317,13 +322,13 @@ export default async function TourPage({ params }: Props) {
             {t("otherTours")}
           </h2>
           <div className="mt-12 grid gap-12 md:grid-cols-12">
-            {others.map((o, i) => (
+            {otherCards.map(({ tour: o, image }, i) => (
               <Link
                 key={o.id}
                 href={`/circuits/${o.slug}`}
                 className={`img-zoom group reveal block ${i === 0 ? "md:col-span-7" : "md:col-span-4 md:col-start-9 md:mt-24"}`}
               >
-                <Photo src={o.heroImage} locale={locale} ratio={i === 0 ? "3/2" : "4/5"} sizes="(min-width: 768px) 50vw, 100vw" showCredit={false} />
+                <Photo src={image} locale={locale} ratio={i === 0 ? "3/2" : "4/5"} sizes="(min-width: 768px) 50vw, 100vw" showCredit={false} />
                 <p className="caption mt-5">
                   {regions(o.region)} · {c("days", { count: o.durationDays })}
                 </p>

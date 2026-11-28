@@ -67,7 +67,7 @@ export const TOURS: TourSeed[] = [
     priceEur: 5880,
     singleSupplementEur: 880,
     hero: "tataouineKsar",
-    gallery: ["tataouineKsar", "douzDune", "chottJerid", "djerbaPalms"],
+    gallery: ["tataouineKsar", "ksarOuledSoltane", "matmataTroglodyte", "douzDune", "chottJerid"],
     featured: true,
     days: [
       {
@@ -282,7 +282,7 @@ export const TOURS: TourSeed[] = [
     priceEur: 6880,
     singleSupplementEur: 980,
     hero: "tozeurCamel",
-    gallery: ["douzDune", "tozeurCamel", "chottJerid", "tozeurScarves"],
+    gallery: ["douzDunes", "tozeurCamel", "douzCamels", "chottJerid", "tozeurScarves"],
     featured: false,
     days: [
       {
@@ -497,7 +497,7 @@ export const TOURS: TourSeed[] = [
     priceEur: 8880,
     singleSupplementEur: 1280,
     hero: "chottJerid",
-    gallery: ["chottJerid", "kairouanOkba", "chebikaRock", "douzDune", "tataouineKsar"],
+    gallery: ["chottJerid", "kairouanOkba", "chebikaRock", "douzDune", "ksarOuledSoltane", "matmataTroglodyte"],
     featured: false,
     days: [
       {

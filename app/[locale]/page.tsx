@@ -16,7 +16,7 @@ import { Price } from "@/components/ui/Price";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { FakeQr } from "@/components/ui/FakeQr";
 import { formatCny, formatEur, pad2 } from "@/lib/format";
-import { PHOTOS, creditLine, photoSrc, resolvePhoto } from "@/lib/images";
+import { PHOTOS, creditLine, photoSrc, pickUnused, resolvePhoto, type PhotoKey } from "@/lib/images";
 import { pick, tr } from "@/lib/localized";
 import { buildMetadata } from "@/lib/site";
 import { getExperiences, getFeaturedTours, getTestimonials } from "@/lib/queries";
@@ -45,8 +45,12 @@ const MOSAIC = [
 const THREE = [
   { region: "NORD", key: "nord", photo: "ainDrahamSnow" },
   { region: "SAHEL", key: "sahel", photo: "mahdiaHarbour" },
-  { region: "SUD", key: "sud", photo: "douzDune" },
+  { region: "SUD", key: "sud", photo: "douzDunes" },
 ] as const;
+
+/** Fixed photos of the home page (each one used once on the page). */
+const MANIFESTO_PHOTO: PhotoKey = "tozeurScarves";
+const HIDDEN_PHOTO: PhotoKey = "douzDune";
 
 const PLEDGE_ICONS = [KeyRound, Languages, MapPin] as const;
 
@@ -85,6 +89,20 @@ export default async function HomePage({ params }: Props) {
     getTestimonials(),
   ]);
   const meta = await getTranslations({ locale, namespace: "meta" });
+  // No photo twice on the page: the featured cards fall back on their gallery when
+  // their cover already appears elsewhere (region panels, mosaic, experiences...).
+  const used = new Set<string>(
+    [
+      PHOTOS.sidiBouSaid.src,
+      ...THREE.map(({ photo }) => PHOTOS[photo].src),
+      ...MOSAIC.map(({ key }) => PHOTOS[key].src),
+      PHOTOS[MANIFESTO_PHOTO].src,
+      PHOTOS[HIDDEN_PHOTO].src,
+      PHOTOS.djerbaShore.src,
+      ...experiences.map((e) => photoSrc(e.image)),
+    ],
+  );
+  const featuredImages = tours.map((tour) => pickUnused([tour.heroImage, ...tour.images.map((im) => im.url)], used));
   const hero = PHOTOS.sidiBouSaid;
   const [titleA, titleB] = splitTitle(t("heroTitle"));
 
@@ -226,15 +244,15 @@ export default async function HomePage({ params }: Props) {
           <div className="reveal md:col-span-4 md:col-start-9">
             <div className="img-zoom relative aspect-[3/4] overflow-hidden rounded-t-full bg-sky">
               <Image
-                src={PHOTOS.djerbaPalms.src}
-                alt={pick(PHOTOS.djerbaPalms.alt, locale)}
+                src={PHOTOS[MANIFESTO_PHOTO].src}
+                alt={pick(PHOTOS[MANIFESTO_PHOTO].alt, locale)}
                 fill
                 sizes="(min-width: 768px) 30vw, 100vw"
                 className="object-cover"
               />
             </div>
             <p className="caption mt-3">
-              {pick(PHOTOS.djerbaPalms.place, locale)} · © {creditLine(PHOTOS.djerbaPalms.credit)}
+              {pick(PHOTOS[MANIFESTO_PHOTO].place, locale)} · © {creditLine(PHOTOS[MANIFESTO_PHOTO].credit)}
             </p>
           </div>
         </div>
@@ -252,13 +270,14 @@ export default async function HomePage({ params }: Props) {
         </div>
         <ol className="container-x mt-16 grid items-start gap-16 sm:grid-cols-2 md:mt-20 lg:grid-cols-3 lg:gap-10">
           {tours.map((tour, i) => {
-            const photo = resolvePhoto(tour.heroImage);
+            const ref = featuredImages[i];
+            const photo = resolvePhoto(ref);
             return (
               <li key={tour.id} className="reveal mx-auto w-full max-w-[22rem] sm:max-w-none">
                 <ArchCard
                   href={`/circuits/${tour.slug}`}
                   hoverLabel={c("discoverTour")}
-                  image={{ src: photoSrc(tour.heroImage), alt: photo ? pick(photo.alt, locale) : tr(tour, "title", locale) }}
+                  image={{ src: photoSrc(ref), alt: photo ? pick(photo.alt, locale) : tr(tour, "title", locale) }}
                 >
                   <div className="flex items-baseline justify-between gap-4">
                     <span className="index-num">{pad2(i + 1)}</span>
@@ -287,9 +306,9 @@ export default async function HomePage({ params }: Props) {
           <p className="lead reveal md:col-span-5 md:self-end">{t("hiddenBody")}</p>
         </div>
         <figure className="img-zoom reveal relative mt-14 h-[62vh] min-h-[360px] overflow-hidden md:mt-20 md:h-[78vh]">
-          <Image src={PHOTOS.chottJerid.src} alt={pick(PHOTOS.chottJerid.alt, locale)} fill sizes="100vw" className="object-cover" />
+          <Image src={PHOTOS[HIDDEN_PHOTO].src} alt={pick(PHOTOS[HIDDEN_PHOTO].alt, locale)} fill sizes="100vw" className="object-cover" />
           <figcaption className="caption absolute bottom-4 left-5 bg-chaux/90 px-3 py-1.5 text-ink md:left-10">
-            {pick(PHOTOS.chottJerid.place, locale)} · © {creditLine(PHOTOS.chottJerid.credit)}
+            {pick(PHOTOS[HIDDEN_PHOTO].place, locale)} · © {creditLine(PHOTOS[HIDDEN_PHOTO].credit)}
           </figcaption>
         </figure>
         <div className="container-x">

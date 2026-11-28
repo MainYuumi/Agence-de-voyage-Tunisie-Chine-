@@ -27,7 +27,7 @@ dans les mentions légales du site (`lib/content/legal.ts`, 3 langues).
 Écartées : deux photos CC0 classées « Jasminum sambac » sur Commons qui montrent en
 réalité du jasmin de Chine (Tabernaemontana, pétales en hélice).
 
-## Photos des lieux du Nord et du Sahel (`public/photos/`)
+## Photos des lieux Wikimedia Commons (`public/photos/`)
 
 Photographies Wikimedia Commons, redimensionnées (640, 1080 et 1800 px de large) et converties en WebP,
 sans autre retouche. Le crédit (auteur, licence, « Wikimedia Commons ») s'affiche sous chaque image.
@@ -51,5 +51,11 @@ sans autre retouche. Le crédit (auteur, licence, « Wikimedia Commons ») s'aff
 | `sousseMedina` | `sousse-medina` | [Sousse, the Medina 4](https://commons.wikimedia.org/wiki/File:Sousse,_the_Medina_4.jpg) | Poliphilo | CC0 |
 | `elJemAmphitheatre` | `el-jem-amphitheatre` | [Anfiteatro, El Jem, 2016](https://commons.wikimedia.org/wiki/File:Anfiteatro,_El_Jem,_T%C3%BAnez,_2016-09-04,_DD_38-40_HDR.jpg) | Diego Delso | CC BY-SA 4.0 |
 | `elJemFestival` | `el-jem-festival` | [El Jem Symphonic music festival](https://commons.wikimedia.org/wiki/File:El_Jem_Symphonic_music_festival.jpg) | Nasreddine Nas'h | CC BY-SA 4.0 |
+| `matmataTroglodyte` | `matmata-troglodyte` | [Troglodyte Homes, Matmata](https://commons.wikimedia.org/wiki/File:Troglodyte_Homes,_Matmata_(150107)_(9461118937).jpg) | Robert Linsdell | CC BY 2.0 |
+| `matmataKitchen` | `matmata-kitchen` | [A cooking corner in a Matmata Troglodyte house](https://commons.wikimedia.org/wiki/File:A_cooking_corner_in_a_Matmata_Troglodyte_house.jpg) | KarimJerbi | CC BY-SA 4.0 |
+| `ksarOuledSoltane` | `ksar-ouled-soltane` | [Ksar Ouled Soltane 01](https://commons.wikimedia.org/wiki/File:Ksar_Ouled_Soltane_01.jpg) | Ian Sewell | CC BY 2.5 |
+| `douzDunes` | `douz-dunes` | [Le désert de Douz](https://commons.wikimedia.org/wiki/File:Le_d%C3%A9sert_de_Douz.jpg) | Smailtn | CC BY-SA 4.0 |
+| `douzCamels` | `douz-camels` | [Tunisia-3658 – Here come the rides](https://commons.wikimedia.org/wiki/File:Tunisia-3658_-_Here_come_the_rides......_(7847620450).jpg) | Dennis G. Jarvis | CC BY-SA 2.0 |
 
-Les photos du Sud restent celles d'Unsplash (licence Unsplash, crédit sous chaque image).
+Les autres photos du Sud sont celles d'Unsplash (licence Unsplash, crédit sous chaque image).
+Règle : une même photo n'apparaît jamais deux fois sur une page (`pickUnused` dans `lib/images.ts`).

@@ -25,7 +25,7 @@ export const EXPERIENCES: ExperienceSeed[] = [
     place: { zh: "杜兹", fr: "Douz", en: "Douz" },
     durationHours: 18,
     priceEur: 680,
-    image: "douzDune",
+    image: "douzCamels",
     region: "SUD",
   },
   {
@@ -39,7 +39,7 @@ export const EXPERIENCES: ExperienceSeed[] = [
     place: { zh: "马特马塔", fr: "Matmata", en: "Matmata" },
     durationHours: 3,
     priceEur: 128,
-    image: "tataouineKsar",
+    image: "matmataKitchen",
     region: "SUD",
   },
   {
