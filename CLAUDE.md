@@ -80,7 +80,10 @@ Expérience 3D (CSS 3D transforms + Framer Motion, Three.js seulement si nécess
   en fondu (0,4 s) sur la page courante, la navigation se fait derrière, puis même immobilité
   et même ouverture. Liens internes uniquement (pas les ancres ni les changements de query sur la
   même page, ni retour/avant, ni `/admin`, `/api`) ; `data-no-transition` sur un lien l'exclut.
-  Pas de battants bleus unis (refusés).
+  Pas de battants bleus unis (refusés). Entre deux pages : apparition 0,3 s, immobilité 0,5 s, page
+  préchargée au survol et au clic (`router.prefetch`) ; ouverture au plus tard 2,5 s après l'arrivée de
+  la page, abandon à 5 s si elle n'arrive pas. Le mur passe au-dessus des battants et masque ce qui dépasse
+  du cadre (pas de clip arrondi sur du contenu 3D) ; l'anneau de focus est dessiné au-dessus du mur.
 - Cartes de circuits : photo dans une arche de Sidi Bou Saïd (`ArchPhoto` / `ArchCard`),
   passe-partout = trait `#0B3D6E` de 1 px décalé de 8 px, même hauteur pour toutes, alignées en
   haut. Survol : zoom lent (1.06, 800 ms), voile sombre en bas avec « Découvrir le circuit → ».

@@ -503,6 +503,14 @@ html[data-intro] body {
 .door-vines-shadow {
   filter: drop-shadow(2px 5px 5px rgb(11 61 110 / 0.16));
 }
+.door-focus {
+  outline: 2px solid var(--color-sea);
+  outline-offset: 8px;
+  opacity: 0;
+}
+.door-unit:has(button:focus-visible) .door-focus {
+  opacity: 1;
+}
 .door-hint {
   background: rgb(251 252 253 / 0.82);
 }
@@ -593,7 +601,7 @@ html[data-intro] body {
 }
 /* Navigation: the door fades in over the current page (no zoom on it yet), then the next page loads behind. */
 .door-intro[data-phase="entering"] {
-  animation: door-enter 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation: door-enter 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 @keyframes door-enter {
   from {

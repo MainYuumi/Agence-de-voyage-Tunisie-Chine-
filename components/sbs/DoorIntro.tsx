@@ -14,16 +14,18 @@ import { DoorVines, FallingPetals, FRAME, VINE_IMAGES } from "./DoorJasmine";
  */
 export const INTRO_BOOT_SCRIPT = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.setAttribute("data-intro","1")}}catch(e){}`;
 
-/** The door stays still this long once it is on screen, then opens by itself. */
+/** The door stays still this long once it is on screen, then opens by itself (full load / between pages). */
 const HOLD_MS = 1000;
-/** Full load: the vines fade in over the first half-second. Navigation: the whole door fades in over the old page. */
+const NAV_HOLD_MS = 500;
+/** Full load: the vines fade in over the first half-second. Navigation: the whole door fades in over the old page (CSS: door-enter). */
 const SCENE_FADE_MS = 500;
+const NAV_FADE_MS = 300;
 /** ...provided the page has finished its work: no long task for this long. */
 const QUIET_MS = 300;
 /** On a slow device, open anyway after this long once the page is there. */
-const MAX_WAIT_MS = 6000;
+const MAX_WAIT_MS = 2500;
 /** A navigation that never lands (cancelled, offline) does not leave the door shut. */
-const NAV_GIVE_UP_MS = 15000;
+const NAV_GIVE_UP_MS = 5000;
 
 type Phase = "idle" | "entering" | "closed" | "opening" | "skipping" | "done";
 type Labels = { enter: string; hint: string; skip: string; brand: string };
@@ -63,6 +65,27 @@ export function DoorIntro({ labels }: { labels: Labels }) {
   }, []);
 
   // Internal links: the door closes over the page first, then the route is pushed behind it.
+  // The next page is fetched as early as possible (hover, touch, click) so the door barely waits.
+  useEffect(() => {
+    const fetched = new Set<string>();
+    const warm = (e: Event) => {
+      const a = (e.target as Element | null)?.closest?.("a");
+      if (!a?.href) return;
+      const url = new URL(a.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin") || fetched.has(url.pathname)) return;
+      fetched.add(url.pathname);
+      router.prefetch(url.pathname + url.search);
+    };
+    document.addEventListener("pointerover", warm, { passive: true });
+    document.addEventListener("touchstart", warm, { passive: true });
+    document.addEventListener("focusin", warm);
+    return () => {
+      document.removeEventListener("pointerover", warm);
+      document.removeEventListener("touchstart", warm);
+      document.removeEventListener("focusin", warm);
+    };
+  }, [router]);
+
   useEffect(() => {
     if (phase !== "done") return;
     const onClick = (e: globalThis.MouseEvent) => {
@@ -75,6 +98,7 @@ export function DoorIntro({ labels }: { labels: Labels }) {
       if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin")) return;
       if (reducedMotion()) return;
       e.preventDefault(); // next/link checks this and leaves the navigation to us
+      router.prefetch(url.pathname + url.search);
       setNav({ from: window.location.pathname, href: url.pathname + url.search + url.hash, readyAt: null });
       shownAt.current = performance.now();
       document.documentElement.setAttribute("data-intro", "enter");
@@ -82,7 +106,7 @@ export function DoorIntro({ labels }: { labels: Labels }) {
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
-  }, [phase]);
+  }, [phase, router]);
 
   // The new page has rendered behind the door.
   useEffect(() => {
@@ -121,7 +145,7 @@ export function DoorIntro({ labels }: { labels: Labels }) {
       return () => window.clearTimeout(giveUp);
     }
     const readyAt = nav?.readyAt ?? shownAt.current;
-    const earliest = Math.max(shownAt.current + SCENE_FADE_MS + HOLD_MS, readyAt + QUIET_MS);
+    const earliest = nav ? Math.max(shownAt.current + NAV_FADE_MS + NAV_HOLD_MS, readyAt + QUIET_MS) : shownAt.current + SCENE_FADE_MS + HOLD_MS;
     const latest = readyAt + MAX_WAIT_MS;
     let busyUntil = 0;
     let observer: PerformanceObserver | undefined;
@@ -218,13 +242,9 @@ export function DoorIntro({ labels }: { labels: Labels }) {
     >
       <div className="relative flex h-full w-full items-center justify-center">
         <div className="door-unit relative">
-          {/* Whitewashed wall, cut out around the doorway so the page shows through it. */}
-          <div aria-hidden className="door-wall pointer-events-none absolute" />
-          {/* Floor of the terrace, in front of the wall's foot. */}
-          <div aria-hidden className="door-floor pointer-events-none absolute" />
-
+          {/* Doorway: the leaves swing inwards behind the wall, which hides whatever passes the frame (no rounded clip on 3D content: costly to composite). */}
           <div
-            className="absolute overflow-hidden rounded-t-full"
+            className="absolute"
             style={{ left: `${hole.left}%`, top: `${hole.top}%`, width: `${hole.w}%`, height: `${hole.h}%`, perspective: "1600px" }}
           >
             {/* Warm light pouring through the doorway as it opens. */}
@@ -246,9 +266,20 @@ export function DoorIntro({ labels }: { labels: Labels }) {
               </span>
             </button>
           </div>
+          {/* Whitewashed wall, cut out around the doorway so the page shows through it. */}
+          <div aria-hidden className="door-wall pointer-events-none absolute" />
+          {/* Floor of the terrace, in front of the wall's foot. */}
+          <div aria-hidden className="door-floor pointer-events-none absolute" />
+
           <div className="pointer-events-none absolute inset-0">
             <DoorFrameSvg idPrefix="intro" />
           </div>
+          {/* Keyboard focus on the door, drawn above the wall (the button itself sits behind it). */}
+          <span
+            aria-hidden
+            className="door-focus pointer-events-none absolute rounded-t-full"
+            style={{ left: `${hole.left}%`, top: `${hole.top}%`, width: `${hole.w}%`, height: `${hole.h}%` }}
+          />
           {/* Doorstep. */}
           <div className="pointer-events-none absolute -bottom-[0.6cqw] left-[-4%] h-[1.6%] w-[108%] bg-plaster shadow-[0_1px_0_var(--color-rule)]" />
           <div className="door-scene-in">
