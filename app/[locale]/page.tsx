@@ -34,23 +34,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** Photo mosaic under the hero: one large image, four smaller ones. */
 const MOSAIC = [
-  { key: "chebikaRock", cell: "col-span-2 aspect-[4/3] lg:col-span-2 lg:row-span-2 lg:aspect-auto", sizes: "(min-width: 1024px) 50vw, 100vw" },
-  { key: "kroumirieHills", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
-  { key: "elJemAmphitheatre", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
-  { key: "tabarkaFort", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
-  { key: "sousseMedina", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
+  { key: "sbsTerraces", cell: "col-span-2 aspect-[4/3] lg:col-span-2 lg:row-span-2 lg:aspect-auto", sizes: "(min-width: 1024px) 50vw, 100vw" },
+  { key: "elKefView", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
+  { key: "kerkennahFisherman", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
+  { key: "medenineGranaries", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
+  { key: "medenineKsar", cell: "aspect-[3/4] lg:aspect-auto", sizes: "(min-width: 1024px) 25vw, 50vw" },
 ] as const;
 
 /** The three Tunisias, in panel order, with the photo shown in each arch. */
 const THREE = [
-  { region: "NORD", key: "nord", photo: "ainDrahamSnow" },
-  { region: "SAHEL", key: "sahel", photo: "mahdiaHarbour" },
+  { region: "NORD", key: "nord", photo: "ainDrahamTown" },
+  { region: "SAHEL", key: "sahel", photo: "mahdiaBeach" },
   { region: "SUD", key: "sud", photo: "douzDunes" },
 ] as const;
 
 /** Fixed photos of the home page (each one used once on the page). */
 const MANIFESTO_PHOTO: PhotoKey = "tozeurScarves";
-const HIDDEN_PHOTO: PhotoKey = "douzDune";
+const HIDDEN_PHOTO: PhotoKey = "guermessa";
 
 const PLEDGE_ICONS = [KeyRound, Languages, MapPin] as const;
 

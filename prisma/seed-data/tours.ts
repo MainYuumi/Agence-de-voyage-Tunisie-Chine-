@@ -67,7 +67,7 @@ export const TOURS: TourSeed[] = [
     priceEur: 5880,
     singleSupplementEur: 880,
     hero: "tataouineKsar",
-    gallery: ["tataouineKsar", "ksarOuledSoltane", "matmataTroglodyte", "douzDune", "chottJerid"],
+    gallery: ["ksarOuledSoltane", "cheniniDoor", "matmataTroglodyte", "chenini", "ksarHadada"],
     featured: true,
     days: [
       {
@@ -191,7 +191,7 @@ export const TOURS: TourSeed[] = [
     priceEur: 3880,
     singleSupplementEur: 580,
     hero: "chebikaRock",
-    gallery: ["chebikaRock", "tozeurCamel", "tozeurScarves", "chottJerid"],
+    gallery: ["tamerzaFalls", "midesCanyon", "tozeurOldTown", "neftaCorbeille"],
     featured: false,
     days: [
       {
@@ -282,7 +282,7 @@ export const TOURS: TourSeed[] = [
     priceEur: 6880,
     singleSupplementEur: 980,
     hero: "tozeurCamel",
-    gallery: ["douzDunes", "tozeurCamel", "douzCamels", "chottJerid", "tozeurScarves"],
+    gallery: ["ksarGhilaneOasis", "douzFestival", "tozeurPalmGrove"],
     featured: false,
     days: [
       {
@@ -384,7 +384,7 @@ export const TOURS: TourSeed[] = [
     priceEur: 3680,
     singleSupplementEur: 680,
     hero: "kairouanGreatMosque",
-    gallery: ["kairouanGreatMosque", "romanColumns", "kairouanOkba", "sidiBouSaid"],
+    gallery: ["kairouanHouse", "romanColumns", "kairouanBasins", "kairouanRamparts", "bullaRegia"],
     featured: false,
     days: [
       {
@@ -496,8 +496,8 @@ export const TOURS: TourSeed[] = [
     durationDays: 10,
     priceEur: 8880,
     singleSupplementEur: 1280,
-    hero: "chottJerid",
-    gallery: ["chottJerid", "kairouanOkba", "chebikaRock", "douzDune", "ksarOuledSoltane", "matmataTroglodyte"],
+    hero: "douzDune",
+    gallery: ["midesCanyon2", "sbeitla", "toujane"],
     featured: false,
     days: [
       {
@@ -643,7 +643,7 @@ export const TOURS: TourSeed[] = [
     priceEur: 2980,
     singleSupplementEur: 580,
     hero: "djerbaPalms",
-    gallery: ["djerbaPalms", "djerbaStarlings", "djerbaShore", "djerbaStarlings2"],
+    gallery: ["djerbaStarlings", "ghriba", "djerbaFlamingos", "houmtSouk"],
     featured: false,
     days: [
       {

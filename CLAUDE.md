@@ -90,6 +90,9 @@ Expérience 3D (CSS 3D transforms + Framer Motion, Three.js seulement si nécess
 
 Images : plus grandes, en pleine largeur, zoom au survol, galerie plein écran
 avec glisser et clavier, section de défilement horizontal pour les expériences.
+Photos : aucune photo répétée sur le site. Chacune appartient à un seul circuit, une seule expérience,
+un seul article ou une seule section de page ; elle ne réapparaît qu'en vignette de ce même élément.
+Vérifier après tout ajout (script d'audit : propriétaires depuis la base, puis parcours du sitemap).
 
 À garder :
 - Pas d’emojis, nulle part.

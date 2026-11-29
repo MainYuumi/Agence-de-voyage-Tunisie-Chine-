@@ -20,7 +20,7 @@ export default async function NotFound() {
         </div>
       </div>
       <div className="md:col-span-5 md:col-start-8">
-        <Photo src="douzDune" locale="fr" ratio="4/5" sizes="(min-width: 768px) 40vw, 100vw" />
+        <Photo src="sbsCat" locale="fr" ratio="4/5" sizes="(min-width: 768px) 40vw, 100vw" />
       </div>
     </div>
   );

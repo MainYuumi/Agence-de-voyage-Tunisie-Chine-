@@ -57,5 +57,57 @@ sans autre retouche. Le crédit (auteur, licence, « Wikimedia Commons ») s'aff
 | `douzDunes` | `douz-dunes` | [Le désert de Douz](https://commons.wikimedia.org/wiki/File:Le_d%C3%A9sert_de_Douz.jpg) | Smailtn | CC BY-SA 4.0 |
 | `douzCamels` | `douz-camels` | [Tunisia-3658 – Here come the rides](https://commons.wikimedia.org/wiki/File:Tunisia-3658_-_Here_come_the_rides......_(7847620450).jpg) | Dennis G. Jarvis | CC BY-SA 2.0 |
 
+| `douggaTheatre` | `dougga-theatre` | [Dougga - Theatre view from above](https://commons.wikimedia.org/wiki/File:Dougga_-_Theatre_view_from_above.jpg) | Elena Tatiana Chis | CC BY-SA 4.0 |
+| `thuburboMajus` | `thuburbo-majus` | [Forum et ses annexes Thuburbo Majus vue1](https://commons.wikimedia.org/wiki/File:Forum_et_ses_annexes_Thuburbo_Majus_vue1.jpg) | Skander zarrad | CC BY-SA 4.0 |
+| `testourMosque` | `testour-mosque` | [Grande mosquée de testour](https://commons.wikimedia.org/wiki/File:Grande_mosqu%C3%A9e_de_testour.jpg) | El Golli Mohamed | CC BY-SA 4.0 |
+| `carthageBaths` | `carthage-baths` | [Thermes d'Antonin carthage](https://commons.wikimedia.org/wiki/File:Thermes_d%27Antonin_carthage.jpg) | Tunisia.with.my.eyes | CC BY-SA 4.0 |
+| `bardoMosaic` | `bardo-mosaic` | [Mosaïque d'exploitation rurale d'Oudna - Musée national du Bardo, 2017-16](https://commons.wikimedia.org/wiki/File:Mosa%C3%AFque_d%27exploitation_rurale_d%27Oudna_-_Mus%C3%A9e_national_du_Bardo,_2017-16.jpg) | Mohatatou | CC BY-SA 4.0 |
+| `elKefView` | `el-kef-view` | [El Kef View](https://commons.wikimedia.org/wiki/File:El_Kef_View.jpg) | SupapleX | CC BY-SA 3.0 |
+| `tabarkaPort` | `tabarka-port` | [Tabarka port 01](https://commons.wikimedia.org/wiki/File:Tabarka_port_01.jpg) | Fizwizviz | CC BY-SA 4.0 |
+| `ainDrahamTown` | `ain-draham-town` | [AinDrahamPanoramic2](https://commons.wikimedia.org/wiki/File:AinDrahamPanoramic2.JPG) | Citizen59 | CC BY-SA 3.0 |
+| `bullaRegiaMosaic` | `bulla-regia-mosaic` | [Bulla Regia - roman mosaic](https://commons.wikimedia.org/wiki/File:Bulla_Regia_-_roman_mosaic.jpg) | Elena Tatiana Chis | CC BY-SA 4.0 |
+| `chemtouAqueduct` | `chemtou-aqueduct` | [Aqueduct of Chemtou 02](https://commons.wikimedia.org/wiki/File:Aqueduct_of_Chemtou_02.jpg) | IssamBarhoumi | CC BY-SA 4.0 |
+| `mahdiaBeach` | `mahdia-beach` | [Mahdia Beach - Plage Mahdia - El Skala 1](https://commons.wikimedia.org/wiki/File:Mahdia_Beach_-_Plage_Mahdia_-_El_Skala_1.jpg) | Jihed M'hamed | CC BY-SA 4.0 |
+| `mahdiaBorj` | `mahdia-borj` | [Fuerte Bordj el Kebir, Mahdia, Túnez, 2016-09-03, DD 34-36 HDR](https://commons.wikimedia.org/wiki/File:Fuerte_Bordj_el_Kebir,_Mahdia,_T%C3%BAnez,_2016-09-03,_DD_34-36_HDR.jpg) | Diego Delso | CC BY-SA 4.0 |
+| `mahdiaSkifa` | `mahdia-skifa` | [Skifa Kahla, Mahdia, Tunisie, 20260329 161919](https://commons.wikimedia.org/wiki/File:Skifa_Kahla,_Mahdia,_Tunisie,_20260329_161919.jpg) | Habib M'henni | CC BY-SA 4.0 |
+| `monastirMausoleum` | `monastir-mausoleum` | [Mausolee Bourguiba Monastir](https://commons.wikimedia.org/wiki/File:Mausolee_Bourguiba_Monastir.jpg) | Photographer : Mgdalena Siudy (Freta) , Workshop : Kassus | CC BY-SA 3.0 |
+| `sousseMuseum` | `sousse-museum` | [Ganymede sousse](https://commons.wikimedia.org/wiki/File:Ganymede_sousse.jpg) | Pascal Radigue | Public domain |
+| `kairouanRamparts` | `kairouan-ramparts` | [Remparts Kairouan avec vue de la medina](https://commons.wikimedia.org/wiki/File:Remparts_Kairouan_avec_vue_de_la_medina.jpg) | Gigi Sorrentino | CC BY-SA 3.0 |
+| `kairouanHouse` | `kairouan-house` | [House-in-Kairouan-Tunisia](https://commons.wikimedia.org/wiki/File:House-in-Kairouan-Tunisia.jpg) | Bobulous | CC BY-SA 4.0 |
+| `kairouanBasins` | `kairouan-basins` | [Aghlabid cistern](https://commons.wikimedia.org/wiki/File:Aghlabid_cistern.jpg) | Bernard Gagnon | CC BY-SA 3.0 |
+| `kairouanCarpets` | `kairouan-carpets` | [Tunezja, Kairouan,Muzeum du Tapis (Muzeum Dywanów) - panoramio (4)](https://commons.wikimedia.org/wiki/File:Tunezja,_Kairouan,Muzeum_du_Tapis_(Muzeum_Dywan%C3%B3w)_-_panoramio_(4).jpg) | Mietek Ł | CC BY-SA 3.0 |
+| `kerkennahFisherman` | `kerkennah-fisherman` | [Pécheurs à Kerkennah](https://commons.wikimedia.org/wiki/File:P%C3%A9cheurs_%C3%A0_Kerkennah.jpg) | Atef Ouni | CC BY-SA 4.0 |
+| `kerkennahBoat` | `kerkennah-boat` | [Pécheur sur son bateau à Kerkennah](https://commons.wikimedia.org/wiki/File:P%C3%A9cheur_sur_son_bateau_%C3%A0_Kerkennah.jpg) | Atef Ouni | CC BY-SA 4.0 |
+| `cheniniDoor` | `chenini-door` | [Porte de maison troglodytique - Village Chenini - Tataouine (5405435557)](https://commons.wikimedia.org/wiki/File:Porte_de_maison_troglodytique_-_Village_Chenini_-_Tataouine_(5405435557).jpg) | Ena Tounes | CC BY 2.0 |
+| `chenini` | `chenini` | [Village troglodytique de Chenini - Tataouine (5405383855)](https://commons.wikimedia.org/wiki/File:Village_troglodytique_de_Chenini_-_Tataouine_(5405383855).jpg) | Ena Tounes | CC BY 2.0 |
+| `guermessa` | `guermessa` | [KsarGuermessa](https://commons.wikimedia.org/wiki/File:KsarGuermessa.jpg) | Ziegler175 | CC BY-SA 3.0 |
+| `ksarHadada` | `ksar-hadada` | [Ksar Hadada intérieur](https://commons.wikimedia.org/wiki/File:Ksar_Hadada_int%C3%A9rieur.jpg) | Smailtn | CC BY-SA 4.0 |
+| `ksarHadadaDomes` | `ksar-hadada-domes` | [Ksar hadada03](https://commons.wikimedia.org/wiki/File:Ksar_hadada03.jpg) | Asram | CC BY-SA 3.0 |
+| `medenineKsar` | `medenine-ksar` | [Medenine-stegop-06](https://commons.wikimedia.org/wiki/File:Medenine-stegop-06.jpg) | Stegop | CC BY-SA 3.0 |
+| `medenineGranaries` | `medenine-granaries` | [Gasr Mednine - Ksar Ouled Brahim 03](https://commons.wikimedia.org/wiki/File:Gasr_Mednine_-_Ksar_Ouled_Brahim_03.jpg) | Bill.pix | CC BY-SA 4.0 |
+| `ksarGhilaneOasis` | `ksar-ghilane-oasis` | [Oasis à Ksar Ghilane Tunisie](https://commons.wikimedia.org/wiki/File:Oasis_%C3%A0_Ksar_Ghilane_Tunisie.jpg) | Létizia Sainté | CC BY 4.0 |
+| `ksarGhilaneCamels` | `ksar-ghilane-camels` | [Dromadaires mangeant des acacias](https://commons.wikimedia.org/wiki/File:Dromadaires_mangeant_des_acacias.jpg) | The original uploader was Elcèd77 at French Wikipedia. | CC BY-SA 3.0 |
+| `grandErgDune` | `grand-erg-dune` | [Dune, Grand erg près de Ksar Ghilane, Tunisien, 2004](https://commons.wikimedia.org/wiki/File:Dune,_Grand_erg_pr%C3%A8s_de_Ksar_Ghilane,_Tunisien,_2004.jpg) | The original uploader was Elcèd77 at French Wikipedia. | CC BY-SA 3.0 |
+| `tamerzaFalls` | `tamerza-falls` | [Vues de Tamerza, grande cascade, Tozeur, DSC 1865](https://commons.wikimedia.org/wiki/File:Vues_de_Tamerza,_grande_cascade,_Tozeur,_DSC_1865.jpg) | Habib M'henni | CC BY-SA 4.0 |
+| `midesCanyon` | `mides-canyon` | [Mides Canyon - Mides, Tunisia 01](https://commons.wikimedia.org/wiki/File:Mides_Canyon_-_Mides,_Tunisia_01.jpg) | Rawen Ab | CC BY-SA 4.0 |
+| `midesCanyon2` | `mides-canyon2` | [Mides Canyon - Mides, Tunisia 03](https://commons.wikimedia.org/wiki/File:Mides_Canyon_-_Mides,_Tunisia_03.jpg) | Rawen Ab | CC BY-SA 4.0 |
+| `neftaCorbeille` | `nefta-corbeille` | [Corbeille Nefta (Ras ElAin)](https://commons.wikimedia.org/wiki/File:Corbeille_Nefta_(Ras_ElAin).jpg) | Zeinebtakouti | CC BY-SA 4.0 |
+| `sbeitla` | `sbeitla` | [Sbeitla 05](https://commons.wikimedia.org/wiki/File:Sbeitla_05.jpg) | Bernard Gagnon | CC BY-SA 3.0 |
+| `toujane` | `toujane` | [Toujane paysage](https://commons.wikimedia.org/wiki/File:Toujane_paysage.jpg) | Smailtn | CC BY-SA 4.0 |
+| `tozeurOldTown` | `tozeur-old-town` | [Bortal El Fen, Medina of Tozeur (Ouled El Hadef) 02](https://commons.wikimedia.org/wiki/File:Bortal_El_Fen,_Medina_of_Tozeur_(Ouled_El_Hadef)_02.jpg) | Rawen Ab | CC BY-SA 4.0 |
+| `tozeurDates` | `tozeur-dates` | [Une grappe de datte avant la récolte , palmeraie de tozeur - tunisie](https://commons.wikimedia.org/wiki/File:Une_grappe_de_datte_avant_la_r%C3%A9colte_,_palmeraie_de_tozeur_-_tunisie.jpg) | Skander zarrad | CC BY-SA 4.0 |
+| `tozeurPalmGrove` | `tozeur-palm-grove` | [Palmeraie de tozeur - tunisie](https://commons.wikimedia.org/wiki/File:Palmeraie_de_tozeur_-_tunisie.tif) | Skander zarrad | CC BY-SA 4.0 |
+| `douzFestival` | `douz-festival` | [Festival douz bousaadiya cheima fezzani](https://commons.wikimedia.org/wiki/File:Festival_douz_bousaadiya_cheima_fezzani.jpg) | Cheima fezzani | CC BY-SA 4.0 |
+| `ghriba` | `ghriba` | [Synagogue de la Ghriba Djerba 11](https://commons.wikimedia.org/wiki/File:Synagogue_de_la_Ghriba_Djerba_11.jpg) | IssamBarhoumi | CC BY-SA 4.0 |
+| `djerbaFlamingos` | `djerba-flamingos` | [Un groupe de flamants roses à Guellala - Djerba](https://commons.wikimedia.org/wiki/File:Un_groupe_de_flamants_roses_%C3%A0_Guellala_-_Djerba.jpg) | Skander zarrad | CC BY-SA 4.0 |
+| `guellalaPottery` | `guellala-pottery` | [Guellala Shop](https://commons.wikimedia.org/wiki/File:Guellala_Shop.jpg) | Tico at Romanian Wikipedia | Public domain |
+| `houmtSouk` | `houmt-souk` | [Houmt Souk May 2007](https://commons.wikimedia.org/wiki/File:Houmt_Souk_May_2007.JPG) | Chesdovi | CC BY 2.5 |
+| `sbsTerraces` | `sbs-terraces` | [Tunezja, Sidi Bou Said, CAFE des Delices - panoramio](https://commons.wikimedia.org/wiki/File:Tunezja,_Sidi_Bou_Said,_CAFE_des_Delices_-_panoramio.jpg) | Mietek Ł | CC BY-SA 3.0 |
+| `sbsMarina` | `sbs-marina` | [Café des Délices Sidi Bou Said](https://commons.wikimedia.org/wiki/File:Caf%C3%A9_des_D%C3%A9lices_Sidi_Bou_Said.JPG) | Cimoi | CC BY-SA 3.0 |
+| `sbsDoor` | `sbs-door` | [Door Sidi Bou Said](https://commons.wikimedia.org/wiki/File:Door_Sidi_Bou_Said.jpg) | Bernard Gagnon | CC BY-SA 3.0 |
+| `sbsCat` | `sbs-cat` | [Cat with heterochromia in Sidi Bou Said Tunisa 01](https://commons.wikimedia.org/wiki/File:Cat_with_heterochromia_in_Sidi_Bou_Said_Tunisa_01.jpg) | Yamen | CC BY-SA 4.0 |
+
 Les autres photos du Sud sont celles d'Unsplash (licence Unsplash, crédit sous chaque image).
-Règle : une même photo n'apparaît jamais deux fois sur une page (`pickUnused` dans `lib/images.ts`).
+Règle du site : une photo n'illustre qu'une seule chose. Elle appartient soit à un circuit (couverture
+ou galerie), soit à une expérience, soit à un article, soit à une seule section de page (accueil, agence,
+sur-mesure, page 404…). Elle ne réapparaît qu'en vignette de ce même circuit, expérience ou article.

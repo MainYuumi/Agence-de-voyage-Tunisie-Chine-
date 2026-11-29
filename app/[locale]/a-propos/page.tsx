@@ -13,7 +13,7 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "about" });
-  return buildMetadata({ locale, path: "/a-propos", title: t("metaTitle"), description: t("metaDescription"), image: PHOTOS.tozeurScarves.src });
+  return buildMetadata({ locale, path: "/a-propos", title: t("metaTitle"), description: t("metaDescription"), image: PHOTOS.kerkennahBoat.src });
 }
 
 export default async function AboutPage({ params }: Props) {
@@ -29,8 +29,8 @@ export default async function AboutPage({ params }: Props) {
       </section>
 
       <div className="container-x grid gap-6 md:grid-cols-12">
-        <Photo src="tozeurScarves" locale={locale} ratio="3/2" sizes="(min-width: 768px) 60vw, 100vw" caption={pick(PHOTOS.tozeurScarves.place, locale)} className="reveal md:col-span-7" />
-        <Photo src="djerbaPalms" locale={locale} ratio="4/5" sizes="(min-width: 768px) 35vw, 100vw" caption={pick(PHOTOS.djerbaPalms.place, locale)} className="reveal md:col-span-4 md:col-start-9 md:mt-32" />
+        <Photo src="kerkennahBoat" locale={locale} ratio="3/2" sizes="(min-width: 768px) 60vw, 100vw" caption={pick(PHOTOS.kerkennahBoat.place, locale)} className="reveal md:col-span-7" />
+        <Photo src="sbsDoor" locale={locale} ratio="4/5" sizes="(min-width: 768px) 35vw, 100vw" caption={pick(PHOTOS.sbsDoor.place, locale)} className="reveal md:col-span-4 md:col-start-9 md:mt-32" />
       </div>
 
       <section className="container-x mt-24 grid gap-10 md:mt-36 md:grid-cols-12">
@@ -61,7 +61,7 @@ export default async function AboutPage({ params }: Props) {
 
       <section className="container-x mt-24 grid gap-10 md:mt-36 md:grid-cols-12">
         <div className="md:col-span-5">
-          <Photo src="chebikaRock" locale={locale} ratio="1/1" sizes="(min-width: 768px) 40vw, 100vw" caption={pick(PHOTOS.chebikaRock.place, locale)} />
+          <Photo src="sbsMarina" locale={locale} ratio="1/1" sizes="(min-width: 768px) 40vw, 100vw" caption={pick(PHOTOS.sbsMarina.place, locale)} />
         </div>
         <div className="reveal md:col-span-5 md:col-start-7 md:self-center">
           <p className="eyebrow">

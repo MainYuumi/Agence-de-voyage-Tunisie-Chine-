@@ -44,7 +44,7 @@ export default async function TourPage({ params }: Props) {
     getTranslations({ locale, namespace: "regions" }),
     getTranslations({ locale, namespace: "themes" }),
     isInWishlist(session?.user?.id, tour.id),
-    getOtherTours(tour.id),
+    getOtherTours(tour),
   ]);
 
   const title = tr(tour, "title", locale);

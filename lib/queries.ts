@@ -55,13 +55,20 @@ export const getTourBySlug = cache((slug: string) =>
   }),
 );
 
-export function getOtherTours(excludeId: string) {
-  return prisma.tour.findMany({
-    where: { published: true, id: { not: excludeId } },
-    orderBy: [{ featured: "desc" }, { sortOrder: "asc" }],
+/**
+ * Two other journeys to suggest under a tour: same region first (the grand tour
+ * counts as every region), then the ones that follow it in the catalogue. Each
+ * tour page therefore suggests different journeys, instead of the same two everywhere.
+ */
+export async function getOtherTours(current: { id: string; region: string; sortOrder: number }) {
+  const all = await prisma.tour.findMany({
+    where: { published: true, id: { not: current.id } },
+    orderBy: { sortOrder: "asc" },
     include: { images: { orderBy: { sortOrder: "asc" }, select: { url: true } } },
-    take: 2,
   });
+  const near = (r: string) => r === current.region || r === "TROIS" || current.region === "TROIS";
+  const after = (o: number) => (o - current.sortOrder + all.length + 1) % (all.length + 1);
+  return all.sort((a, b) => Number(near(b.region)) - Number(near(a.region)) || after(a.sortOrder) - after(b.sortOrder)).slice(0, 2);
 }
 
 export function getTestimonials() {

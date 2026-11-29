@@ -135,7 +135,7 @@ export default async function ToursPage({ params, searchParams }: Props) {
               </div>
             </div>
             <div className="md:col-span-5 md:col-start-8">
-              <Photo src="chottJerid" locale={locale} ratio="4/3" sizes="(min-width: 768px) 40vw, 100vw" />
+              <Photo src="carthageBaths" locale={locale} ratio="4/3" sizes="(min-width: 768px) 40vw, 100vw" />
             </div>
           </div>
         ) : (

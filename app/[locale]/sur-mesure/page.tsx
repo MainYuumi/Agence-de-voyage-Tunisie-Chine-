@@ -18,7 +18,7 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "bespoke" });
-  return buildMetadata({ locale, path: "/sur-mesure", title: t("metaTitle"), description: t("metaDescription"), image: PHOTOS.djerbaShore.src });
+  return buildMetadata({ locale, path: "/sur-mesure", title: t("metaTitle"), description: t("metaDescription"), image: PHOTOS.sousseMedina.src });
 }
 
 export default async function BespokePage({ params, searchParams }: Props) {
@@ -43,7 +43,7 @@ export default async function BespokePage({ params, searchParams }: Props) {
         <h1 className="display-lg mt-5">{t("title")}</h1>
         <p className="lead mt-6">{t("lead")}</p>
         <div className="mt-12 hidden lg:block">
-          <Photo src="djerbaShore" locale={locale} ratio="3/4" sizes="30vw" />
+          <Photo src="sousseMedina" locale={locale} ratio="3/4" sizes="30vw" />
         </div>
         <div className="mt-10 flex items-center gap-4 border-t border-rule pt-6">
           <FakeQr seed="bespoke-wechat" label={home("contactWechat")} size={72} />

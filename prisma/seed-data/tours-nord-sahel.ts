@@ -37,7 +37,7 @@ export const TOURS_NORD_SAHEL: TourSeed[] = [
     priceEur: 2880,
     singleSupplementEur: 380,
     hero: "ainDrahamSnow",
-    gallery: ["ainDrahamSnow", "kroumirieHills", "kroumirieForest", "tabarkaFort", "tabarkaNeedles", "bullaRegia"],
+    gallery: ["kroumirieForest", "tabarkaNeedles", "chemtouAqueduct", "tabarkaPort"],
     featured: true,
     days: [
       {
@@ -128,7 +128,7 @@ export const TOURS_NORD_SAHEL: TourSeed[] = [
     priceEur: 3380,
     singleSupplementEur: 580,
     hero: "douggaCapitol",
-    gallery: ["douggaCapitol", "douggaCapitolPortrait", "elKefKasbah", "bullaRegia", "romanColumns"],
+    gallery: ["douggaCapitolPortrait", "douggaTheatre", "elKefKasbah", "thuburboMajus", "testourMosque", "bardoMosaic", "bullaRegiaMosaic"],
     featured: false,
     days: [
       {
@@ -230,7 +230,7 @@ export const TOURS_NORD_SAHEL: TourSeed[] = [
     priceEur: 3580,
     singleSupplementEur: 580,
     hero: "mahdiaHarbour",
-    gallery: ["mahdiaHarbour", "monastirRibat", "sousseMedina", "sousseRibat", "elJemAmphitheatre", "mahdiaFishermen"],
+    gallery: ["monastirRibat", "mahdiaSkifa", "mahdiaBorj", "sousseRibat", "elJemAmphitheatre", "sousseMuseum"],
     featured: true,
     days: [
       {
@@ -331,8 +331,8 @@ export const TOURS_NORD_SAHEL: TourSeed[] = [
     durationDays: 10,
     priceEur: 9880,
     singleSupplementEur: 1280,
-    hero: "tabarkaFort",
-    gallery: ["ainDrahamSnow", "douggaCapitol", "mahdiaHarbour", "elJemAmphitheatre", "chebikaRock", "douzDune"],
+    hero: "kroumirieHills",
+    gallery: ["tabarkaFort", "monastirMausoleum", "ksarGhilaneCamels"],
     featured: false,
     days: [
       {
