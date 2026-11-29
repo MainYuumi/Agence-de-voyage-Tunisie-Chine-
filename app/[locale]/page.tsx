@@ -5,7 +5,6 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ArchCard } from "@/components/sbs/ArchPhoto";
 import { Decor, JasmineAccent, JasmineSpray, MachmoumDivider } from "@/components/sbs/JasminePhotos";
-import { DoorIntro, INTRO_BOOT_SCRIPT } from "@/components/sbs/DoorIntro";
 import { ExperienceStrip } from "@/components/sbs/ExperienceStrip";
 import { HeroLayers } from "@/components/sbs/HeroLayers";
 import { CornerSprig } from "@/components/sbs/Sprigs";
@@ -88,7 +87,6 @@ export default async function HomePage({ params }: Props) {
     getExperiences(),
     getTestimonials(),
   ]);
-  const meta = await getTranslations({ locale, namespace: "meta" });
   // No photo twice on the page: the featured cards fall back on their gallery when
   // their cover already appears elsewhere (region panels, mosaic, experiences...).
   const used = new Set<string>(
@@ -108,17 +106,6 @@ export default async function HomePage({ params }: Props) {
 
   return (
     <>
-      {/* Decides before first paint whether the door intro plays (see DoorIntro). */}
-      <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
-      <DoorIntro
-        labels={{
-          enter: t("introEnter"),
-          hint: t("introHint"),
-          skip: t("introSkip"),
-          brand: `${meta("siteName")} · ${meta("siteNameAlt")}`,
-        }}
-      />
-
       <HeroLayers photo={{ src: hero.src, alt: pick(hero.alt, locale) }} caption={`${pick(hero.place, locale)} · © ${creditLine(hero.credit)}`}>
         <p className="eyebrow">{t("heroEyebrow")}</p>
         <h1 className="display-xl hero-title mt-4">

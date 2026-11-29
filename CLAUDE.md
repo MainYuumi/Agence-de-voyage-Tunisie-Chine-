@@ -65,13 +65,21 @@ Palette :
   cœur `#F3E6A6`, boutons rosés `#E9B7C6`, feuilles `#2E5A3A`
 
 Expérience 3D (CSS 3D transforms + Framer Motion, Three.js seulement si nécessaire) :
-- Intro : une grande porte bleue cloutée en SVG détaillé (arc, clous en motifs,
-  heurtoir), en overlay au-dessus de l'accueil déjà rendu (image du hero en `priority`).
-  Au clic ou au scroll, les battants s’ouvrent en 3D (rotateY), une lumière chaude
-  traverse l'embrasure puis s'efface, la porte s'estompe et la page passe de scale 1.04 à 1
-  (~1,2 s, ease-out). Transitions CSS sur `transform`/`opacity` uniquement ; l'overlay quitte
-  le DOM sur son `transitionend`. Bouton « Passer », une seule fois par session,
-  désactivée si `prefers-reduced-motion`.
+- Intro (`DoorIntro`, dans le layout `[locale]`) : une grande porte bleue cloutée en SVG détaillé
+  (arc, clous en motifs, heurtoir) sur un mur blanchi à la chaux texturé (grain + enduit irrégulier
+  en `feTurbulence`, découpé autour de l'embrasure par un masque), sol de terrasse, deux jasmins
+  grimpants sortant de pots en terre cuite (`DoorJasmine.tsx` : tiges SVG + photos détourées, placements
+  à graine fixe arrondis) et quelques fleurs qui tombent. À chaque chargement complet (première
+  visite et rechargement, toutes pages), en overlay sur la page déjà rendue. La porte reste
+  immobile ~1 s puis s'ouvre seule (clic, scroll ou clavier l'ouvrent plus tôt) : battants
+  rotateY ±105°, perspective 1600px, 1,6 s cubic-bezier(0.65, 0, 0.35, 1), lumière chaude dans
+  l'embrasure, puis fondu de 0,8 s pendant que `#main` passe de scale 1.04 à 1. L'ouverture attend
+  aussi un fil principal calme (aucune tâche longue depuis 300 ms, plafond 6 s après le premier
+  rendu) pour ne pas croiser l'hydratation. Bouton « Passer ». Désactivée si `prefers-reduced-motion`.
+- Entre deux pages (`PageTransition`) : deux battants bleus unis se ferment (280 ms), la navigation
+  se fait derrière, puis ils s'ouvrent sur la nouvelle page (320 ms). Liens internes uniquement
+  (pas les ancres ni les changements de query sur la même page, ni retour/avant, ni `/admin`, `/api`) ;
+  `data-no-transition` sur un lien l'exclut. Désactivé si `prefers-reduced-motion`.
 - Cartes de circuits : photo dans une arche de Sidi Bou Saïd (`ArchPhoto` / `ArchCard`),
   passe-partout = trait `#0B3D6E` de 1 px décalé de 8 px, même hauteur pour toutes, alignées en
   haut. Survol : zoom lent (1.06, 800 ms), voile sombre en bas avec « Découvrir le circuit → ».
@@ -151,7 +159,8 @@ Le détail du parcours de réservation, du modèle de données et du seed est da
 - Intro de la porte : pas d'attribut `inert` sur le reste de la page (le retirer restyle tout le
   document : tâche longue de 50 à 200 ms à la fin de l'animation). L'overlay est un dialogue
   `aria-modal` avec piège de focus. `scrollbar-gutter: stable` sur `<html>` évite un relayout
-  complet quand le défilement est rendu.
+  complet quand le défilement est rendu. Pas de `will-change` sur le groupe filtré des jasmins
+  (`.door-vines-shadow`) : promu, il doublait le coût de chaque mise à jour de la composition (mesuré).
 - Coordonnées SVG calculées en trigonométrie : les arrondir (`r2`), sinon les derniers chiffres
   diffèrent entre serveur et navigateur et l'hydratation signale un écart.
 - Prettier n'a pas de configuration dans le projet : ne pas le lancer sur des fichiers entiers

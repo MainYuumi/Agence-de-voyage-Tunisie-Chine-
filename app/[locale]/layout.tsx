@@ -10,6 +10,8 @@ import { SITE_URL, htmlLang } from "@/lib/site";
 import { Header } from "@/components/layout/Header";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { Footer } from "@/components/layout/Footer";
+import { PageTransition } from "@/components/layout/PageTransition";
+import { DoorIntro, INTRO_BOOT_SCRIPT } from "@/components/sbs/DoorIntro";
 import { RevealProvider } from "@/components/ui/Reveal";
 
 const CLIENT_NAMESPACES = [
@@ -57,7 +59,11 @@ export default async function LocaleLayout({ children, params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const t = await getTranslations({ locale, namespace: "nav" });
+  const [t, home, meta] = await Promise.all([
+    getTranslations({ locale, namespace: "nav" }),
+    getTranslations({ locale, namespace: "home" }),
+    getTranslations({ locale, namespace: "meta" }),
+  ]);
   const all = await getMessages();
   // Only the namespaces used by client components are serialized to the browser.
   const clientMessages = Object.fromEntries(CLIENT_NAMESPACES.map((ns) => [ns, all[ns]]));
@@ -65,6 +71,8 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html lang={htmlLang(locale)} className={fontVariablesFor(locale)} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="min-h-screen bg-sand text-ink">
+        {/* Decides before first paint whether the door intro plays (see DoorIntro). */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
         <noscript>
           <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
         </noscript>
@@ -86,6 +94,15 @@ export default async function LocaleLayout({ children, params }: Props) {
             </main>
           </RevealProvider>
           <Footer />
+          <PageTransition />
+          <DoorIntro
+            labels={{
+              enter: home("introEnter"),
+              hint: home("introHint"),
+              skip: home("introSkip"),
+              brand: `${meta("siteName")} · ${meta("siteNameAlt")}`,
+            }}
+          />
         </NextIntlClientProvider>
       </body>
     </html>
