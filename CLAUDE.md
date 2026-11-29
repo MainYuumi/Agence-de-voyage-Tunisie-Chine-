@@ -77,13 +77,16 @@ Expérience 3D (CSS 3D transforms + Framer Motion, Three.js seulement si nécess
   aussi un fil principal calme (aucune tâche longue depuis 300 ms, plafond 6 s après le premier
   rendu) pour ne pas croiser l'hydratation. Bouton « Passer ». Désactivée si `prefers-reduced-motion`.
 - Entre deux pages : la même porte complète (décor compris). Au clic sur un lien interne, elle apparaît
-  en fondu (0,4 s) sur la page courante, la navigation se fait derrière, puis même immobilité
-  et même ouverture. Liens internes uniquement (pas les ancres ni les changements de query sur la
+  en fondu sur la page courante, la navigation se fait derrière, puis elle s'ouvre (version courte, ci-dessous). Liens internes uniquement (pas les ancres ni les changements de query sur la
   même page, ni retour/avant, ni `/admin`, `/api`) ; `data-no-transition` sur un lien l'exclut.
-  Pas de battants bleus unis (refusés). Entre deux pages : apparition 0,3 s, immobilité 0,5 s, page
-  préchargée au survol et au clic (`router.prefetch`) ; ouverture au plus tard 2,5 s après l'arrivée de
-  la page, abandon à 5 s si elle n'arrive pas. Le mur passe au-dessus des battants et masque ce qui dépasse
-  du cadre (pas de clip arrondi sur du contenu 3D) ; l'anneau de focus est dessiné au-dessus du mur.
+  Pas de battants bleus unis (refusés). Entre deux pages, version courte (`data-mode="nav"`,
+  `html[data-intro-nav]`) : la navigation part au clic, la porte apparaît en 0,25 s, s'ouvre dès que la
+  nouvelle page est peinte (sans immobilité), battants en 0,85 s, fondu 0,45 s ; page préchargée en entier
+  au survol (`router.prefetch` kind full, sauf compte / réservation / connexion). Mesuré en production :
+  clic → ouverture 0,4 à 0,7 s, ouverture ~0,95 s à ~60 images/s. Entre deux passages, l'overlay reste
+  dessiné mais transparent et `inert` (avec `display: none` il mettait 400 à 650 ms à réapparaître),
+  fleurs qui tombent en pause. Le mur passe au-dessus des battants et masque ce qui dépasse du cadre
+  (pas de clip arrondi sur du contenu 3D) ; l'anneau de focus est dessiné au-dessus du mur.
 - Cartes de circuits : photo dans une arche de Sidi Bou Saïd (`ArchPhoto` / `ArchCard`),
   passe-partout = trait `#0B3D6E` de 1 px décalé de 8 px, même hauteur pour toutes, alignées en
   haut. Survol : zoom lent (1.06, 800 ms), voile sombre en bas avec « Découvrir le circuit → ».

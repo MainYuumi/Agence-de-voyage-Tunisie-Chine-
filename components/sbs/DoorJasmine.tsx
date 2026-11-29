@@ -154,10 +154,10 @@ function buildSide(seed: number, mirror: boolean) {
   draw(main, 1.25, WOOD, 0, 0.22);
   draw(main, 0.85, WOOD, 0.2, 0.5);
   draw(main, 0.55, GREEN, 0.48, 1);
-  leaves(main, 3.1, [4.6, 7]);
-  for (let s = 10; s < climbLen - 4; s += between(9, 12)) cluster(main, s, 2 + Math.floor(rand() * 2), 2.2, [6, 9]);
+  leaves(main, 4.6, [6, 9]);
+  for (let s = 10; s < climbLen - 4; s += between(14, 18)) cluster(main, s, 2 + Math.floor(rand() * 2), 2.4, [6.5, 9.5]);
   // The crown over the arch: denser, larger flowers.
-  for (let s = climbLen + 2; s < main.length - 1; s += between(5.2, 6.6)) cluster(main, s, 3, 2.6, [7, 10.5]);
+  for (let s = climbLen + 2; s < main.length - 1; s += between(7.5, 9)) cluster(main, s, 3, 2.9, [8, 11.5]);
 
   // Side tendrils rising over the wall, thinner and lighter towards their tips (the outermost only show on wide screens).
   const fork = (stem: Stem, s: number): Pt => {
@@ -175,12 +175,12 @@ function buildSide(seed: number, mirror: boolean) {
   branches.forEach((b, i) => {
     draw(b, i === 2 ? 0.6 : 0.38, GREEN);
     let side = rand() < 0.5 ? -1 : 1;
-    for (let s = 0.8; s < b.length - 0.5; s += 3.6 * between(0.8, 1.2)) {
+    for (let s = 0.8; s < b.length - 0.5; s += 5.4 * between(0.85, 1.15)) {
       const taper = 1 - 0.4 * (s / b.length);
-      leaf(b, s, side, [4 * taper, 6.2 * taper]);
+      leaf(b, s, side, [5 * taper, 7.6 * taper]);
       side = -side;
     }
-    for (let s = 6; s < b.length - 6; s += between(10, 14)) cluster(b, s, 2, 1.8, [5.5, 8]);
+    for (let s = 6; s < b.length - 6; s += between(15, 20)) cluster(b, s, 2, 2, [6, 8.5]);
     if (i !== 2) cluster(b, b.length - 1, 2, 1.4, [5, 7]);
   });
 
@@ -198,8 +198,8 @@ function buildSide(seed: number, mirror: boolean) {
     const end: Pt = [a[0] + between(-2, 2), a[1] + len];
     const pendant = new Stem(sample(quad(a, [a[0] + between(-3, 3), a[1] + len * 0.5], end), 10));
     draw(pendant, 0.32, GREEN);
-    leaves(pendant, 3.2, [3.6, 5.4], 1.5);
-    for (let s = 4; s < pendant.length - 3; s += between(4.5, 6)) {
+    leaves(pendant, 4.6, [4.4, 6.2], 1.5);
+    for (let s = 4; s < pendant.length - 3; s += between(7, 9)) {
       const p = pendant.at(s);
       flower(p.x + between(-1.2, 1.2), p.y, [5, 7]);
     }

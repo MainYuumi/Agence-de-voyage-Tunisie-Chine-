@@ -412,11 +412,13 @@
 
 /* ---------- Sidi Bou Saïd ornaments ---------- */
 
-/* Door intro: rendered on the server, shown only when the boot script flags <html>. */
-/* Every animated property is transform or opacity, promoted ahead of time. */
+/* Door intro: rendered on the server, shown only while <html> carries data-intro (set by the boot script
+   on a full load, by DoorIntro on a navigation). Between two passes it stays drawn but transparent and
+   inert, so showing it again is a compositor fade, not a repaint of the whole scene (measured: 400-650 ms
+   to appear with display: none). Every animated property is transform or opacity, promoted ahead of time. */
 .door-intro {
-  display: none;
-  opacity: 1;
+  opacity: 0;
+  pointer-events: none;
   will-change: opacity;
   /* Door unit (frame included): 448 x 664. */
   --door-h: min(70svh, 114vw);
@@ -428,7 +430,16 @@
   }
 }
 html[data-intro] .door-intro {
-  display: block;
+  opacity: 1;
+  pointer-events: auto;
+}
+/* Hidden: nothing moves (falling flowers paused), the leaves are back in place at once. */
+.door-intro[data-phase="done"] .door-petal,
+.door-intro[data-phase="done"] .door-petal-drift {
+  animation-play-state: paused;
+}
+.door-intro[data-phase="done"] .door-leaf {
+  transition: none;
 }
 /* No scrolling under the door, from the first paint. The stable scrollbar gutter stays: paint it like the wall's edge. */
 html[data-intro] {
@@ -591,22 +602,41 @@ html[data-intro] body {
   }
 }
 /* Then the whole scene fades (0.8 s) on the page; its transitionend removes the overlay. */
-.door-intro[data-phase="opening"] {
+html[data-intro] .door-intro[data-phase="opening"] {
   opacity: 0;
   transition: opacity 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) 1s;
 }
-.door-intro[data-phase="skipping"] {
+html[data-intro] .door-intro[data-phase="skipping"] {
   opacity: 0;
   transition: opacity 0.3s ease-out;
 }
 /* Navigation: the door fades in over the current page (no zoom on it yet), then the next page loads behind. */
 .door-intro[data-phase="entering"] {
-  animation: door-enter 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation: door-enter 0.25s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 @keyframes door-enter {
   from {
     opacity: 0;
   }
+}
+/* Between pages: the same door, quicker (about 0.85 s from opening to the page), on a softer curve
+   that starts at once and lands gently. */
+.door-intro[data-mode="nav"] .door-leaf {
+  transition-duration: 0.85s;
+  transition-timing-function: cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+.door-intro[data-mode="nav"] .door-leaf-right {
+  transition-delay: 30ms;
+}
+.door-intro[data-mode="nav"][data-phase="opening"] .door-glow {
+  animation-duration: 0.85s;
+  animation-delay: 0s;
+}
+html[data-intro] .door-intro[data-mode="nav"][data-phase="opening"] {
+  transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1) 0.4s;
+}
+html[data-intro-nav][data-intro="opening"] #main {
+  transition: transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) 0.3s;
 }
 /* The page underneath settles in, 1.04 to 1, with the fade. (Its origin is set from the scroll position.) */
 html[data-intro]:not([data-intro="enter"]) #main {
