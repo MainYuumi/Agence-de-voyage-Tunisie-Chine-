@@ -70,16 +70,17 @@ Expérience 3D (CSS 3D transforms + Framer Motion, Three.js seulement si nécess
   en `feTurbulence`, découpé autour de l'embrasure par un masque), sol de terrasse, deux jasmins
   grimpants sortant de pots en terre cuite (`DoorJasmine.tsx` : tiges SVG + photos détourées, placements
   à graine fixe arrondis) et quelques fleurs qui tombent. À chaque chargement complet (première
-  visite et rechargement, toutes pages), en overlay sur la page déjà rendue. La porte reste
+  visite et rechargement, toutes pages) et à chaque navigation interne, en overlay sur la page déjà rendue. La porte reste
   immobile ~1 s puis s'ouvre seule (clic, scroll ou clavier l'ouvrent plus tôt) : battants
   rotateY ±105°, perspective 1600px, 1,6 s cubic-bezier(0.65, 0, 0.35, 1), lumière chaude dans
   l'embrasure, puis fondu de 0,8 s pendant que `#main` passe de scale 1.04 à 1. L'ouverture attend
   aussi un fil principal calme (aucune tâche longue depuis 300 ms, plafond 6 s après le premier
   rendu) pour ne pas croiser l'hydratation. Bouton « Passer ». Désactivée si `prefers-reduced-motion`.
-- Entre deux pages (`PageTransition`) : deux battants bleus unis se ferment (280 ms), la navigation
-  se fait derrière, puis ils s'ouvrent sur la nouvelle page (320 ms). Liens internes uniquement
-  (pas les ancres ni les changements de query sur la même page, ni retour/avant, ni `/admin`, `/api`) ;
-  `data-no-transition` sur un lien l'exclut. Désactivé si `prefers-reduced-motion`.
+- Entre deux pages : la même porte complète (décor compris). Au clic sur un lien interne, elle apparaît
+  en fondu (0,4 s) sur la page courante, la navigation se fait derrière, puis même immobilité
+  et même ouverture. Liens internes uniquement (pas les ancres ni les changements de query sur la
+  même page, ni retour/avant, ni `/admin`, `/api`) ; `data-no-transition` sur un lien l'exclut.
+  Pas de battants bleus unis (refusés).
 - Cartes de circuits : photo dans une arche de Sidi Bou Saïd (`ArchPhoto` / `ArchCard`),
   passe-partout = trait `#0B3D6E` de 1 px décalé de 8 px, même hauteur pour toutes, alignées en
   haut. Survol : zoom lent (1.06, 800 ms), voile sombre en bas avec « Découvrir le circuit → ».

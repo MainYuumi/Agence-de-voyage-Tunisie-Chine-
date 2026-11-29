@@ -10,7 +10,6 @@ import { SITE_URL, htmlLang } from "@/lib/site";
 import { Header } from "@/components/layout/Header";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { Footer } from "@/components/layout/Footer";
-import { PageTransition } from "@/components/layout/PageTransition";
 import { DoorIntro, INTRO_BOOT_SCRIPT } from "@/components/sbs/DoorIntro";
 import { RevealProvider } from "@/components/ui/Reveal";
 
@@ -94,7 +93,6 @@ export default async function LocaleLayout({ children, params }: Props) {
             </main>
           </RevealProvider>
           <Footer />
-          <PageTransition />
           <DoorIntro
             labels={{
               enter: home("introEnter"),

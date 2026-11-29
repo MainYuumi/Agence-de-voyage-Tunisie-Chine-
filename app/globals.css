@@ -591,8 +591,17 @@ html[data-intro] body {
   opacity: 0;
   transition: opacity 0.3s ease-out;
 }
+/* Navigation: the door fades in over the current page (no zoom on it yet), then the next page loads behind. */
+.door-intro[data-phase="entering"] {
+  animation: door-enter 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes door-enter {
+  from {
+    opacity: 0;
+  }
+}
 /* The page underneath settles in, 1.04 to 1, with the fade. (Its origin is set from the scroll position.) */
-html[data-intro] #main {
+html[data-intro]:not([data-intro="enter"]) #main {
   transform: scale(1.04);
   will-change: transform;
 }
@@ -606,50 +615,8 @@ html[data-intro="skipping"] #main {
   transition-delay: 0s;
 }
 
-/* Between pages: two plain blue leaves shut over the page, then open on the next one. */
-.page-leaves {
-  perspective: 1600px;
-  visibility: hidden;
-}
-.page-leaves:not([data-phase="idle"]) {
-  visibility: visible;
-}
-.page-leaf {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50.2%;
-  background: #0f5ba7;
-  opacity: 0;
-  will-change: transform, opacity;
-  /* Opening: swing away, fading out at the end. */
-  transition:
-    transform 320ms cubic-bezier(0.65, 0, 0.35, 1),
-    opacity 200ms ease-in 120ms;
-}
-.page-leaf-left {
-  left: 0;
-  transform-origin: 0% 50%;
-  transform: rotateY(100deg);
-  box-shadow: inset -2px 0 0 #0b3d6e;
-}
-.page-leaf-right {
-  right: 0;
-  transform-origin: 100% 50%;
-  transform: rotateY(-100deg);
-  box-shadow: inset 2px 0 0 #0b3d6e;
-}
-.page-leaves[data-phase="closing"] .page-leaf,
-.page-leaves[data-phase="closed"] .page-leaf {
-  opacity: 1;
-  transform: rotateY(0deg);
-  transition:
-    transform 280ms cubic-bezier(0.65, 0, 0.35, 1),
-    opacity 140ms ease-out;
-}
 @media (prefers-reduced-motion: reduce) {
-  .door-intro,
-  .page-leaves {
+  .door-intro {
     display: none !important;
   }
 }
