@@ -159,14 +159,15 @@ plusieurs étapes), Journal, À propos, FAQ, Contact, pages légales, 404 et err
 Espace client `/compte`, back-office `/admin` (rôle ADMIN, en français).
 Le détail du parcours de réservation, du modèle de données et du seed est dans le README.
 
-Connexion / Inscription (`AuthShell`) : écran coupé en deux sous la navbar ; à gauche une photo plein cadre
-qui n'appartient qu'à cette page (`bizerteOldPort`, `kelibiaDoor`), voile sombre en bas, phrase serif blanche
-et crédit ; à droite fond crème uni (`bg-peche`, sans arabesque), formulaire centré de 420 px max ; mobile :
-bandeau photo de 30vh. Champs `.field-soft` (blanc, bordure `#CFC4B5`, 48 px, focus bordure + halo bleu),
-`PasswordInput` (œil), `PasswordStrength`, case CGV + confidentialité, bouton « Remplir avec le compte de
-démonstration ». Mot de passe oublié et nouveau mot de passe (`AuthPanel`, sans photo) : jeton signé sans table
-(`lib/password-reset.ts`), email Ethereal. « Se souvenir de moi » : 30 jours, sinon 12 h (callback `jwt`).
-Ces pages sont hors sitemap (noindex) : l'audit des photos les ajoute à la main.
+Connexion, Inscription, Mot de passe oublié, Nouveau mot de passe (`AuthShell`, même style pour les 4) : pas de photo.
+Fond `bg-peche` + ferronnerie à 60 % de son opacité habituelle (`.auth-arabesque`) ; carte blanche centrée de 440 px max,
+sommet en arche (`.auth-card` : ellipse de 9rem), contour `#0B3D6E` 1 px, ombre très douce ; en haut la fleur du favicon
+(SVG en ligne), titre serif 2.25rem, sous-titre gris d'une ligne ; `TileBand` fine (12 px) et discrète sous la carte.
+Champs `.field-soft` (blanc, bordure `#8F8170`, 48 px, focus bordure + halo bleu), `PasswordInput` (œil),
+`PasswordStrength`, case CGV + confidentialité. Bouton « Remplir avec le compte de démonstration » seulement si
+`DEMO_MODE` (`lib/site.ts` : local par défaut, `DEMO_MODE=false` le coupe, jamais déployé ; la page passe le compte en prop).
+Jeton de réinitialisation signé sans table (`lib/password-reset.ts`), email Ethereal. « Se souvenir de moi » : 30 jours,
+sinon 12 h (callback `jwt`). Ces pages sont hors sitemap (noindex).
 
 ## Qualité
 - Responsive : 375, 768, 1280, 1920 px

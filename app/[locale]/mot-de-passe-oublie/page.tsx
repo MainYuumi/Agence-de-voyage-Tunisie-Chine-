@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { AuthPanel } from "@/components/auth/AuthShell";
+import { AuthShell } from "@/components/auth/AuthShell";
 import { ForgotPasswordForm } from "@/components/auth/AuthForm";
 import { buildMetadata } from "@/lib/site";
 
@@ -17,8 +17,8 @@ export default async function ForgotPasswordPage({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "auth" });
   return (
-    <AuthPanel title={t("forgotTitle")} lead={t("forgotLead")}>
+    <AuthShell title={t("forgotTitle")} lead={t("forgotLead")}>
       <ForgotPasswordForm />
-    </AuthPanel>
+    </AuthShell>
   );
 }

@@ -39,7 +39,7 @@ Avec npm 11, les scripts d’installation des paquets sont bloqués par défaut 
 | Administrateur | `admin@jasminsecret.tn` | `Admin1234!` |
 | Client | `client@demo.cn` | `Client1234!` |
 
-Sur la page de connexion, le bouton « Remplir avec le compte de démonstration » complète les champs avec le compte client.
+En mode démo, le bouton « Remplir avec le compte de démonstration » de la page de connexion complète les champs avec le compte client. Le mode démo (`DEMO_MODE` dans `lib/site.ts`) est actif par défaut sur cette machine, se coupe avec `DEMO_MODE="false"` dans `.env` et n’est jamais actif sur un site déployé (`NEXT_PUBLIC_SITE_URL` hors `localhost`) : le bouton n’existe pas et les identifiants ne sont pas envoyés au navigateur.
 
 Le client de démonstration a déjà trois réservations (dont une à moins de 30 jours du départ, donc non annulable en ligne), une demande sur-mesure traitée et deux circuits en favoris. Trois autres clients alimentent le tableau de bord.
 
@@ -64,7 +64,7 @@ Le client de démonstration a déjà trois réservations (dont une à moins de 3
 - Détail circuit : programme jour par jour en accordéon, carte Leaflet de l’itinéraire, galerie, inclus / non inclus, hébergements, bloc vertical « Pourquoi les voyageurs l’adorent » pensé pour Xiaohongshu, formulaire de réservation latéral collant (et barre de réservation fixe sur mobile), favoris.
 - Expériences, sur-mesure (formulaire en 5 étapes, enregistré en base), journal (articles en base), agence, FAQ, contact (formulaire, WeChat, carte), mentions légales, CGV, confidentialité, pages 404 et erreur.
 - Prix en euros avec conversion indicative en yuans (1 € = 7,8 ¥). Les tarifs évitent le chiffre 4 et privilégient le 8.
-- Connexion et inscription : écran coupé en deux sous l’en-tête, photo plein cadre à gauche (vieux port de Bizerte pour la connexion, porte bleue de Kélibia pour l’inscription, chacune utilisée nulle part ailleurs) avec une phrase de l’agence et le crédit, formulaire centré sur fond crème uni à droite ; sur mobile, la photo devient un bandeau de 30vh au-dessus du formulaire. Œil pour afficher le mot de passe, « Se souvenir de moi », « Mot de passe oublié ? », bouton de chargement ; à l’inscription, indicateur de robustesse et case CGV + confidentialité obligatoire.
+- Connexion, inscription, mot de passe oublié et nouveau mot de passe, dans le même style : une carte blanche centrée (440 px au plus) dont le sommet est une arche de porte de Sidi Bou Saïd, fin contour bleu profond et ombre très douce, sur le fond crème du site avec la ferronnerie à très faible opacité ; en haut de la carte, la fleur de jasmin du favicon, le titre et un sous-titre d’une ligne ; une fine frise de céramique bleue sous la carte. Pas de photo. Œil pour afficher le mot de passe, « Se souvenir de moi », « Mot de passe oublié ? », bouton de chargement ; à l’inscription, indicateur de robustesse et case CGV + confidentialité obligatoire.
 - Mot de passe oublié (`/mot-de-passe-oublie`) : la page explique la démarche en trois étapes, puis envoie un lien (email Ethereal, lien d’aperçu dans la console du serveur), valable une heure et utilisable une seule fois ; il mène à `/mot-de-passe-oublie/nouveau`, puis retour à la connexion avec un message de confirmation. La réponse est la même qu’un compte existe ou non.
 
 **Espace client** `/compte` : réservations (détail, paiement à finaliser, annulation en ligne si le départ est à plus de 30 jours), demandes sur-mesure et réponses de l’agence, favoris, profil (nom, téléphone, WeChat, langue).
@@ -129,8 +129,8 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 - `npm run build` (types et ESLint) sans erreur.
 - Parcours complet de réservation testé dans un navigateur réel (Edge piloté par Playwright) : prix identique entre le widget et le serveur, retour au récapitulatif après connexion, CGV obligatoires, paiement simulé, confirmation, email Ethereal.
 - 42 scénarios fonctionnels : inscription et validation, favoris, profil, sur-mesure en 5 étapes, contact, règles d’annulation, refus d’accès admin et CSV pour un client, pages admin, filtres et export CSV, changement de statut, édition et dépublication d’un circuit, protection contre la suppression, réponses aux messages.
-- Connexion, inscription et mot de passe oublié à 375, 1024 et 1920 px, en français, chinois et anglais : 18 vérifications (ordre de tabulation, focus visible, œil, erreurs sous les champs, bouton de démonstration, robustesse, CGV, inscription, envoi du lien, email Ethereal, nouveau mot de passe, lien refusé à la deuxième utilisation, même réponse pour une adresse inconnue).
-- Audit des photos (une photo, un seul endroit) : 27 pages, sitemap plus connexion et inscription, aucune répétition.
+- Connexion, inscription, mot de passe oublié et nouveau mot de passe à 375, 1024 et 1920 px, en français, chinois et anglais : 18 vérifications (ordre de tabulation, focus visible, œil, erreurs sous les champs, bouton de démonstration, robustesse, CGV, inscription, envoi du lien, email Ethereal, nouveau mot de passe, lien refusé à la deuxième utilisation, même réponse pour une adresse inconnue).
+- Audit des photos (une photo, un seul endroit) : 27 pages (le sitemap plus la connexion et l’inscription, qui n’ont plus de photo), 127 photos, aucune répétition.
 - Toutes les pages publiques dans les 3 langues à 375, 768, 1280 et 1920 px : code HTTP, absence de défilement horizontal, `alt` sur toutes les images, aucune image cassée, un seul `h1` par page, aucune erreur console.
 
 ## Limites connues
@@ -142,7 +142,6 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 - L’interface d’administration n’existe qu’en français.
 - La promotion d’un utilisateur au rôle administrateur prend effet à sa prochaine connexion (le retrait est immédiat).
 - Les tuiles OpenStreetMap affichent les noms de lieux dans leur langue locale.
-- Champs de connexion et d’inscription : la bordure `#CFC4B5` demandée par la charte a un contraste de 1,5:1 sur le fond crème (1,7:1 sur le blanc du champ), sous le 3:1 que WCAG 1.4.11 demande pour le contour d’un champ. Le libellé au-dessus de chaque champ l’identifie, mais une bordure `#8F8170` (3,4:1) suffirait à passer la règle.
 - L’expiration à 12 heures d’une session sans « Se souvenir de moi » est vérifiée par le code, pas par un test (il faudrait attendre 12 heures).
 
 ## Captures

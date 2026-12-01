@@ -20,9 +20,6 @@ import {
   type SignUpInput,
 } from "@/lib/validators";
 
-/** The demo client account created by the seed (see README). */
-const DEMO_ACCOUNT = { email: "client@demo.cn", password: "Client1234!" } as const;
-
 function ErrorBox({ children }: { children: ReactNode }) {
   return (
     <p role="alert" className="border-l-2 border-danger bg-white px-4 py-3 text-sm text-danger">
@@ -55,9 +52,9 @@ function OrSeparator() {
   const t = useTranslations("auth");
   return (
     <div className="flex items-center gap-4 text-xs uppercase tracking-[0.14em] text-muted" role="separator" aria-label={t("or")}>
-      <span aria-hidden className="h-px flex-1 bg-[#cfc4b5]" />
+      <span aria-hidden className="h-px flex-1 bg-[#8f8170]" />
       <span aria-hidden>{t("or")}</span>
-      <span aria-hidden className="h-px flex-1 bg-[#cfc4b5]" />
+      <span aria-hidden className="h-px flex-1 bg-[#8f8170]" />
     </div>
   );
 }
@@ -87,7 +84,8 @@ function LegalLink({ href, children }: { href: "/cgv" | "/confidentialite"; chil
 
 const withCallback = (path: string, callbackUrl?: string) => (callbackUrl ? `${path}?callbackUrl=${encodeURIComponent(callbackUrl)}` : path);
 
-export function SignInForm({ callbackUrl, notice }: { callbackUrl?: string; notice?: string }) {
+/** `demo`: the seed's demo account, passed by the page only in demo mode (DEMO_MODE in lib/site.ts). */
+export function SignInForm({ callbackUrl, notice, demo }: { callbackUrl?: string; notice?: string; demo?: { email: string; password: string } }) {
   const t = useTranslations("auth");
   const locale = useLocale();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -109,8 +107,9 @@ export function SignInForm({ callbackUrl, notice }: { callbackUrl?: string; noti
   };
 
   const fillDemo = () => {
-    setValue("email", DEMO_ACCOUNT.email, { shouldValidate: true });
-    setValue("password", DEMO_ACCOUNT.password, { shouldValidate: true });
+    if (!demo) return;
+    setValue("email", demo.email, { shouldValidate: true });
+    setValue("password", demo.password, { shouldValidate: true });
     setFilled(true);
   };
 
@@ -142,6 +141,7 @@ export function SignInForm({ callbackUrl, notice }: { callbackUrl?: string; noti
       </form>
       <OrSeparator />
       <SwitchLink question={t("noAccount")} label={t("createOne")} href={withCallback("/inscription", callbackUrl)} />
+      {demo ? (
       <div className="text-center">
         <button type="button" onClick={fillDemo} className="link-line text-xs text-muted hover:text-ink">
           {t("demoFill")}
@@ -150,6 +150,7 @@ export function SignInForm({ callbackUrl, notice }: { callbackUrl?: string; noti
           {filled ? t("demoFilled") : ""}
         </p>
       </div>
+      ) : null}
     </div>
   );
 }
@@ -245,7 +246,7 @@ export function ForgotPasswordForm() {
 
   return (
     <div className="space-y-8">
-      <section aria-labelledby="forgot-steps" className="border-y border-[#cfc4b5] py-6">
+      <section aria-labelledby="forgot-steps" className="border-y border-[#8f8170] py-6">
         <h2 id="forgot-steps" className="field-label font-sans">
           {t("forgotStepsTitle")}
         </h2>

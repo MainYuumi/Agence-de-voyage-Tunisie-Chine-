@@ -4,7 +4,7 @@ import { auth } from "@/auth";
 import { redirect } from "@/i18n/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { SignInForm } from "@/components/auth/AuthForm";
-import { buildMetadata } from "@/lib/site";
+import { buildMetadata, DEMO_ACCOUNT, DEMO_MODE } from "@/lib/site";
 import { safeCallbackUrl } from "@/lib/validators";
 
 type Props = {
@@ -28,8 +28,8 @@ export default async function SignInPage({ params, searchParams }: Props) {
   const safe = callbackUrl ? safeCallbackUrl(callbackUrl, "") || undefined : undefined;
 
   return (
-    <AuthShell locale={locale} photo="bizerteOldPort" quote={t("signInQuote")} title={t("signInTitle")} lead={t("signInLead")}>
-      <SignInForm callbackUrl={safe} notice={reset === "1" ? t("resetDone") : undefined} />
+    <AuthShell title={t("signInTitle")} lead={t("signInLead")}>
+      <SignInForm callbackUrl={safe} notice={reset === "1" ? t("resetDone") : undefined} demo={DEMO_MODE ? DEMO_ACCOUNT : undefined} />
     </AuthShell>
   );
 }

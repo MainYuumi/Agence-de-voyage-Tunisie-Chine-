@@ -28,7 +28,7 @@ export default async function SignUpPage({ params, searchParams }: Props) {
   const safe = callbackUrl ? safeCallbackUrl(callbackUrl, "") || undefined : undefined;
 
   return (
-    <AuthShell locale={locale} photo="kelibiaDoor" quote={t("signUpQuote")} title={t("signUpTitle")} lead={t("signUpLead")}>
+    <AuthShell title={t("signUpTitle")} lead={t("signUpLead")}>
       <SignUpForm callbackUrl={safe} />
     </AuthShell>
   );

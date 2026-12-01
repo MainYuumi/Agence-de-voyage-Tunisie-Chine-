@@ -6,6 +6,15 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3
 /** Deployed somewhere other than this machine: the site then says plainly that it is a university project. */
 export const IS_DEPLOYED = !/^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(SITE_URL);
 
+/**
+ * Demo mode: shows "Fill in with the demo account" on the sign-in page. On by default on this
+ * machine, off with DEMO_MODE=false, and never on a deployed site, whatever the variable says.
+ */
+export const DEMO_MODE = !IS_DEPLOYED && process.env.DEMO_MODE !== "false";
+
+/** The demo client account created by the seed (see README). Only sent to the browser in demo mode. */
+export const DEMO_ACCOUNT = { email: "client@demo.cn", password: "Client1234!" } as const;
+
 export const CONTACT = {
   email: "bonjour@jasminsecret.tn",
   phone: "+216 76 000 888",

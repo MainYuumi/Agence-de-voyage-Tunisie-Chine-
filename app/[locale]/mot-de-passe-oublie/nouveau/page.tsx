@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { AuthPanel } from "@/components/auth/AuthShell";
+import { AuthShell } from "@/components/auth/AuthShell";
 import { ResetPasswordForm } from "@/components/auth/AuthForm";
 import { buildMetadata } from "@/lib/site";
 
@@ -21,8 +21,8 @@ export default async function ResetPasswordPage({ params, searchParams }: Props)
   const { token } = await searchParams;
   const t = await getTranslations({ locale, namespace: "auth" });
   return (
-    <AuthPanel title={t("resetTitle")} lead={t("resetLead")}>
+    <AuthShell title={t("resetTitle")} lead={t("resetLead")}>
       <ResetPasswordForm token={typeof token === "string" ? token : ""} />
-    </AuthPanel>
+    </AuthShell>
   );
 }
