@@ -106,6 +106,8 @@ sans autre retouche. Le crédit (auteur, licence, « Wikimedia Commons ») s'aff
 | `sbsMarina` | `sbs-marina` | [Café des Délices Sidi Bou Said](https://commons.wikimedia.org/wiki/File:Caf%C3%A9_des_D%C3%A9lices_Sidi_Bou_Said.JPG) | Cimoi | CC BY-SA 3.0 |
 | `sbsDoor` | `sbs-door` | [Door Sidi Bou Said](https://commons.wikimedia.org/wiki/File:Door_Sidi_Bou_Said.jpg) | Bernard Gagnon | CC BY-SA 3.0 |
 | `sbsCat` | `sbs-cat` | [Cat with heterochromia in Sidi Bou Said Tunisa 01](https://commons.wikimedia.org/wiki/File:Cat_with_heterochromia_in_Sidi_Bou_Said_Tunisa_01.jpg) | Yamen | CC BY-SA 4.0 |
+| `bizerteOldPort` (page Connexion) | `bizerte-old-port` | [Vieux port de Bizerte 3](https://commons.wikimedia.org/wiki/File:Vieux_port_de_Bizerte_3.jpg) | Noomen9 | CC BY-SA 4.0 |
+| `kelibiaDoor` (page Inscription) | `kelibia-door` | [Portes de Kelibia 01](https://commons.wikimedia.org/wiki/File:Portes_de_Kelibia_01.jpg) | Fusi Sandro | CC BY-SA 4.0 |
 
 Les autres photos du Sud sont celles d'Unsplash (licence Unsplash, crédit sous chaque image).
 Règle du site : une photo n'illustre qu'une seule chose. Elle appartient soit à un circuit (couverture

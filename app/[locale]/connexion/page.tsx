@@ -9,7 +9,7 @@ import { safeCallbackUrl } from "@/lib/validators";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ callbackUrl?: string }>;
+  searchParams: Promise<{ callbackUrl?: string; reset?: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -20,17 +20,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SignInPage({ params, searchParams }: Props) {
   const { locale } = await params;
-  const { callbackUrl } = await searchParams;
+  const { callbackUrl, reset } = await searchParams;
   const session = await auth();
   if (session?.user) redirect({ href: "/compte", locale });
 
   const t = await getTranslations({ locale, namespace: "auth" });
-  const nav = await getTranslations({ locale, namespace: "nav" });
   const safe = callbackUrl ? safeCallbackUrl(callbackUrl, "") || undefined : undefined;
 
   return (
-    <AuthShell locale={locale} eyebrow={nav("account")} title={t("signInTitle")} lead={t("signInLead")} photo="sidiBouSaid">
-      <SignInForm callbackUrl={safe} />
+    <AuthShell locale={locale} photo="bizerteOldPort" quote={t("signInQuote")} title={t("signInTitle")} lead={t("signInLead")}>
+      <SignInForm callbackUrl={safe} notice={reset === "1" ? t("resetDone") : undefined} />
     </AuthShell>
   );
 }

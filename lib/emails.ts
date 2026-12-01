@@ -131,3 +131,41 @@ export function replyEmail(input: { locale: string; to: string; subject: string;
     .join("");
   return { to: input.to, subject: `${subject} · Jasmin Secret`, text: input.message, html: layout(l, input.subject, paragraphs) };
 }
+
+const RESET = {
+  subject: { zh: "重设密码", fr: "Réinitialiser votre mot de passe", en: "Reset your password" },
+  body: {
+    zh: (name: string) => `${name}，您好：我们收到了重设您茉莉秘境账户密码的请求。请点击下方按钮设置新密码。该链接在一小时内有效，且只能使用一次。`,
+    fr: (name: string) => `Bonjour ${name}, nous avons reçu une demande de réinitialisation du mot de passe de votre compte Jasmin Secret. Le bouton ci-dessous vous permet d’en choisir un nouveau. Le lien est valable une heure et ne sert qu’une fois.`,
+    en: (name: string) => `Hello ${name}, we received a request to reset the password of your Jasmin Secret account. Use the button below to choose a new one. The link is valid for one hour and works only once.`,
+  },
+  cta: { zh: "设置新密码", fr: "Choisir un nouveau mot de passe", en: "Choose a new password" },
+  ignore: {
+    zh: "如果这不是您本人的操作，请忽略本邮件，您的密码不会改变。",
+    fr: "Si vous n’êtes pas à l’origine de cette demande, ignorez cet email : votre mot de passe ne change pas.",
+    en: "If you did not ask for this, ignore this email: your password stays the same.",
+  },
+} as const;
+
+/** Link to choose a new password (see lib/password-reset.ts). */
+export function passwordResetEmail(input: { locale: string; to: string; name: string; url: string }): MailInput {
+  const l = input.locale;
+  const subject = pickL(RESET.subject, l);
+  const body = pickL(RESET.body, l)(input.name);
+  const cta = pickL(RESET.cta, l);
+  const ignore = pickL(RESET.ignore, l);
+  const url = escape(input.url);
+  return {
+    to: input.to,
+    subject: `${subject} · Jasmin Secret`,
+    text: `${subject}\n\n${body}\n\n${cta} : ${input.url}\n\n${ignore}`,
+    html: layout(
+      l,
+      subject,
+      `<p style="font-size:15px;line-height:1.7;margin:0 0 24px">${escape(body)}</p>` +
+        `<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#0B3D6E;color:#FBFCFD;text-decoration:none;padding:14px 24px;font-size:14px;letter-spacing:.08em">${escape(cta)}</a></p>` +
+        `<p style="font-size:13px;line-height:1.6;color:#4B6584;margin:0 0 8px">${url}</p>` +
+        `<p style="font-size:13px;line-height:1.6;color:#4B6584;margin:0">${escape(ignore)}</p>`,
+    ),
+  };
+}

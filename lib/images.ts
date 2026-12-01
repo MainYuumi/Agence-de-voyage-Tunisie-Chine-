@@ -1047,6 +1047,31 @@ export const PHOTOS = {
       en: "A white cat on a blue bench in Sidi Bou Said",
     },
   },
+  // Sign-in and sign-up pages: one photo each, used nowhere else.
+  bizerteOldPort: {
+    src: c("bizerte-old-port"),
+    width: 1800,
+    height: 2400,
+    credit: "Noomen9 · CC BY-SA 4.0 / Wikimedia Commons",
+    place: { zh: "比塞大老港", fr: "Vieux port de Bizerte", en: "Old port of Bizerte" },
+    alt: {
+      zh: "比塞大老港：停泊的小渔船与岸边的白色、蓝色和粉色房屋",
+      fr: "Le vieux port de Bizerte : barques de pêche amarrées le long du quai, maisons blanches, bleues et roses",
+      en: "The old port of Bizerte: fishing boats moored along the quay, white, blue and pink houses",
+    },
+  },
+  kelibiaDoor: {
+    src: c("kelibia-door"),
+    width: 1800,
+    height: 2400,
+    credit: "Fusi Sandro · CC BY-SA 4.0 / Wikimedia Commons",
+    place: { zh: "凯利比亚老城", fr: "Médina de Kélibia", en: "Kelibia medina" },
+    alt: {
+      zh: "凯利比亚老城一扇钉着铆钉的浅蓝色门，门框饰有雕花石膏",
+      fr: "Une porte bleue cloutée dans la médina de Kélibia, encadrée de stuc sculpté",
+      en: "A studded blue door in the Kelibia medina, framed in carved stucco",
+    },
+  },
 } satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof PHOTOS;

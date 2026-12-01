@@ -39,6 +39,8 @@ Avec npm 11, les scripts d’installation des paquets sont bloqués par défaut 
 | Administrateur | `admin@jasminsecret.tn` | `Admin1234!` |
 | Client | `client@demo.cn` | `Client1234!` |
 
+Sur la page de connexion, le bouton « Remplir avec le compte de démonstration » complète les champs avec le compte client.
+
 Le client de démonstration a déjà trois réservations (dont une à moins de 30 jours du départ, donc non annulable en ligne), une demande sur-mesure traitée et deux circuits en favoris. Trois autres clients alimentent le tableau de bord.
 
 ## Parcours à tester
@@ -62,6 +64,8 @@ Le client de démonstration a déjà trois réservations (dont une à moins de 3
 - Détail circuit : programme jour par jour en accordéon, carte Leaflet de l’itinéraire, galerie, inclus / non inclus, hébergements, bloc vertical « Pourquoi les voyageurs l’adorent » pensé pour Xiaohongshu, formulaire de réservation latéral collant (et barre de réservation fixe sur mobile), favoris.
 - Expériences, sur-mesure (formulaire en 5 étapes, enregistré en base), journal (articles en base), agence, FAQ, contact (formulaire, WeChat, carte), mentions légales, CGV, confidentialité, pages 404 et erreur.
 - Prix en euros avec conversion indicative en yuans (1 € = 7,8 ¥). Les tarifs évitent le chiffre 4 et privilégient le 8.
+- Connexion et inscription : écran coupé en deux sous l’en-tête, photo plein cadre à gauche (vieux port de Bizerte pour la connexion, porte bleue de Kélibia pour l’inscription, chacune utilisée nulle part ailleurs) avec une phrase de l’agence et le crédit, formulaire centré sur fond crème uni à droite ; sur mobile, la photo devient un bandeau de 30vh au-dessus du formulaire. Œil pour afficher le mot de passe, « Se souvenir de moi », « Mot de passe oublié ? », bouton de chargement ; à l’inscription, indicateur de robustesse et case CGV + confidentialité obligatoire.
+- Mot de passe oublié (`/mot-de-passe-oublie`) : la page explique la démarche en trois étapes, puis envoie un lien (email Ethereal, lien d’aperçu dans la console du serveur), valable une heure et utilisable une seule fois ; il mène à `/mot-de-passe-oublie/nouveau`, puis retour à la connexion avec un message de confirmation. La réponse est la même qu’un compte existe ou non.
 
 **Espace client** `/compte` : réservations (détail, paiement à finaliser, annulation en ligne si le départ est à plus de 30 jours), demandes sur-mesure et réponses de l’agence, favoris, profil (nom, téléphone, WeChat, langue).
 
@@ -104,6 +108,8 @@ middleware.ts          langues + protection /compte, /reservation et /admin
 - **Sécurité.** Toutes les entrées passent par zod. Les routes `/admin` sont protégées par le middleware (JWT) **et** chaque page, action et l’export CSV revérifient le rôle en base : un retrait du rôle administrateur est immédiat. Les URL de retour après connexion sont limitées aux chemins relatifs du site. Les formulaires publics ont un champ piège contre les robots.
 - **Langues.** Chinois sans préfixe d’URL, `/fr` et `/en` sinon ; pas de redirection automatique selon le navigateur, le sélecteur 中文 / FR / EN garde la page courante. Champs traduisibles en base : `titleZh`, `titleFr`, `titleEn`, etc. Métadonnées, `hreflang`, Open Graph et sitemap par langue ; JSON-LD pour les circuits, les articles et la FAQ.
 - **Images.** `next/image` avec un loader personnalisé (`lib/image-loader.ts`) : pour Unsplash, il demande au CDN la largeur exacte (format AVIF/WebP automatique) ; pour les photos locales de `public/photos`, il choisit la variante 640, 1080 ou 1800 px. Aucun original de plusieurs mégaoctets n’est téléchargé côté serveur.
+- **Sessions.** JWT signés avec `AUTH_SECRET` : 30 jours avec « Se souvenir de moi », 12 heures sans (le jeton porte l’heure de connexion ; au-delà, le callback `jwt` renvoie `null` et la session est supprimée).
+- **Réinitialisation du mot de passe sans table** (`lib/password-reset.ts`) : le lien contient l’identifiant du compte et une expiration, signés (HMAC-SHA256) avec `AUTH_SECRET` et l’empreinte actuelle du mot de passe. Dès que le mot de passe change, l’empreinte change et tous les liens émis avant cessent de fonctionner.
 - **Polices** via `next/font` : Instrument Serif et Manrope pour le latin, Noto Serif SC et Noto Sans SC pour le chinois (découpées par plages Unicode, non préchargées).
 - **Rendu dynamique** pour les pages publiques : contenu modifiable dans l’administration et en-tête dépendant de la session.
 - **Enums** : SQLite ne les gère pas de façon fiable dans Prisma ; les statuts sont des chaînes typées par les constantes de `lib/constants.ts` et validées par zod.
@@ -123,6 +129,8 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 - `npm run build` (types et ESLint) sans erreur.
 - Parcours complet de réservation testé dans un navigateur réel (Edge piloté par Playwright) : prix identique entre le widget et le serveur, retour au récapitulatif après connexion, CGV obligatoires, paiement simulé, confirmation, email Ethereal.
 - 42 scénarios fonctionnels : inscription et validation, favoris, profil, sur-mesure en 5 étapes, contact, règles d’annulation, refus d’accès admin et CSV pour un client, pages admin, filtres et export CSV, changement de statut, édition et dépublication d’un circuit, protection contre la suppression, réponses aux messages.
+- Connexion, inscription et mot de passe oublié à 375, 1024 et 1920 px, en français, chinois et anglais : 18 vérifications (ordre de tabulation, focus visible, œil, erreurs sous les champs, bouton de démonstration, robustesse, CGV, inscription, envoi du lien, email Ethereal, nouveau mot de passe, lien refusé à la deuxième utilisation, même réponse pour une adresse inconnue).
+- Audit des photos (une photo, un seul endroit) : 27 pages, sitemap plus connexion et inscription, aucune répétition.
 - Toutes les pages publiques dans les 3 langues à 375, 768, 1280 et 1920 px : code HTTP, absence de défilement horizontal, `alt` sur toutes les images, aucune image cassée, un seul `h1` par page, aucune erreur console.
 
 ## Limites connues
@@ -134,6 +142,8 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 - L’interface d’administration n’existe qu’en français.
 - La promotion d’un utilisateur au rôle administrateur prend effet à sa prochaine connexion (le retrait est immédiat).
 - Les tuiles OpenStreetMap affichent les noms de lieux dans leur langue locale.
+- Champs de connexion et d’inscription : la bordure `#CFC4B5` demandée par la charte a un contraste de 1,5:1 sur le fond crème (1,7:1 sur le blanc du champ), sous le 3:1 que WCAG 1.4.11 demande pour le contour d’un champ. Le libellé au-dessus de chaque champ l’identifie, mais une bordure `#8F8170` (3,4:1) suffirait à passer la règle.
+- L’expiration à 12 heures d’une session sans « Se souvenir de moi » est vérifiée par le code, pas par un test (il faudrait attendre 12 heures).
 
 ## Captures
 

@@ -2,13 +2,27 @@
 
 import bcrypt from "bcryptjs";
 import { AuthError } from "next-auth";
+import { redirect } from "next/navigation";
 import { signIn, signOut } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { localePath } from "@/lib/site";
+import { SITE_URL, localePath } from "@/lib/site";
+import { sendMail } from "@/lib/mail";
+import { passwordResetEmail } from "@/lib/emails";
+import { createResetToken, verifyResetToken } from "@/lib/password-reset";
 import { LOCALES, type Locale } from "@/lib/constants";
-import { safeCallbackUrl, signInSchema, signUpSchema, type SignInInput, type SignUpInput } from "@/lib/validators";
+import {
+  forgotPasswordSchema,
+  resetPasswordSchema,
+  safeCallbackUrl,
+  signInSchema,
+  signUpSchema,
+  type ForgotPasswordInput,
+  type ResetPasswordInput,
+  type SignInInput,
+  type SignUpInput,
+} from "@/lib/validators";
 
-type Result = { error?: "invalidCredentials" | "emailTaken" | "invalid" };
+type Result = { error?: "invalidCredentials" | "emailTaken" | "invalid" | "invalidToken" };
 
 function normalizeLocale(locale: string): Locale {
   return (LOCALES as readonly string[]).includes(locale) ? (locale as Locale) : "zh";
@@ -23,10 +37,11 @@ async function defaultDestination(email: string, locale: Locale): Promise<string
 export async function signInAction(input: SignInInput, callbackUrl: string | undefined, locale: string): Promise<Result> {
   const parsed = signInSchema.safeParse(input);
   if (!parsed.success) return { error: "invalid" };
+  const { email, password, remember } = parsed.data;
   const loc = normalizeLocale(locale);
-  const redirectTo = safeCallbackUrl(callbackUrl, await defaultDestination(parsed.data.email, loc));
+  const redirectTo = safeCallbackUrl(callbackUrl, await defaultDestination(email, loc));
   try {
-    await signIn("credentials", { ...parsed.data, redirectTo });
+    await signIn("credentials", { email, password, remember: remember ? "1" : "0", redirectTo });
   } catch (err) {
     if (err instanceof AuthError) return { error: "invalidCredentials" };
     throw err;
@@ -48,12 +63,38 @@ export async function signUpAction(input: SignUpInput, callbackUrl: string | und
   });
 
   try {
-    await signIn("credentials", { email, password, redirectTo: safeCallbackUrl(callbackUrl, localePath(loc, "/compte")) });
+    await signIn("credentials", { email, password, remember: "1", redirectTo: safeCallbackUrl(callbackUrl, localePath(loc, "/compte")) });
   } catch (err) {
     if (err instanceof AuthError) return { error: "invalidCredentials" };
     throw err;
   }
   return {};
+}
+
+/**
+ * Sends a reset link if an account exists. The answer is the same either way,
+ * so the form never tells whether an address has an account.
+ */
+export async function requestPasswordResetAction(input: ForgotPasswordInput, locale: string): Promise<{ ok: boolean }> {
+  const parsed = forgotPasswordSchema.safeParse(input);
+  if (!parsed.success) return { ok: false };
+  const loc = normalizeLocale(locale);
+  const user = await prisma.user.findUnique({ where: { email: parsed.data.email }, select: { id: true, name: true, email: true, passwordHash: true } });
+  if (user) {
+    const url = `${SITE_URL}${localePath(loc, "/mot-de-passe-oublie/nouveau")}?token=${encodeURIComponent(createResetToken(user))}`;
+    await sendMail(passwordResetEmail({ locale: loc, to: user.email, name: user.name ?? user.email, url }));
+  }
+  return { ok: true };
+}
+
+/** Sets the new password, then sends the visitor to the sign-in page with a confirmation. */
+export async function resetPasswordAction(input: ResetPasswordInput, locale: string): Promise<Result> {
+  const parsed = resetPasswordSchema.safeParse(input);
+  if (!parsed.success) return { error: "invalid" };
+  const user = await verifyResetToken(parsed.data.token);
+  if (!user) return { error: "invalidToken" };
+  await prisma.user.update({ where: { id: user.id }, data: { passwordHash: await bcrypt.hash(parsed.data.password, 10) } });
+  redirect(`${localePath(normalizeLocale(locale), "/connexion")}?reset=1`);
 }
 
 export async function signOutAction(locale: string) {

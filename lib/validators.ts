@@ -25,6 +25,8 @@ export const passwordSchema = z
 export const signInSchema = z.object({
   email,
   password: z.string().min(1, "required").max(100, "tooLong"),
+  /** Unchecked: the session ends after 12 hours instead of 30 days. */
+  remember: z.boolean().optional(),
 });
 export type SignInInput = z.infer<typeof signInSchema>;
 
@@ -34,9 +36,22 @@ export const signUpSchema = z
     email,
     password: passwordSchema,
     confirmPassword: z.string().min(1, "required"),
+    acceptTerms: z.boolean().refine((v) => v === true, "termsPrivacy"),
   })
   .refine((d) => d.password === d.confirmPassword, { path: ["confirmPassword"], message: "passwordMismatch" });
 export type SignUpInput = z.infer<typeof signUpSchema>;
+
+export const forgotPasswordSchema = z.object({ email });
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = z
+  .object({
+    token: z.string().min(20, "invalidToken").max(600, "invalidToken"),
+    password: passwordSchema,
+    confirmPassword: z.string().min(1, "required"),
+  })
+  .refine((d) => d.password === d.confirmPassword, { path: ["confirmPassword"], message: "passwordMismatch" });
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "required");
 const flag = z

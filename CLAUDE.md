@@ -159,6 +159,15 @@ plusieurs étapes), Journal, À propos, FAQ, Contact, pages légales, 404 et err
 Espace client `/compte`, back-office `/admin` (rôle ADMIN, en français).
 Le détail du parcours de réservation, du modèle de données et du seed est dans le README.
 
+Connexion / Inscription (`AuthShell`) : écran coupé en deux sous la navbar ; à gauche une photo plein cadre
+qui n'appartient qu'à cette page (`bizerteOldPort`, `kelibiaDoor`), voile sombre en bas, phrase serif blanche
+et crédit ; à droite fond crème uni (`bg-peche`, sans arabesque), formulaire centré de 420 px max ; mobile :
+bandeau photo de 30vh. Champs `.field-soft` (blanc, bordure `#CFC4B5`, 48 px, focus bordure + halo bleu),
+`PasswordInput` (œil), `PasswordStrength`, case CGV + confidentialité, bouton « Remplir avec le compte de
+démonstration ». Mot de passe oublié et nouveau mot de passe (`AuthPanel`, sans photo) : jeton signé sans table
+(`lib/password-reset.ts`), email Ethereal. « Se souvenir de moi » : 30 jours, sinon 12 h (callback `jwt`).
+Ces pages sont hors sitemap (noindex) : l'audit des photos les ajoute à la main.
+
 ## Qualité
 - Responsive : 375, 768, 1280, 1920 px
 - Accessibilité : contrastes AA, focus visible, alt sur toutes les images, navigation au clavier

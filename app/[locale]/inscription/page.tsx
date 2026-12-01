@@ -25,11 +25,10 @@ export default async function SignUpPage({ params, searchParams }: Props) {
   if (session?.user) redirect({ href: "/compte", locale });
 
   const t = await getTranslations({ locale, namespace: "auth" });
-  const nav = await getTranslations({ locale, namespace: "nav" });
   const safe = callbackUrl ? safeCallbackUrl(callbackUrl, "") || undefined : undefined;
 
   return (
-    <AuthShell locale={locale} eyebrow={nav("account")} title={t("signUpTitle")} lead={t("signUpLead")} photo="djerbaPalms">
+    <AuthShell locale={locale} photo="kelibiaDoor" quote={t("signUpQuote")} title={t("signUpTitle")} lead={t("signUpLead")}>
       <SignUpForm callbackUrl={safe} />
     </AuthShell>
   );
