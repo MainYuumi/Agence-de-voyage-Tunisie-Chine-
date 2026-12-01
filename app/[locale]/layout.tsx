@@ -6,7 +6,7 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { fontVariablesFor } from "@/lib/fonts";
-import { SITE_URL, htmlLang } from "@/lib/site";
+import { IS_DEPLOYED, SITE_URL, htmlLang } from "@/lib/site";
 import { Header } from "@/components/layout/Header";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { Footer } from "@/components/layout/Footer";
@@ -58,10 +58,11 @@ export default async function LocaleLayout({ children, params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const [t, home, meta] = await Promise.all([
+  const [t, home, meta, footer] = await Promise.all([
     getTranslations({ locale, namespace: "nav" }),
     getTranslations({ locale, namespace: "home" }),
     getTranslations({ locale, namespace: "meta" }),
+    getTranslations({ locale, namespace: "footer" }),
   ]);
   const all = await getMessages();
   // Only the namespaces used by client components are serialized to the browser.
@@ -82,6 +83,10 @@ export default async function LocaleLayout({ children, params }: Props) {
           >
             {t("skip")}
           </a>
+          {/* Once deployed, the site says plainly what it is. */}
+          {IS_DEPLOYED ? (
+            <p className="border-b border-rule bg-surface px-4 py-1.5 text-center text-xs text-muted">{footer("demoBanner")}</p>
+          ) : null}
           <Header />
           {/* useSearchParams needs a Suspense boundary. */}
           <Suspense fallback={null}>

@@ -76,7 +76,7 @@ export default async function ContactPage({ params }: Props) {
       <div className="container-x mt-16">
         <RouteMap
           label={t("mapLabel")}
-          stops={[{ lat: CONTACT.office.lat, lng: CONTACT.office.lng, label: "Jasmin Secret · Tozeur" }]}
+          stops={[{ lat: CONTACT.office.lat, lng: CONTACT.office.lng, label: "Jasmin Secret · Monastir" }]}
           showRoute={false}
           zoom={14}
           className="h-[360px] md:h-[440px]"

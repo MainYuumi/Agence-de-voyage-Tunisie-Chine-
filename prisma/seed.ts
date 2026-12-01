@@ -23,7 +23,7 @@ const ORDER = [
 ];
 const TOURS = [...TOURS_NORD_SAHEL, ...TOURS_SUD].sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug));
 if (TOURS.some((t) => !ORDER.includes(t.slug))) throw new Error("Every tour needs a place in ORDER");
-import { ARTICLES, EXPERIENCES, TESTIMONIALS } from "./seed-data/content";
+import { ARTICLES, EXPERIENCES } from "./seed-data/content";
 
 const prisma = new PrismaClient();
 
@@ -37,7 +37,6 @@ async function reset() {
   await prisma.bookingOption.deleteMany();
   await prisma.booking.deleteMany();
   await prisma.wishlist.deleteMany();
-  await prisma.testimonial.deleteMany();
   await prisma.tourImage.deleteMany();
   await prisma.tourDay.deleteMany();
   await prisma.tour.deleteMany();
@@ -56,7 +55,7 @@ async function seedUsers() {
   ]);
 
   const admin = await prisma.user.create({
-    data: { email: "admin@jasminsecret.tn", passwordHash: adminHash, name: "Amira Ben Salem", role: "ADMIN", preferredLocale: "fr" },
+    data: { email: "admin@jasminsecret.tn", passwordHash: adminHash, name: "Yasmine Dhaou", role: "ADMIN", preferredLocale: "fr" },
   });
   const client = await prisma.user.create({
     data: {
@@ -196,22 +195,6 @@ async function seedContent(tourIdBySlug: Map<string, string>) {
         coverCredit: PHOTOS[a.cover].credit,
         author: a.author,
         publishedAt: daysFromNow(-a.daysAgo),
-      },
-    });
-  }
-
-  for (const [i, t] of TESTIMONIALS.entries()) {
-    await prisma.testimonial.create({
-      data: {
-        name: t.name,
-        cityZh: t.city.zh,
-        cityFr: t.city.fr,
-        cityEn: t.city.en,
-        quoteZh: t.quote.zh,
-        quoteFr: t.quote.fr,
-        quoteEn: t.quote.en,
-        tourId: tourIdBySlug.get(t.tourSlug) ?? null,
-        sortOrder: i,
       },
     });
   }
@@ -375,11 +358,10 @@ async function main() {
     prisma.tour.count(),
     prisma.experience.count(),
     prisma.article.count(),
-    prisma.testimonial.count(),
     prisma.booking.count(),
   ]);
   console.log(
-    `Seed OK: ${counts[0]} users, ${counts[1]} tours, ${counts[2]} experiences, ${counts[3]} articles, ${counts[4]} testimonials, ${counts[5]} bookings`,
+    `Seed OK: ${counts[0]} users, ${counts[1]} tours, ${counts[2]} experiences, ${counts[3]} articles, ${counts[4]} bookings`,
   );
 }
 

@@ -1,6 +1,8 @@
 # Jasmin Secret · 茉莉秘境
 
-Site d’une agence de voyage privée (fictive) spécialisée dans le Sud tunisien, conçu pour une clientèle chinoise : chinois par défaut, français et anglais, guide mandarinophone et cuisine chinoise en option, paiement WeChat Pay / Alipay / UnionPay / carte (simulé), contact WeChat.
+Site d’une agence de voyage privée conçu pour une clientèle chinoise, autour du concept « Trois Tunisie, un seul voyage » : le Nord (forêts de Kroumirie, Aïn Draham, Tabarka, Dougga, Bulla Regia, El Kef), le Sahel (Monastir, Sousse, Mahdia, El Jem) et le Sud (Douz, Tozeur, Chebika, Tataouine, Matmata, Djerba), avec 10 circuits. Chinois par défaut, français et anglais, guide mandarinophone et cuisine chinoise en option, paiement WeChat Pay / Alipay / UnionPay / carte (simulé), contact WeChat.
+
+**Projet universitaire.** L’agence Jasmin Secret, fondée par Yasmine Dhaou et basée avenue Habib Bourguiba à Monastir, est en cours d’immatriculation : aucune réservation ni aucun paiement réel n’est effectué. Le site ne montre aucun faux avis ni aucun faux numéro de licence. Une fois déployé (`NEXT_PUBLIC_SITE_URL` autre que `localhost`), il affiche un bandeau discret « Projet universitaire – aucune réservation réelle ».
 
 ![Accueil](docs/screenshots/home-1440.png)
 
@@ -10,17 +12,23 @@ Prérequis : Node.js 20 ou plus récent (testé avec Node 24 et npm 11).
 
 ```bash
 npm install
-cp .env.example .env          # puis renseigner AUTH_SECRET (n’importe quelle chaîne aléatoire de 32 caractères ou plus)
+cp .env.example .env          # puis renseigner AUTH_SECRET (voir ci-dessous)
 npx prisma db push            # crée la base SQLite prisma/dev.db
 npx prisma db seed            # données de démonstration (relançable : la base est vidée puis recréée)
 npm run dev                   # http://localhost:3000
+```
+
+`AUTH_SECRET` signe les sessions ; pour en générer un (32 octets aléatoires, en base 64) :
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
 `npm run db:setup` enchaîne les deux commandes Prisma. Pour la production : `npm run build` puis `npm start`.
 
 `npm run dev` (dossier `.next-dev`) et `npm run build` / `npm start` (dossier `.next`) peuvent tourner en même temps sans se gêner. Le client Prisma est généré par `npm install` et `prisma db push` ; après une modification de `schema.prisma`, relancer `npx prisma db push`.
 
-En développement, chaque page est compilée à sa première visite (5 à 10 secondes, une seule fois) : pour juger de la vitesse du site, utiliser `npm run build && npm start`. Turbopack (`next dev --turbopack`) n’est pas utilisé : dans Next 15.5, il ignore le loader d’images personnalisé et casse les pages qui affichent des photos.
+En développement, chaque page est compilée à sa première visite (5 à 10 secondes, une seule fois) : pour juger de la vitesse du site, utiliser `npm run build && npm start`. Le script `npm run dev` lance `next dev` sans Turbopack, volontairement : dans Next 15.5, `next dev --turbopack` ignore le loader d’images personnalisé et casse les pages qui affichent des photos. Ne pas ajouter l’option.
 
 Avec npm 11, les scripts d’installation des paquets sont bloqués par défaut ; ceux qui sont nécessaires (Prisma, esbuild, SWC) sont autorisés dans `allowScripts` du `package.json`.
 
@@ -48,7 +56,8 @@ Le client de démonstration a déjà trois réservations (dont une à moins de 3
 ## Fonctionnalités
 
 **Site public** (`/` en chinois, `/fr/…`, `/en/…`)
-- Accueil : photo plein cadre avec parallaxe discrète, manifeste, trois circuits phares en grille éditoriale décalée, bande « La Tunisie que l’on ne montre pas », témoignages, appel au sur-mesure avec WeChat.
+- Intro : une porte bleue cloutée sur un mur blanchi, encadrée de deux jasmins grimpants, s’ouvre en 3D sur la page à chaque chargement complet ; la même porte, en version courte, accompagne chaque changement de page (désactivée si `prefers-reduced-motion`).
+- Accueil, dans l’ordre : hero « Trois Tunisie, un seul voyage » (fenêtre en arche couronnée de jasmin, parallaxe), les trois régions (panneaux en arche et carte de la Tunisie), mosaïque de photos, manifeste, trois circuits phares en arches, « La Tunisie que l’on ne montre pas », bande d’expériences qui défile, « Nos engagements » (voyages privés, guide mandarinophone, équipe locale à Monastir), appel au sur-mesure avec WeChat.
 - Circuits : filtres région, durée, budget et thème, tri, état vide. Les filtres fonctionnent aussi sans JavaScript (formulaire GET).
 - Détail circuit : programme jour par jour en accordéon, carte Leaflet de l’itinéraire, galerie, inclus / non inclus, hébergements, bloc vertical « Pourquoi les voyageurs l’adorent » pensé pour Xiaohongshu, formulaire de réservation latéral collant (et barre de réservation fixe sur mobile), favoris.
 - Expériences, sur-mesure (formulaire en 5 étapes, enregistré en base), journal (articles en base), agence, FAQ, contact (formulaire, WeChat, carte), mentions légales, CGV, confidentialité, pages 404 et erreur.
@@ -94,20 +103,20 @@ middleware.ts          langues + protection /compte, /reservation et /admin
 - **Prix calculé côté serveur.** Le widget affiche un aperçu avec la même fonction (`lib/pricing.ts`), mais le montant enregistré est toujours recalculé à partir de la base.
 - **Sécurité.** Toutes les entrées passent par zod. Les routes `/admin` sont protégées par le middleware (JWT) **et** chaque page, action et l’export CSV revérifient le rôle en base : un retrait du rôle administrateur est immédiat. Les URL de retour après connexion sont limitées aux chemins relatifs du site. Les formulaires publics ont un champ piège contre les robots.
 - **Langues.** Chinois sans préfixe d’URL, `/fr` et `/en` sinon ; pas de redirection automatique selon le navigateur, le sélecteur 中文 / FR / EN garde la page courante. Champs traduisibles en base : `titleZh`, `titleFr`, `titleEn`, etc. Métadonnées, `hreflang`, Open Graph et sitemap par langue ; JSON-LD pour les circuits, les articles et la FAQ.
-- **Images.** `next/image` avec un loader qui demande directement au CDN d’Unsplash la largeur exacte (format AVIF/WebP automatique), au lieu de télécharger des originaux de plusieurs mégaoctets côté serveur.
+- **Images.** `next/image` avec un loader personnalisé (`lib/image-loader.ts`) : pour Unsplash, il demande au CDN la largeur exacte (format AVIF/WebP automatique) ; pour les photos locales de `public/photos`, il choisit la variante 640, 1080 ou 1800 px. Aucun original de plusieurs mégaoctets n’est téléchargé côté serveur.
 - **Polices** via `next/font` : Instrument Serif et Manrope pour le latin, Noto Serif SC et Noto Sans SC pour le chinois (découpées par plages Unicode, non préchargées).
 - **Rendu dynamique** pour les pages publiques : contenu modifiable dans l’administration et en-tête dépendant de la session.
 - **Enums** : SQLite ne les gère pas de façon fiable dans Prisma ; les statuts sont des chaînes typées par les constantes de `lib/constants.ts` et validées par zod.
 
 ## Photographies
 
-Toutes les photos viennent d’Unsplash (licence Unsplash). Chaque URL a été vérifiée sur le CDN (HTTP 200, dimensions réelles) et sur la page de la photo (lieu, photographe) ; le photographe est crédité sous chaque image.
+Les photos viennent d’Unsplash (licence Unsplash) et de Wikimedia Commons (CC BY, CC BY-SA ou CC0). Les crédits complets (source, auteur, licence, retouches) sont dans [docs/credits.md](docs/credits.md) ; le photographe est aussi crédité sous chaque image, et l’attribution des images Commons figure dans les mentions légales. Les photos Commons (Nord, Sahel, Matmata, Chenini…) sont hébergées dans `public/photos` en 640, 1080 et 1800 px ; les jasmins détourés dans `public/decor`.
 
-Il n’existe pas de photo libre de Matmata ni de Chenini sur Unsplash. Les circuits concernés utilisent les greniers de Tataouine et les photos du désert du Sud, et chaque légende indique le lieu réellement photographié. Les autres lieux (Douz, Tozeur, Chebika / Tamerza, chott el-Jérid, Kairouan, Djerba, Sidi Bou Saïd, ruines romaines) sont des photos des lieux eux-mêmes.
+Règle : **une photo, un seul endroit.** Chaque photo appartient à un seul circuit, une seule expérience, un seul article ou une seule section de page, et ne réapparaît qu’en vignette de ce même élément. Elle est vérifiée après chaque ajout de photo (propriétaires lus en base, puis parcours de toutes les pages du sitemap).
 
 ## Contenu vérifié
 
-La FAQ indique l’exemption de visa pour les passeports chinois ordinaires (séjour de 90 jours maximum, en vigueur depuis 2023), vérifiée en novembre 2026. Les sources divergent sur les justificatifs demandés à la frontière : la FAQ conseille d’emporter réservation d’hôtel et billet retour, et de vérifier auprès de l’ambassade.
+Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont exemptés de visa pour un séjour touristique de 90 jours maximum. L’exemption s’applique aux groupes depuis 2017 et a été étendue aux voyageurs individuels en 2023 ; la réservation d’hôtel et le billet retour sont exigés à la frontière.
 
 ## Vérifications effectuées
 
@@ -118,7 +127,10 @@ La FAQ indique l’exemption de visa pour les passeports chinois ordinaires (sé
 
 ## Limites connues
 
+- L’agence est un projet : elle est en cours d’immatriculation et n’a ni licence ni avis de voyageurs ; les coordonnées (adresse, téléphone, email, WeChat) servent à la démonstration.
 - Le paiement est une simulation : aucune passerelle n’est appelée et les QR codes ne sont pas scannables.
+- Les tests (scénarios fonctionnels, captures, mesures de performance, audit des photos) ont été lancés avec des scripts Playwright qui ne sont pas versionnés dans le dépôt.
+- SQLite convient au développement et à la démonstration, pas à la production (un seul fichier, écritures concurrentes limitées, pas de sauvegarde ni de réplication) : en production, passer Prisma sur PostgreSQL ou MySQL.
 - L’interface d’administration n’existe qu’en français.
 - La promotion d’un utilisateur au rôle administrateur prend effet à sa prochaine connexion (le retrait est immédiat).
 - Les tuiles OpenStreetMap affichent les noms de lieux dans leur langue locale.

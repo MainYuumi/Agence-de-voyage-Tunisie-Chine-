@@ -4,16 +4,17 @@ type Item = { q: string; a: string[] };
 
 /**
  * Practical answers. Visa information checked in November 2026 against several
- * sources (Chinese ordinary passports: visa-free stay up to 90 days since February 2017);
- * sources differ on supporting documents, hence the advice to carry them.
+ * sources: Chinese ordinary passports, visa-free stay up to 90 days, for groups
+ * since 2017, extended to individual travellers in 2023; hotel booking and return
+ * ticket required at the border.
  */
 export const FAQ: Record<Locale, Item[]> = {
   fr: [
     {
       q: "Faut-il un visa ?",
       a: [
-        "Les titulaires d’un passeport chinois ordinaire peuvent entrer en Tunisie sans visa pour un séjour touristique de 90 jours maximum, mesure en vigueur depuis février 2017. Les ressortissants de l’Union européenne sont également exemptés de visa pour 90 jours.",
-        "Prévoyez un passeport valable au moins six mois après la date d’arrivée, votre billet retour et la confirmation de vos hébergements : les sources divergent sur ce qui est demandé à la frontière, mieux vaut les avoir sur vous. Nous vous envoyons une attestation de voyage avec la confirmation.",
+        "Les titulaires d’un passeport chinois ordinaire peuvent entrer en Tunisie sans visa pour un séjour touristique de 90 jours maximum. L’exemption, en vigueur depuis 2017 pour les voyageurs en groupe, a été étendue aux voyageurs individuels en 2023. Les ressortissants de l’Union européenne sont également exemptés de visa pour 90 jours.",
+        "Prévoyez un passeport valable au moins six mois après la date d’arrivée. La réservation d’hôtel et le billet retour sont exigés à la frontière : gardez-les sur vous. Nous vous envoyons une attestation de voyage avec la confirmation.",
       ],
     },
     {
@@ -35,7 +36,7 @@ export const FAQ: Record<Locale, Item[]> = {
       q: "Est-ce sûr de voyager dans le Sud ?",
       a: [
         "Les régions de nos circuits sont régulièrement visitées et nos itinéraires restent dans les zones ouvertes au tourisme. Certaines zones frontalières sont soumises à autorisation : nous ne nous y rendons pas.",
-        "Consultez avant le départ les conseils aux voyageurs de votre pays. Vous êtes accompagnés en permanence par votre chauffeur et votre guide, et notre bureau de Tozeur est joignable 24 h/24.",
+        "Consultez avant le départ les conseils aux voyageurs de votre pays. Vous êtes accompagnés en permanence par votre chauffeur et votre guide, et notre bureau de Monastir est joignable 24 h/24.",
       ],
     },
     {
@@ -67,7 +68,7 @@ export const FAQ: Record<Locale, Item[]> = {
     {
       q: "Peut-on manger chinois ?",
       a: [
-        "Oui, avec l’option cuisine chinoise : un repas par jour préparé par Mme Zhou, notre cuisinière, y compris au campement. Signalez-nous allergies et régimes dans les remarques de réservation.",
+        "Oui, avec l’option cuisine chinoise : un repas par jour préparé par notre cuisinière, y compris au campement. Signalez-nous allergies et régimes dans les remarques de réservation.",
       ],
     },
   ],
@@ -75,8 +76,8 @@ export const FAQ: Record<Locale, Item[]> = {
     {
       q: "需要签证吗？",
       a: [
-        "自 2017 年 2 月起，持中国普通护照可免签入境突尼斯，以旅游为目的停留不超过 90 天。",
-        "请确保护照自入境之日起有效期不少于六个月，并随身携带返程机票和酒店预订确认。不同来源对边检要求的说法不一，建议备齐。我们会随确认邮件一并提供行程证明。",
+        "持中国普通护照可免签入境突尼斯，以旅游为目的停留不超过 90 天。该免签政策自 2017 年起适用于团队游客，2023 年起扩展至个人游客。",
+        "请确保护照自入境之日起有效期不少于六个月。入境时须出示酒店预订和返程机票，请随身携带。我们会随确认邮件一并提供行程证明。",
       ],
     },
     {
@@ -98,7 +99,7 @@ export const FAQ: Record<Locale, Item[]> = {
       q: "去南部安全吗？",
       a: [
         "我们线路所经地区经常有游客到访，行程只在对游客开放的区域内进行。部分边境地区需要特别许可，我们不会前往。",
-        "出发前请查看中国外交部发布的旅行提醒。全程有司机和导游陪同，托泽尔办公室 24 小时可联络。",
+        "出发前请查看中国外交部发布的旅行提醒。全程有司机和导游陪同，莫纳斯提尔办公室 24 小时可联络。",
       ],
     },
     {
@@ -125,15 +126,15 @@ export const FAQ: Record<Locale, Item[]> = {
     },
     {
       q: "能吃到中餐吗？",
-      a: ["可以。选择“中餐”服务后，我们的厨师周阿姨每天为您准备一餐中餐，在沙漠营地也不例外。如有过敏或饮食禁忌，请在预订备注中告诉我们。"],
+      a: ["可以。选择“中餐”服务后，我们的厨师每天为您准备一餐中餐，在沙漠营地也不例外。如有过敏或饮食禁忌，请在预订备注中告诉我们。"],
     },
   ],
   en: [
     {
       q: "Do I need a visa?",
       a: [
-        "Holders of an ordinary Chinese passport can enter Tunisia visa-free for tourist stays of up to 90 days, a measure in force since February 2017. EU, UK and many other nationals are also visa-exempt for 90 days.",
-        "Carry a passport valid for at least six months after arrival, your return ticket and your hotel confirmations: sources differ on what border officers ask for, so it is best to have them. We send a travel certificate with your confirmation.",
+        "Holders of an ordinary Chinese passport can enter Tunisia visa-free for tourist stays of up to 90 days. The exemption has applied to group travellers since 2017 and was extended to independent travellers in 2023. EU, UK and many other nationals are also visa-exempt for 90 days.",
+        "Carry a passport valid for at least six months after arrival. A hotel booking and a return ticket are required at the border, so keep them with you. We send a travel certificate with your confirmation.",
       ],
     },
     {
@@ -155,7 +156,7 @@ export const FAQ: Record<Locale, Item[]> = {
       q: "Is it safe to travel in the South?",
       a: [
         "The regions on our journeys are regularly visited and our routes stay within areas open to tourism. Some border zones require permits; we do not go there.",
-        "Check your government’s travel advice before you leave. Your driver and guide are with you throughout, and our Tozeur office can be reached 24 hours a day.",
+        "Check your government’s travel advice before you leave. Your driver and guide are with you throughout, and our Monastir office can be reached 24 hours a day.",
       ],
     },
     {
@@ -182,7 +183,7 @@ export const FAQ: Record<Locale, Item[]> = {
     },
     {
       q: "Can I eat Chinese food?",
-      a: ["Yes, with the Chinese cuisine option: one meal a day cooked by Mrs Zhou, our chef, including at the desert camp. Let us know about allergies and diets in the booking notes."],
+      a: ["Yes, with the Chinese cuisine option: one meal a day cooked by our cook, including at the desert camp. Let us know about allergies and diets in the booking notes."],
     },
   ],
 };

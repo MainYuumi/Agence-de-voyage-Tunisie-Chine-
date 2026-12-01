@@ -3,11 +3,14 @@ import { LOCALES, type Locale } from "./constants";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
+/** Deployed somewhere other than this machine: the site then says plainly that it is a university project. */
+export const IS_DEPLOYED = !/^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(SITE_URL);
+
 export const CONTACT = {
   email: "bonjour@jasminsecret.tn",
   phone: "+216 76 000 888",
   wechatId: "JasminSecretTN",
-  office: { lat: 33.9197, lng: 8.1335 },
+  office: { lat: 35.777, lng: 10.8262 },
 } as const;
 
 /** Public path for a locale: Chinese has no prefix. */

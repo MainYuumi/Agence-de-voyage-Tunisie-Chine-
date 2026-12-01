@@ -4,21 +4,21 @@ export type LegalDoc = { updated: string; sections: { h: string; p: string[] }[]
 type Docs = Record<"notice" | "terms" | "privacy", Record<Locale, LegalDoc>>;
 
 const UPDATED = "2026-11-24";
-const DEMO_FR = "Jasmin Secret est un projet de démonstration : l’agence, la licence et les coordonnées sont fictives et aucun paiement réel n’est effectué.";
-const DEMO_ZH = "茉莉秘境为演示项目：旅行社、执照与联系方式均为虚构，不会产生任何真实付款。";
-const DEMO_EN = "Jasmin Secret is a demonstration project: the agency, licence and contact details are fictitious and no real payment is ever taken.";
+const DEMO_FR = "Projet universitaire. Agence en cours d’immatriculation. Aucune réservation ni aucun paiement réel n’est effectué sur ce site.";
+const DEMO_ZH = "高校课程项目。旅行社正在办理注册。本网站不接受任何真实预订，也不会产生任何真实付款。";
+const DEMO_EN = "University project. Agency registration in progress. No real booking or payment is ever made on this site.";
 
 export const LEGAL: Docs = {
   notice: {
     fr: {
       updated: UPDATED,
       sections: [
-        { h: "Projet de démonstration", p: [DEMO_FR] },
+        { h: "Projet universitaire", p: [DEMO_FR] },
         {
           h: "Éditeur",
           p: [
-            "Jasmin Secret SARL (fictive), agence de voyage, avenue Abou el Kacem Chebbi, 2200 Tozeur, Tunisie. Licence de catégorie A n° 1858 (fictive). Contact : bonjour@jasminsecret.tn.",
-            "Directrice de la publication : Amira Ben Salem.",
+            "Jasmin Secret, agence de voyage en cours d’immatriculation, avenue Habib Bourguiba, 5000 Monastir, Tunisie. Contact : bonjour@jasminsecret.tn.",
+            "Directrice de la publication : Yasmine Dhaou.",
           ],
         },
         { h: "Hébergement", p: ["Le site est conçu pour être hébergé par tout prestataire compatible Node.js. Les coordonnées de l’hébergeur seront indiquées lors de la mise en ligne."] },
@@ -35,8 +35,8 @@ export const LEGAL: Docs = {
     zh: {
       updated: UPDATED,
       sections: [
-        { h: "演示项目", p: [DEMO_ZH] },
-        { h: "网站发布者", p: ["茉莉秘境旅行社（虚构），突尼斯托泽尔 Abou el Kacem Chebbi 大道，邮编 2200。A 类执照第 1858 号（虚构）。联系邮箱：bonjour@jasminsecret.tn。", "发布负责人：阿米拉·本·萨利姆。"] },
+        { h: "高校课程项目", p: [DEMO_ZH] },
+        { h: "网站发布者", p: ["茉莉秘境旅行社（正在办理注册），突尼斯莫纳斯提尔哈比卜·布尔吉巴大街，邮编 5000。联系邮箱：bonjour@jasminsecret.tn。", "发布负责人：雅斯敏·达乌。"] },
         { h: "托管", p: ["本网站可部署于任何支持 Node.js 的托管服务商，正式上线时将公布托管方信息。"] },
         { h: "知识产权", p: ["文字与版式归发布者所有。图片来自 Unsplash（Unsplash 许可）和维基共享资源（CC BY、CC BY-SA 或 CC0，并注明许可）。每张图片下方注明摄影师。", "地图底图由 OpenStreetMap 及其贡献者提供（ODbL 许可）。", "装饰用的茉莉花与茉莉花束（machmoum）图片来自维基共享资源，经抠图与修饰：Habib M’henni、Sami Mlouhi、David J. Stang、Sneha Jayaraman（CC BY-SA 3.0 / 4.0），B. Traeger、Forest 与 Kim Starr（CC BY 3.0）。衍生图片按相同许可发布。"] },
       ],
@@ -44,8 +44,8 @@ export const LEGAL: Docs = {
     en: {
       updated: UPDATED,
       sections: [
-        { h: "Demonstration project", p: [DEMO_EN] },
-        { h: "Publisher", p: ["Jasmin Secret SARL (fictitious), travel agency, Avenue Abou el Kacem Chebbi, 2200 Tozeur, Tunisia. Category A licence no. 1858 (fictitious). Contact: bonjour@jasminsecret.tn.", "Publication director: Amira Ben Salem."] },
+        { h: "University project", p: [DEMO_EN] },
+        { h: "Publisher", p: ["Jasmin Secret, travel agency (registration in progress), Avenue Habib Bourguiba, 5000 Monastir, Tunisia. Contact: bonjour@jasminsecret.tn.", "Publication director: Yasmine Dhaou."] },
         { h: "Hosting", p: ["The site can be hosted by any Node.js-compatible provider. The host’s details will be published when the site goes live."] },
         { h: "Intellectual property", p: ["Texts and layout belong to the publisher. Photographs come from Unsplash (Unsplash License) and Wikimedia Commons (CC BY, CC BY-SA or CC0, licence stated). Each photographer is credited under the image.", "Map tiles are provided by OpenStreetMap and its contributors (ODbL licence).", "The decorative jasmine flowers and machmoums are Wikimedia Commons photographs, cut out and retouched: Habib M’henni, Sami Mlouhi, David J. Stang and Sneha Jayaraman (CC BY-SA 3.0 / 4.0), B. Traeger, Forest and Kim Starr (CC BY 3.0). These derived images are shared under the same licences."] },
       ],
@@ -114,7 +114,7 @@ export const LEGAL: Docs = {
     fr: {
       updated: UPDATED,
       sections: [
-        { h: "Responsable du traitement", p: ["Jasmin Secret (fictive), Tozeur. Les traitements relèvent de la loi organique tunisienne n° 2004-63 du 27 juillet 2004 sur la protection des données personnelles et, pour les voyageurs résidant dans l’Union européenne, du RGPD.", DEMO_FR] },
+        { h: "Responsable du traitement", p: ["Jasmin Secret, Monastir. Les traitements relèvent de la loi organique tunisienne n° 2004-63 du 27 juillet 2004 sur la protection des données personnelles et, pour les voyageurs résidant dans l’Union européenne, du RGPD.", DEMO_FR] },
         { h: "Données collectées", p: ["Compte : nom, email, mot de passe (stocké chiffré), téléphone, identifiant WeChat et langue préférée, s’ils sont renseignés.", "Réservations et demandes : dates, nombre de voyageurs, options, remarques, messages."] },
         { h: "Finalités", p: ["Organiser votre voyage, vous contacter à son sujet, tenir notre comptabilité. Vos données ne sont ni vendues ni utilisées à des fins publicitaires."] },
         { h: "Durée de conservation", p: ["Données de compte : jusqu’à la suppression du compte. Réservations : durée légale de conservation des pièces comptables. Messages : trois ans."] },
@@ -125,7 +125,7 @@ export const LEGAL: Docs = {
     zh: {
       updated: UPDATED,
       sections: [
-        { h: "数据控制者", p: ["茉莉秘境（虚构），托泽尔。数据处理遵守突尼斯 2004 年 7 月 27 日第 2004-63 号个人数据保护组织法；对居住在欧盟的旅客，同时遵守《通用数据保护条例》。", DEMO_ZH] },
+        { h: "数据控制者", p: ["茉莉秘境，莫纳斯提尔。数据处理遵守突尼斯 2004 年 7 月 27 日第 2004-63 号个人数据保护组织法；对居住在欧盟的旅客，同时遵守《通用数据保护条例》。", DEMO_ZH] },
         { h: "收集的数据", p: ["账户：姓名、邮箱、密码（加密存储），以及您填写的电话、微信号与偏好语言。", "预订与需求：日期、人数、可选服务、备注与留言。"] },
         { h: "使用目的", p: ["安排您的行程、就行程与您联系、保存会计记录。我们不会出售您的数据，也不会将其用于广告。"] },
         { h: "保存期限", p: ["账户数据保存至账户注销；预订数据按会计凭证的法定期限保存；留言保存三年。"] },
@@ -136,7 +136,7 @@ export const LEGAL: Docs = {
     en: {
       updated: UPDATED,
       sections: [
-        { h: "Data controller", p: ["Jasmin Secret (fictitious), Tozeur. Processing is governed by Tunisian Organic Law no. 2004-63 of 27 July 2004 on personal data protection and, for travellers living in the European Union, by the GDPR.", DEMO_EN] },
+        { h: "Data controller", p: ["Jasmin Secret, Monastir. Processing is governed by Tunisian Organic Law no. 2004-63 of 27 July 2004 on personal data protection and, for travellers living in the European Union, by the GDPR.", DEMO_EN] },
         { h: "Data collected", p: ["Account: name, email, password (stored hashed), and phone, WeChat ID and preferred language if provided.", "Bookings and requests: dates, number of travellers, options, notes, messages."] },
         { h: "Purposes", p: ["To organise your journey, contact you about it and keep our accounts. Your data is never sold or used for advertising."] },
         { h: "Retention", p: ["Account data: until the account is deleted. Bookings: the legal retention period for accounting records. Messages: three years."] },

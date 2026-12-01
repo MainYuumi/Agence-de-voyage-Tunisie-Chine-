@@ -167,7 +167,7 @@ export const ARTICLES: ArticleSeed[] = [
       en: "Summer is long in the South. From June to September, days in Douz often pass forty degrees and the camps close. In those months we only run journeys in the North and on Djerba.\n\nOctober and November are the date months. The palm groves of Tozeur and Kebili fill with climbers and the air smells of sugar. Days are warm, nights begin to cool.\n\nFrom December to February, desert nights can come close to zero, but days are clear and the light is low, ideal for photography. In winter a thin film of water often covers the chott and mirrors the sky.\n\nIn March and April the almond trees flower in the oases and the mountain springs run strongest. It is also the steadiest season for ballooning. If we had to pick one month, it would be March.",
     },
     cover: "grandErgDune",
-    author: "Amira Ben Salem",
+    author: "Yasmine Dhaou",
     daysAgo: 12,
   },
   {
@@ -184,7 +184,7 @@ export const ARTICLES: ArticleSeed[] = [
       en: "Around Tataouine, on the ridges and across the plain, stand rows of vaulted cells stacked up to five or six levels. These ghorfas were where tribes stored barley, olive oil and wool.\n\nMuch of the tribe spent long months away with the herds while a few keepers stayed at the granary. The ksour were built on easily defended sites, with a single low door barred with palm wood.\n\nToday some have been restored as inns or workshops; others are abandoned and slowly returning to the earth. Ksar Ouled Soltane is the best preserved, and a festival is still held there every year.\n\nWe suggest going early, when the light slants into the vaults and picks out the handprints in the plaster.",
     },
     cover: "ksarHadadaDomes",
-    author: "Lin Xiaoyu",
+    author: "Yasmine Dhaou",
     daysAgo: 30,
   },
   {
@@ -201,7 +201,7 @@ export const ARTICLES: ArticleSeed[] = [
       en: "The Great Mosque of Kairouan, founded in 670, is one of the oldest in the Maghreb. Non-Muslims may enter the courtyard but not the prayer hall. Before eight in the morning the marble is still cool and there is hardly anyone.\n\nAfterwards, walk south down the medina’s main street past one carpet shop after another. The real workshops are upstairs or in back courtyards; the weavers do not call out to passers-by, so ask your guide.\n\nAfter lunch, the Aghlabid basins: two circular reservoirs from the ninth century that once supplied the whole city.\n\nAt dusk, back to the medina for makroudh: semolina filled with dates, fried and dipped in honey. The best bakeries bake once in the afternoon and close when they sell out.",
     },
     cover: "kairouanOkba",
-    author: "Amira Ben Salem",
+    author: "Yasmine Dhaou",
     daysAgo: 55,
   },
   {
@@ -218,42 +218,7 @@ export const ARTICLES: ArticleSeed[] = [
       en: "From November, starlings coming down from Europe winter on Djerba. By day they scatter across the fields; at dusk they return en masse to the palm groves and draw shapes in the sky for about twenty minutes.\n\nThe best viewpoints are in the west of the island, away from the hotel strip, on the back roads between Midoun and Guellala. No binoculars needed: just arrive half an hour before sunset.\n\nFarmers have mixed feelings: the birds eat some of the olives but also bring photographers. Our guide Mohamed grew up here and knows which grove is liveliest this year.\n\nThe next morning the flock leaves at sunrise. From the medina it is a fifteen-minute bike ride.",
     },
     cover: "djerbaStarlings2",
-    author: "Lin Xiaoyu",
+    author: "Yasmine Dhaou",
     daysAgo: 80,
-  },
-];
-
-export type TestimonialSeed = { name: string; city: L3; quote: L3; tourSlug: string };
-
-export const TESTIMONIALS: TestimonialSeed[] = [
-  {
-    name: "王女士",
-    city: { zh: "上海", fr: "Shanghai", en: "Shanghai" },
-    quote: {
-      zh: "最难忘的是马特马塔那顿晚饭。女主人不会说中文，我们也不会阿拉伯语，但导游一直在旁边翻译，聊到很晚。",
-      fr: "Le plus marquant reste le dîner à Matmata. La maîtresse de maison ne parlait pas chinois, nous pas l’arabe, mais notre guide a traduit toute la soirée et nous sommes restés très tard.",
-      en: "The dinner in Matmata stays with me most. Our host spoke no Chinese and we spoke no Arabic, but the guide translated all evening and we stayed very late.",
-    },
-    tourSlug: "ksour-et-etoiles-du-sud",
-  },
-  {
-    name: "陈先生一家",
-    city: { zh: "成都", fr: "Chengdu", en: "Chengdu" },
-    quote: {
-      zh: "带着两个孩子，我们担心沙漠太辛苦。结果营地的床比酒店还舒服，孩子们到现在还在说那天晚上的星星。",
-      fr: "Avec deux enfants, nous craignions que le désert soit trop dur. Les lits du camp étaient plus confortables qu’à l’hôtel, et les enfants parlent encore des étoiles.",
-      en: "With two children we worried the desert would be too hard. The camp beds were more comfortable than the hotel, and the children still talk about the stars.",
-    },
-    tourSlug: "sahara-prive-douz",
-  },
-  {
-    name: "李女士",
-    city: { zh: "深圳", fr: "Shenzhen", en: "Shenzhen" },
-    quote: {
-      zh: "行程每天只安排一两个地方，节奏刚好。周阿姨做的中餐让我父母很安心。",
-      fr: "Un ou deux lieux par jour, le rythme était juste. Les repas chinois de Mme Zhou ont beaucoup rassuré mes parents.",
-      en: "One or two places a day, the pace was right. Mrs Zhou’s Chinese meals put my parents at ease.",
-    },
-    tourSlug: "oasis-de-montagne",
   },
 ];

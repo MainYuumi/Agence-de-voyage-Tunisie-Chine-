@@ -3,7 +3,7 @@
     "siteName": "Jasmin Secret",
     "siteNameAlt": "茉莉秘境",
     "tagline": "Voyages privés dans les trois Tunisie",
-    "description": "Agence de voyage privée basée à Tozeur. Forêts du Nord, côte du Sahel, Sahara du Sud : circuits sur mesure avec guide mandarinophone.",
+    "description": "Agence de voyage privée basée à Monastir. Forêts du Nord, côte du Sahel, Sahara du Sud : circuits sur mesure avec guide mandarinophone.",
     "home": "Trois Tunisie, un seul voyage"
   },
   "nav": {
@@ -25,8 +25,8 @@
     "primary": "Navigation principale"
   },
   "footer": {
-    "address": "Avenue Abou el Kacem Chebbi, 2200 Tozeur, Tunisie",
-    "licence": "Agence de voyage agréée, licence A n° 1858 (fictive, projet de démonstration)",
+    "address": "Avenue Habib Bourguiba, 5000 Monastir, Tunisie",
+    "licence": "Projet universitaire. Agence en cours d’immatriculation.",
     "explore": "Voyager",
     "agency": "L’agence",
     "legal": "Informations",
@@ -37,7 +37,10 @@
     "wechatId": "ID : JasminSecretTN",
     "rights": "Tous droits réservés.",
     "photos": "Photographies : Unsplash, crédits sur chaque image.",
-    "demo": "Projet de démonstration : aucun paiement réel n’est effectué."
+    "demo": "Projet de démonstration : aucun paiement réel n’est effectué.",
+    "demoBanner": "Projet universitaire – aucune réservation réelle",
+    "mapLink": "Voir sur la carte",
+    "newTab": "(s’ouvre dans un nouvel onglet)"
   },
   "common": {
     "discoverTour": "Découvrir le circuit",
@@ -120,7 +123,7 @@
     "heroCaption": "Les dunes au sud de Douz, en fin de journée",
     "manifestoEyebrow": "Notre façon de faire",
     "manifestoTitle": "Peu de kilomètres, beaucoup de temps au même endroit.",
-    "manifestoBody1": "Nous sommes installés à Tozeur depuis 2018, avec des correspondants à Aïn Draham et à Mahdia. Nous connaissons le garde forestier de Kroumirie, les pêcheurs de Mahdia qui sortent avant l’aube, les familles qui habitent encore les maisons creusées de Matmata et le chamelier de Douz qui sait où dormir quand le vent se lève.",
+    "manifestoBody1": "Nous sommes installés à Monastir, avec des correspondants à Aïn Draham et dans le Sud. Nous connaissons le garde forestier de Kroumirie, les pêcheurs de Mahdia qui sortent avant l’aube, les familles qui habitent encore les maisons creusées de Matmata et le chamelier de Douz qui sait où dormir quand le vent se lève.",
     "manifestoBody2": "Chaque voyage est privé : votre véhicule, votre chauffeur, un guide francophone, et un guide mandarinophone si vous le souhaitez. Pas de groupe constitué, pas d’horaire imposé.",
     "manifestoLink": "Notre histoire",
     "featuredEyebrow": "Circuits",
@@ -135,8 +138,6 @@
     "hidden2Body": "Entre Tozeur et Kébili, la route traverse le lac sur 60 km. En hiver, une fine couche d’eau reflète le ciel.",
     "hidden3Title": "Les oasis de montagne",
     "hidden3Body": "Chebika, Tamerza et Midès, à la frontière algérienne : des palmeraies accrochées aux gorges, loin des cars.",
-    "testimonialsEyebrow": "Ils sont partis avec nous",
-    "testimonialsTitle": "Retours de voyageurs",
     "bespokeEyebrow": "Sur-mesure",
     "bespokeTitle": "Vous avez des dates, nous avons les adresses.",
     "bespokeBody": "Dites-nous combien de temps vous avez, qui voyage et ce qui vous intéresse. Nous vous envoyons un itinéraire détaillé sous 48 heures, en chinois ou en français.",
@@ -154,8 +155,8 @@
     "pledge1Body": "Véhicule, chauffeur et guide privés, du premier au dernier jour. Jamais de groupe constitué.",
     "pledge2Title": "Un guide qui parle mandarin",
     "pledge2Body": "Un guide francophone toujours, un guide mandarinophone si vous le souhaitez, et la cuisine chinoise en option.",
-    "pledge3Title": "Une équipe sur place",
-    "pledge3Body": "Installés à Tozeur depuis 2018, avec des correspondants dans le Nord et le Sahel, joignables sur WeChat avant, pendant et après le voyage.",
+    "pledge3Title": "Une équipe locale à Monastir",
+    "pledge3Body": "Notre équipe est installée à Monastir, avec des correspondants dans le Nord et dans le Sud, joignable sur WeChat avant, pendant et après le voyage.",
     "mosaicEyebrow": "Carnet d’images",
     "mosaicTitle": "De la neige de Kroumirie à l’or du Sahara",
     "mosaicLink": "Toutes les expériences",
@@ -178,7 +179,8 @@
     "sudPlaces": "Douz · Tozeur · Chebika · Tataouine · Matmata · Djerba",
     "sudBody": "Les dunes du Grand Erg à Douz, les oasis de montagne autour de Tozeur, les greniers fortifiés de Tataouine, les maisons creusées de Matmata et l’île de Djerba.",
     "sudSeason": "Octobre à avril",
-    "sudLink": "Les circuits du Sud"
+    "sudLink": "Les circuits du Sud",
+    "pledgesTitle": "Trois promesses, du premier au dernier jour"
   },
   "tours": {
     "metaTitle": "Circuits privés en Tunisie : Nord, Sahel et Sud",
@@ -427,13 +429,13 @@
   },
   "about": {
     "metaTitle": "L’agence",
-    "metaDescription": "Jasmin Secret, agence de voyage privée fondée à Tozeur en 2018 : le Nord, le Sahel et le Sud tunisiens. Tourisme responsable et artisans locaux.",
+    "metaDescription": "Jasmin Secret, agence de voyage privée fondée par Yasmine Dhaou à Monastir : le Nord, le Sahel et le Sud tunisiens. Tourisme responsable et artisans locaux.",
     "eyebrow": "L’agence",
-    "title": "Une petite équipe, installée à Tozeur",
-    "lead": "Jasmin Secret est née d’une rencontre entre une guide tunisienne et une interprète de Chengdu, toutes deux lassées des circuits en car.",
+    "title": "Une petite équipe, installée à Monastir",
+    "lead": "Jasmin Secret est née d’une idée de Yasmine Dhaou : faire découvrir la Tunisie aux voyageurs chinois autrement que depuis un car.",
     "storyTitle": "Notre histoire",
-    "story1": "En 2018, Amira Ben Salem guidait depuis dix ans des groupes français dans le Sud. Lin Xiaoyu, interprète, y accompagnait des délégations chinoises. Elles se sont retrouvées à la même table, à Douz, et ont fait le même constat : les voyageurs passaient plus de temps dans le car que dans les villages.",
-    "story2": "Elles ont fondé l’agence avec une règle simple : ne proposer que des lieux où nous connaissons quelqu’un. D’abord le Sud, puis, à mesure que nos voyageurs demandaient à voir la mer et la forêt, le Sahel et le Nord. Aujourd’hui, l’équipe compte onze personnes, dont trois guides mandarinophones formés à Tozeur.",
+    "story1": "Yasmine Dhaou a grandi à Monastir, entre la médina, le ribat et la mer. En voyant arriver les premiers voyageurs chinois, elle a fait un constat : ils passaient plus de temps dans le car que dans les villages, et personne ne leur parlait dans leur langue.",
+    "story2": "Elle a conçu l’agence avec une règle simple : ne proposer que des lieux où nous connaissons quelqu’un. Le Sahel d’abord, autour de Monastir, puis le Nord et le Sud, à quelques heures de route. Jasmin Secret est un projet universitaire : l’agence est en cours d’immatriculation.",
     "commitmentsTitle": "Nos engagements",
     "c1Title": "Des groupes privés, toujours",
     "c1Body": "Jamais plus de douze voyageurs, jamais d’autres clients dans votre véhicule.",
@@ -444,7 +446,7 @@
     "c4Title": "Des bivouacs sans trace",
     "c4Body": "Camps démontés après chaque nuit, déchets ramenés à Douz, aucun quad ni véhicule dans les dunes.",
     "teamTitle": "L’équipe",
-    "teamBody": "Onze personnes entre Tozeur, Mahdia et Aïn Draham : conseillères, guides, chauffeurs et une cuisinière, Mme Zhou, qui prépare les repas chinois.",
+    "teamBody": "Une équipe locale à Monastir et des correspondants dans le Nord et dans le Sud : conseillères, guides, chauffeurs et notre cuisinière, qui prépare les repas chinois.",
     "cta": "Nous écrire"
   },
   "faq": {
@@ -459,7 +461,7 @@
   },
   "contact": {
     "metaTitle": "Contact",
-    "metaDescription": "Écrivez à Jasmin Secret par formulaire, email ou WeChat. Bureau à Tozeur.",
+    "metaDescription": "Écrivez à Jasmin Secret par formulaire, email ou WeChat. Bureau à Monastir.",
     "eyebrow": "Contact",
     "title": "Nous écrire",
     "lead": "Nous répondons en chinois, en français ou en anglais, sous 24 heures ouvrées.",
@@ -476,7 +478,7 @@
     "wechatBody": "Scannez pour ajouter notre conseillère.",
     "wechatDemo": "QR code de démonstration",
     "emailTitle": "Email",
-    "mapLabel": "Carte du bureau à Tozeur"
+    "mapLabel": "Carte du bureau à Monastir"
   },
   "legal": {
     "noticeTitle": "Mentions légales",

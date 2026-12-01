@@ -3,7 +3,7 @@
     "siteName": "Jasmin Secret",
     "siteNameAlt": "茉莉秘境",
     "tagline": "Private journeys through the three Tunisias",
-    "description": "A private travel agency based in Tozeur. Northern forests, the Sahel coast, the southern Sahara: tailored journeys with a Mandarin-speaking guide.",
+    "description": "A private travel agency based in Monastir. Northern forests, the Sahel coast, the southern Sahara: tailored journeys with a Mandarin-speaking guide.",
     "home": "Three Tunisias, one journey"
   },
   "nav": {
@@ -25,8 +25,8 @@
     "primary": "Main navigation"
   },
   "footer": {
-    "address": "Avenue Abou el Kacem Chebbi, 2200 Tozeur, Tunisia",
-    "licence": "Licensed travel agency, category A licence no. 1858 (fictitious, demo project)",
+    "address": "Avenue Habib Bourguiba, 5000 Monastir, Tunisia",
+    "licence": "University project. Agency registration in progress.",
     "explore": "Travel",
     "agency": "The agency",
     "legal": "Information",
@@ -37,7 +37,10 @@
     "wechatId": "ID: JasminSecretTN",
     "rights": "All rights reserved.",
     "photos": "Photography: Unsplash, credited on each image.",
-    "demo": "Demo project: no real payment is ever taken."
+    "demo": "Demo project: no real payment is ever taken.",
+    "demoBanner": "University project – no real bookings",
+    "mapLink": "View on the map",
+    "newTab": "(opens in a new tab)"
   },
   "common": {
     "discoverTour": "Discover the journey",
@@ -120,7 +123,7 @@
     "heroCaption": "The dunes south of Douz, late afternoon",
     "manifestoEyebrow": "How we work",
     "manifestoTitle": "Few kilometres, a lot of time in each place.",
-    "manifestoBody1": "We have been based in Tozeur since 2018, with partners in Ain Draham and Mahdia. We know the forest ranger in Kroumirie, the Mahdia fishermen who go out before dawn, the families who still live in the dug-out houses of Matmata, and the camel driver in Douz who knows where to sleep when the wind picks up.",
+    "manifestoBody1": "We are based in Monastir, with partners in Ain Draham and in the South. We know the forest ranger in Kroumirie, the Mahdia fishermen who go out before dawn, the families who still live in the dug-out houses of Matmata, and the camel driver in Douz who knows where to sleep when the wind picks up.",
     "manifestoBody2": "Every journey is private: your own vehicle, your own driver, a French-speaking guide and, if you wish, a Mandarin-speaking one. No group departures, no fixed timetable.",
     "manifestoLink": "Our story",
     "featuredEyebrow": "Journeys",
@@ -135,8 +138,6 @@
     "hidden2Body": "Between Tozeur and Kebili the road crosses the lake for 60 km. In winter a thin film of water mirrors the sky.",
     "hidden3Title": "The mountain oases",
     "hidden3Body": "Chebika, Tamerza and Midès, on the Algerian border: palm groves clinging to gorges, far from the coaches.",
-    "testimonialsEyebrow": "Travellers",
-    "testimonialsTitle": "From those who came with us",
     "bespokeEyebrow": "Tailor-made",
     "bespokeTitle": "You have the dates. We have the addresses.",
     "bespokeBody": "Tell us how much time you have, who is travelling and what interests you. We will send a detailed itinerary within 48 hours, in Chinese or French.",
@@ -154,8 +155,8 @@
     "pledge1Body": "Your own vehicle, driver and guide from the first day to the last. Never a group tour.",
     "pledge2Title": "A Mandarin-speaking guide",
     "pledge2Body": "A French-speaking guide throughout, a Mandarin-speaking guide if you wish, and Chinese cuisine on request.",
-    "pledge3Title": "A team on the ground",
-    "pledge3Body": "Based in Tozeur since 2018, with partners in the North and the Sahel, reachable on WeChat before, during and after your journey.",
+    "pledge3Title": "A local team in Monastir",
+    "pledge3Body": "Our team is based in Monastir, with partners in the North and the South, reachable on WeChat before, during and after your journey.",
     "mosaicEyebrow": "Picture book",
     "mosaicTitle": "From the snows of Kroumirie to the gold of the Sahara",
     "mosaicLink": "All experiences",
@@ -178,7 +179,8 @@
     "sudPlaces": "Douz · Tozeur · Chebika · Tataouine · Matmata · Djerba",
     "sudBody": "The Grand Erg dunes at Douz, the mountain oases around Tozeur, the fortified granaries of Tataouine, the dug-out houses of Matmata and the island of Djerba.",
     "sudSeason": "October to April",
-    "sudLink": "Journeys in the South"
+    "sudLink": "Journeys in the South",
+    "pledgesTitle": "Three promises, from the first day to the last"
   },
   "tours": {
     "metaTitle": "Private journeys in Tunisia: North, Sahel and South",
@@ -427,13 +429,13 @@
   },
   "about": {
     "metaTitle": "About",
-    "metaDescription": "Jasmin Secret, a private travel agency founded in Tozeur in 2018: the North, the Sahel and the South of Tunisia. Responsible travel and local craftspeople.",
+    "metaDescription": "Jasmin Secret, a private travel agency founded by Yasmine Dhaou in Monastir: the North, the Sahel and the South of Tunisia. Responsible travel and local craftspeople.",
     "eyebrow": "The agency",
-    "title": "A small team, based in Tozeur",
-    "lead": "Jasmin Secret began when a Tunisian guide met an interpreter from Chengdu. Both were tired of coach tours.",
+    "title": "A small team, based in Monastir",
+    "lead": "Jasmin Secret began with an idea of Yasmine Dhaou’s: to show Chinese travellers Tunisia from somewhere other than a coach window.",
     "storyTitle": "Our story",
-    "story1": "In 2018 Amira Ben Salem had spent ten years guiding French groups through the South. Lin Xiaoyu was there as an interpreter for Chinese delegations. They ended up at the same table in Douz and agreed on one thing: travellers spent more time on the coach than in the villages.",
-    "story2": "They founded the agency with one rule: only offer places where we know someone. First the South; then, as our travellers asked to see the sea and the forest, the Sahel and the North. The team is now eleven people, including three Mandarin-speaking guides trained in Tozeur.",
+    "story1": "Yasmine Dhaou grew up in Monastir, between the medina, the ribat and the sea. When the first Chinese travellers arrived, she noticed that they spent more time on the coach than in the villages, and that nobody spoke to them in their own language.",
+    "story2": "She built the agency on one simple rule: only offer places where we know someone. The Sahel first, around Monastir, then the North and the South, a few hours’ drive away. Jasmin Secret is a university project: the agency’s registration is in progress.",
     "commitmentsTitle": "What we commit to",
     "c1Title": "Private groups, always",
     "c1Body": "Never more than twelve travellers, never other clients in your vehicle.",
@@ -444,7 +446,7 @@
     "c4Title": "Camps that leave no trace",
     "c4Body": "Camps are taken down after each night, waste goes back to Douz, and no quads or vehicles enter the dunes.",
     "teamTitle": "The team",
-    "teamBody": "Eleven people between Tozeur, Mahdia and Ain Draham: advisers, guides, drivers and a cook, Mrs Zhou, who prepares the Chinese meals.",
+    "teamBody": "A local team in Monastir and partners in the North and the South: advisers, guides, drivers and our cook, who prepares the Chinese meals.",
     "cta": "Write to us"
   },
   "faq": {
@@ -459,7 +461,7 @@
   },
   "contact": {
     "metaTitle": "Contact",
-    "metaDescription": "Reach Jasmin Secret by form, email or WeChat. Office in Tozeur.",
+    "metaDescription": "Reach Jasmin Secret by form, email or WeChat. Office in Monastir.",
     "eyebrow": "Contact",
     "title": "Write to us",
     "lead": "We reply in Chinese, French or English within one working day.",
@@ -476,7 +478,7 @@
     "wechatBody": "Scan to add our travel adviser.",
     "wechatDemo": "Demo QR code",
     "emailTitle": "Email",
-    "mapLabel": "Map of the Tozeur office"
+    "mapLabel": "Map of the Monastir office"
   },
   "legal": {
     "noticeTitle": "Legal notice",

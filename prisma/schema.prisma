@@ -68,7 +68,6 @@ model Tour {
   images              TourImage[]
   bookings            Booking[]
   wishlist            Wishlist[]
-  testimonials        Testimonial[]
 }
 
 model TourDay {
@@ -234,20 +233,6 @@ model Article {
   publishedAt DateTime @default(now())
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-}
-
-model Testimonial {
-  id        String  @id @default(cuid())
-  name      String
-  cityZh    String
-  cityFr    String
-  cityEn    String
-  quoteZh   String
-  quoteFr   String
-  quoteEn   String
-  tourId    String?
-  sortOrder Int     @default(0)
-  tour      Tour?   @relation(fields: [tourId], references: [id], onDelete: SetNull)
 }
 
 model Wishlist {

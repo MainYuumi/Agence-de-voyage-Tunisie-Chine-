@@ -71,10 +71,6 @@ export async function getOtherTours(current: { id: string; region: string; sortO
   return all.sort((a, b) => Number(near(b.region)) - Number(near(a.region)) || after(a.sortOrder) - after(b.sortOrder)).slice(0, 2);
 }
 
-export function getTestimonials() {
-  return prisma.testimonial.findMany({ orderBy: { sortOrder: "asc" }, include: { tour: true }, take: 3 });
-}
-
 export function getExperiences(region?: string) {
   return prisma.experience.findMany({ where: { published: true, ...(region ? { region } : {}) }, orderBy: { sortOrder: "asc" } });
 }

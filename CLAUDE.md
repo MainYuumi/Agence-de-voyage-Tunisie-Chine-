@@ -15,6 +15,20 @@ Accueil : hero « Trois Tunisie », section `ThreeTunisias` juste après (trois 
 dont le survol met en avant le panneau). Photos du Nord et du Sahel : Wikimedia Commons, hébergées dans
 `public/photos` en 640 / 1080 / 1800 px (choisies par `lib/image-loader.ts`), crédits dans `docs/credits.md`.
 
+## Identité de l'agence (projet universitaire)
+- Fondatrice : **Yasmine Dhaou** (雅斯敏·达乌 en chinois), seule fondatrice : directrice de la publication, autrice des
+  articles du journal, nom du compte admin du seed. Pas d'autre personne nommée (la cuisinière reste « notre cuisinière »).
+- Siège : avenue Habib Bourguiba, 5000 Monastir, Tunisie (`CONTACT.office` : 35.7770, 10.8262 ; carte de la page
+  Contact, lien OpenStreetMap dans le pied de page).
+- Statut : « Projet universitaire. Agence en cours d'immatriculation. » Aucun numéro de licence ni de RNE, aucune date
+  de création ni effectif inventés, aucun faux avis (pas de témoignages : section « Nos engagements » à la place).
+- Déployé (`NEXT_PUBLIC_SITE_URL` hors `localhost`, `IS_DEPLOYED` dans `lib/site.ts`) : bandeau discret
+  « Projet universitaire – aucune réservation réelle » au-dessus de l'en-tête.
+
+## README
+Le README est toujours mis à jour dans le même commit que la modification qu'il décrit (fonctionnalités,
+installation, contenus vérifiés, limites). Aucune modification n'est terminée tant que le README ne la reflète pas.
+
 ## Stack (ne pas changer sans raison)
 - Next.js 15 (App Router) + TypeScript
 - Tailwind CSS 4

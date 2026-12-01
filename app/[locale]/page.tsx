@@ -18,7 +18,7 @@ import { formatCny, formatEur, pad2 } from "@/lib/format";
 import { PHOTOS, creditLine, photoSrc, pickUnused, resolvePhoto, type PhotoKey } from "@/lib/images";
 import { pick, tr } from "@/lib/localized";
 import { buildMetadata } from "@/lib/site";
-import { getExperiences, getFeaturedTours, getTestimonials } from "@/lib/queries";
+import { getExperiences, getFeaturedTours } from "@/lib/queries";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -79,13 +79,12 @@ function WithAccent({ text }: { text: string }) {
 
 export default async function HomePage({ params }: Props) {
   const { locale } = await params;
-  const [t, c, regions, tours, experiences, testimonials] = await Promise.all([
+  const [t, c, regions, tours, experiences] = await Promise.all([
     getTranslations({ locale, namespace: "home" }),
     getTranslations({ locale, namespace: "common" }),
     getTranslations({ locale, namespace: "regions" }),
     getFeaturedTours(),
     getExperiences(),
-    getTestimonials(),
   ]);
   // No photo twice on the page: the featured cards fall back on their gallery when
   // their cover already appears elsewhere (region panels, mosaic, experiences...).
@@ -159,31 +158,6 @@ export default async function HomePage({ params }: Props) {
               }))}
             />
           </div>
-        </div>
-      </section>
-
-      {/* Three commitments, straight under the hero. */}
-      <section className="bg-scarf-jaune" aria-labelledby="pledges-title">
-        <div className="container-x py-14 md:py-20">
-          <h2 id="pledges-title" className="eyebrow">
-            {t("pledgesLabel")}
-          </h2>
-          <ul className="mt-8 grid gap-10 md:grid-cols-3 md:gap-0">
-            {[1, 2, 3].map((n, i) => {
-              const Icon = PLEDGE_ICONS[i];
-              return (
-                <li key={n} className={`reveal flex gap-5 ${n > 1 ? "md:border-l md:border-blue/25 md:pl-8 lg:pl-10" : ""} ${n < 3 ? "md:pr-8 lg:pr-10" : ""}`}>
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-blue/40 bg-surface text-blue">
-                    <Icon size={20} strokeWidth={1.25} aria-hidden />
-                  </span>
-                  <div>
-                    <h3 className="font-serif text-2xl leading-tight">{t(`pledge${n}Title` as "pledge1Title")}</h3>
-                    <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">{t(`pledge${n}Body` as "pledge1Body")}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
         </div>
       </section>
 
@@ -339,37 +313,31 @@ export default async function HomePage({ params }: Props) {
         </section>
       ) : null}
 
-      {/* Testimonials: the patio. */}
-      {testimonials.length > 0 ? (
-        <section className="mt-24 md:mt-36" aria-labelledby="testimonials-title">
-          <TileBand />
-          <div className="bg-scarf-jaune relative py-20 md:py-28">
-            <CornerSprig corner="bl" variant="b" />
-            <div className="container-x relative">
-              <SectionHeading index="05" eyebrow={t("testimonialsEyebrow")} title={<span id="testimonials-title">{t("testimonialsTitle")}</span>} size="md" />
-              <div className="mt-14 grid gap-14 md:grid-cols-12">
-                {testimonials.map((q, i) => (
-                  <figure key={q.id} className={`reveal ${i === 0 ? "md:col-span-7" : "md:col-span-5"} ${i === 2 ? "md:col-start-8" : ""} border-t-2 border-blue pt-8`}>
-                    <blockquote className={`font-serif text-blue-deep ${i === 0 ? "text-3xl md:text-[2.6rem]" : "text-2xl"} leading-snug`}>“{tr(q, "quote", locale)}”</blockquote>
-                    <figcaption className="mt-6 text-sm text-muted">
-                      <span className="text-ink">{q.name}</span>, {tr(q, "city", locale)}
-                      {q.tour ? (
-                        <>
-                          {" · "}
-                          <Link href={`/circuits/${q.tour.slug}`} className="link-quiet">
-                            {tr(q.tour, "title", locale)}
-                          </Link>
-                        </>
-                      ) : null}
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            </div>
+      {/* Our commitments: the patio. (No traveller reviews: the agency is a university project, nothing invented.) */}
+      <section className="mt-24 md:mt-36" aria-labelledby="pledges-title">
+        <TileBand />
+        <div className="bg-scarf-jaune relative py-20 md:py-28">
+          <CornerSprig corner="bl" variant="b" />
+          <div className="container-x relative">
+            <SectionHeading index="05" eyebrow={t("pledgesLabel")} title={<span id="pledges-title">{t("pledgesTitle")}</span>} size="md" />
+            <ul className="mt-14 grid gap-12 md:grid-cols-3 md:gap-10 lg:gap-14">
+              {[1, 2, 3].map((n, i) => {
+                const Icon = PLEDGE_ICONS[i];
+                return (
+                  <li key={n} className="reveal border-t-2 border-blue pt-8">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full border border-blue/40 bg-surface text-blue">
+                      <Icon size={20} strokeWidth={1.25} aria-hidden />
+                    </span>
+                    <h3 className="mt-6 font-serif text-2xl leading-tight text-blue-deep md:text-[1.75rem]">{t(`pledge${n}Title` as "pledge1Title")}</h3>
+                    <p className="mt-3 text-[0.95rem] leading-relaxed text-muted">{t(`pledge${n}Body` as "pledge1Body")}</p>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-          <TileBand />
-        </section>
-      ) : null}
+        </div>
+        <TileBand />
+      </section>
 
       {/* Bespoke: the blue door at the end of the lane. */}
       <section className="container-x mt-24 md:mt-36" aria-labelledby="bespoke-title">

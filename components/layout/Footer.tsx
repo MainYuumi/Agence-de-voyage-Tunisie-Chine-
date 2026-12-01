@@ -6,6 +6,9 @@ import { MachmoumDivider } from "@/components/sbs/JasminePhotos";
 import { TileBand } from "@/components/sbs/TileBand";
 import { CONTACT } from "@/lib/site";
 
+const { lat, lng } = CONTACT.office;
+const OSM_URL = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
+
 export async function Footer() {
   const [t, nav] = await Promise.all([getTranslations("footer"), getTranslations("nav")]);
   const year = new Date().getFullYear();
@@ -50,6 +53,11 @@ export async function Footer() {
           <MachmoumDivider className="mt-6 justify-start [&>span:first-child]:hidden" />
           <address className="mt-8 max-w-xs text-sm not-italic leading-relaxed text-muted">
             {t("address")}
+            <br />
+            <a href={OSM_URL} target="_blank" rel="noopener noreferrer" className="link-quiet text-ink">
+              {t("mapLink")}
+              <span className="sr-only"> {t("newTab")}</span>
+            </a>
             <br />
             <a href={`mailto:${CONTACT.email}`} className="link-quiet text-ink">
               {CONTACT.email}
