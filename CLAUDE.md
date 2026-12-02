@@ -22,8 +22,7 @@ dont le survol met en avant le panneau). Photos du Nord et du Sahel : Wikimedia 
   Contact, lien OpenStreetMap dans le pied de page).
 - Statut : « Projet universitaire. Agence en cours d'immatriculation. » Aucun numéro de licence ni de RNE, aucune date
   de création ni effectif inventés, aucun faux avis (pas de témoignages : section « Nos engagements » à la place).
-- Déployé (`NEXT_PUBLIC_SITE_URL` hors `localhost`, `IS_DEPLOYED` dans `lib/site.ts`) : bandeau discret
-  « Projet universitaire – aucune réservation réelle » au-dessus de l'en-tête.
+- Mode démo (`DEMO_MODE`) : bandeau discret « Projet universitaire – aucune réservation réelle » au-dessus de l'en-tête.
 
 ## README
 Le README est toujours mis à jour dans le même commit que la modification qu'il décrit (fonctionnalités,
@@ -41,7 +40,28 @@ installation, contenus vérifiés, limites). Aucune modification n'est terminée
 - Framer Motion (animations de la direction artistique Sidi Bou Saïd)
 - Emails : Nodemailer avec compte de test Ethereal (lien d’aperçu affiché dans la console)
 
-Commandes à garder fonctionnelles : `npm run dev`, `npm run build`, `npx prisma db seed`.
+Commandes à garder fonctionnelles : `npm run dev`, `npm run build`, `npx prisma db seed`, `npm run db:seed:prod`,
+`npm run admin:create`, `npm run lint`, `npm run typecheck`.
+
+## Mise en production (Vercel + Neon), par phases
+Une phase = un commit, build et tests verts avant la suivante, README et CLAUDE.md à jour à chaque phase.
+1. Modes et configuration (fait). 2. PostgreSQL (Neon), enums Prisma, `prisma migrate`. 3. Emails réels (SMTP Gmail,
+`AGENCY_INBOX`). 4. Sécurité (limites d'essais, Turnstile, vérification d'email, TOTP admin, audit, en-têtes).
+5. Paiement Konnect (sandbox, webhook re-vérifié, idempotent). 6. Tests versionnés, GitHub Actions, Sentry, pages
+légales (loi 2004-63, INPDP), guide de déploiement.
+
+## Modes et configuration
+- `DEMO_MODE` (`lib/demo-mode.ts`, `true` / `false`, vide = actif seulement pour `localhost`) : bandeau « Projet
+  universitaire », bouton du compte de démonstration, seed de démo, paiement simulé. Lu côté serveur seulement
+  (`DEMO_MODE` dans `lib/site.ts`).
+- Variables validées par zod (`lib/env.ts`) au `next build` (`next.config.ts`) et au démarrage (`instrumentation.ts`).
+  En production : `AUTH_SECRET` de 32 caractères ; hors mode démo : URL `https://` publique, base non fichier.
+  Toute nouvelle variable obligatoire s'ajoute là et dans `.env.example` (documenté).
+- Seeds : `prisma/seed.ts` aiguille selon `DEMO_MODE` (`--production` force). Contenus dans `prisma/seed-content.ts`
+  (par slug, existants conservés, `--overwrite` pour réécrire) ; `prisma/seed-demo.ts` vide la base puis crée comptes,
+  réservations et messages, jamais hors mode démo. Aucun compte en production : `npm run admin:create` (ADMIN_EMAIL,
+  ADMIN_PASSWORD 12+ caractères, ADMIN_NAME).
+- Scripts tsx hors Next : `import "./load-env"` (charge `.env` s'il existe, sans écraser l'environnement).
 
 ## Direction artistique — Sidi Bou Saïd
 
@@ -165,7 +185,7 @@ sommet en arche (`.auth-card` : ellipse de 9rem), contour `#0B3D6E` 1 px, ombre 
 (SVG en ligne), titre serif 2.25rem, sous-titre gris d'une ligne ; `TileBand` fine (12 px) et discrète sous la carte.
 Champs `.field-soft` (blanc, bordure `#8F8170`, 48 px, focus bordure + halo bleu), `PasswordInput` (œil),
 `PasswordStrength`, case CGV + confidentialité. Bouton « Remplir avec le compte de démonstration » seulement si
-`DEMO_MODE` (`lib/site.ts` : local par défaut, `DEMO_MODE=false` le coupe, jamais déployé ; la page passe le compte en prop).
+`DEMO_MODE` (la page passe le compte en prop ; voir « Modes et configuration »).
 Jeton de réinitialisation signé sans table (`lib/password-reset.ts`), email Ethereal. « Se souvenir de moi » : 30 jours,
 sinon 12 h (callback `jwt`). Ces pages sont hors sitemap (noindex).
 

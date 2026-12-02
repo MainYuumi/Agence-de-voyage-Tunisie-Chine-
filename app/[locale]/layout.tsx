@@ -6,7 +6,7 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { fontVariablesFor } from "@/lib/fonts";
-import { IS_DEPLOYED, SITE_URL, htmlLang } from "@/lib/site";
+import { DEMO_MODE, SITE_URL, htmlLang } from "@/lib/site";
 import { Header } from "@/components/layout/Header";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { Footer } from "@/components/layout/Footer";
@@ -83,8 +83,8 @@ export default async function LocaleLayout({ children, params }: Props) {
           >
             {t("skip")}
           </a>
-          {/* Once deployed, the site says plainly what it is. */}
-          {IS_DEPLOYED ? (
+          {/* In demo mode, the site says plainly what it is. */}
+          {DEMO_MODE ? (
             <p className="border-b border-rule bg-surface px-4 py-1.5 text-center text-xs text-muted">{footer("demoBanner")}</p>
           ) : null}
           <Header />

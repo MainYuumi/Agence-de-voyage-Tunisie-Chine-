@@ -2,7 +2,7 @@
 
 Site d’une agence de voyage privée conçu pour une clientèle chinoise, autour du concept « Trois Tunisie, un seul voyage » : le Nord (forêts de Kroumirie, Aïn Draham, Tabarka, Dougga, Bulla Regia, El Kef), le Sahel (Monastir, Sousse, Mahdia, El Jem) et le Sud (Douz, Tozeur, Chebika, Tataouine, Matmata, Djerba), avec 10 circuits. Chinois par défaut, français et anglais, guide mandarinophone et cuisine chinoise en option, paiement WeChat Pay / Alipay / UnionPay / carte (simulé), contact WeChat.
 
-**Projet universitaire.** L’agence Jasmin Secret, fondée par Yasmine Dhaou et basée avenue Habib Bourguiba à Monastir, est en cours d’immatriculation : aucune réservation ni aucun paiement réel n’est effectué. Le site ne montre aucun faux avis ni aucun faux numéro de licence. Une fois déployé (`NEXT_PUBLIC_SITE_URL` autre que `localhost`), il affiche un bandeau discret « Projet universitaire – aucune réservation réelle ».
+**Projet universitaire.** L’agence Jasmin Secret, fondée par Yasmine Dhaou et basée avenue Habib Bourguiba à Monastir, est en cours d’immatriculation : aucune réservation ni aucun paiement réel n’est effectué. Le site ne montre aucun faux avis ni aucun faux numéro de licence. En mode démo (`DEMO_MODE`, voir [Modes et configuration](#modes-et-configuration)), il affiche un bandeau discret « Projet universitaire – aucune réservation réelle ».
 
 ![Accueil](docs/screenshots/home-1440.png)
 
@@ -12,9 +12,9 @@ Prérequis : Node.js 20 ou plus récent (testé avec Node 24 et npm 11).
 
 ```bash
 npm install
-cp .env.example .env          # puis renseigner AUTH_SECRET (voir ci-dessous)
+cp .env.example .env          # puis renseigner AUTH_SECRET (voir ci-dessous) ; chaque variable y est documentée
 npx prisma db push            # crée la base SQLite prisma/dev.db
-npx prisma db seed            # données de démonstration (relançable : la base est vidée puis recréée)
+npx prisma db seed            # en mode démo : données de démonstration (relançable : la base est vidée puis recréée)
 npm run dev                   # http://localhost:3000
 ```
 
@@ -24,7 +24,7 @@ npm run dev                   # http://localhost:3000
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-`npm run db:setup` enchaîne les deux commandes Prisma. Pour la production : `npm run build` puis `npm start`.
+`npm run db:setup` enchaîne les deux commandes Prisma. Pour la production : `npm run build` puis `npm start`. `npm run typecheck` vérifie les types sans construire.
 
 `npm run dev` (dossier `.next-dev`) et `npm run build` / `npm start` (dossier `.next`) peuvent tourner en même temps sans se gêner. Le client Prisma est généré par `npm install` et `prisma db push` ; après une modification de `schema.prisma`, relancer `npx prisma db push`.
 
@@ -39,9 +39,49 @@ Avec npm 11, les scripts d’installation des paquets sont bloqués par défaut 
 | Administrateur | `admin@jasminsecret.tn` | `Admin1234!` |
 | Client | `client@demo.cn` | `Client1234!` |
 
-En mode démo, le bouton « Remplir avec le compte de démonstration » de la page de connexion complète les champs avec le compte client. Le mode démo (`DEMO_MODE` dans `lib/site.ts`) est actif par défaut sur cette machine, se coupe avec `DEMO_MODE="false"` dans `.env` et n’est jamais actif sur un site déployé (`NEXT_PUBLIC_SITE_URL` hors `localhost`) : le bouton n’existe pas et les identifiants ne sont pas envoyés au navigateur.
+Ces comptes n’existent qu’en mode démo : ils sont créés par le seed de démonstration. Le bouton « Remplir avec le compte de démonstration » de la page de connexion complète les champs avec le compte client ; hors mode démo, le bouton n’existe pas et les identifiants ne sont pas envoyés au navigateur.
 
 Le client de démonstration a déjà trois réservations (dont une à moins de 30 jours du départ, donc non annulable en ligne), une demande sur-mesure traitée et deux circuits en favoris. Trois autres clients alimentent le tableau de bord.
+
+## Modes et configuration
+
+**`DEMO_MODE`** (`lib/demo-mode.ts`) : `true` en local, `false` en production. Vide, il suit l’adresse du site : actif pour `localhost`, coupé partout ailleurs.
+
+| | `DEMO_MODE=true` | `DEMO_MODE=false` |
+|---|---|---|
+| Bandeau « Projet universitaire – aucune réservation réelle » | affiché | absent |
+| Bouton « Remplir avec le compte de démonstration » | affiché | absent |
+| `npx prisma db seed` | base vidée, puis contenus + comptes, réservations et messages de démo | contenus seulement, rien n’est supprimé |
+| Paiement simulé | disponible | disponible tant que Konnect n’est pas branché (phase 5) |
+| Configuration de production | souple | stricte (voir ci-dessous) |
+
+**Validation des variables d’environnement** (`lib/env.ts`, zod). Elle tourne au `next build` (dans `next.config.ts`) et au démarrage du serveur (`instrumentation.ts`, qui affiche `[env] OK · production · mode démo coupé`). En production, `AUTH_SECRET` doit faire 32 caractères au moins et ne pas être `change-me` ; hors mode démo, `NEXT_PUBLIC_SITE_URL` doit être une adresse publique en `https://` et `DATABASE_URL` ne peut pas être un fichier local. Sinon, le build échoue et le serveur répond 500 sur toutes les pages, avec la liste de tous les problèmes dans les journaux :
+
+```
+Configuration invalide, l'application ne démarre pas :
+  - AUTH_SECRET : 32 caractères aléatoires au moins en production (voir README)
+  - DATABASE_URL : base de fichier locale refusée hors mode démo
+```
+
+Chaque variable est documentée dans `.env.example`.
+
+**Seeds.** Les contenus (circuits, expériences, articles) sont dans `prisma/seed-content.ts`, partagés par les deux seeds. Ils sont retrouvés par leur slug ; les contenus déjà en base sont conservés (ils ont pu être modifiés dans l’administration).
+
+```bash
+npx prisma db seed              # selon DEMO_MODE : démonstration ou production
+npm run db:seed:prod            # production, quel que soit DEMO_MODE : contenus manquants seulement
+npx tsx prisma/seed.ts --production --overwrite   # réécrit aussi les contenus existants depuis les fichiers du seed
+```
+
+Le seed de démonstration (`prisma/seed-demo.ts`) vide la base : il n’est jamais lancé hors mode démo.
+
+**Premier administrateur** (`scripts/create-admin.ts`). Le seed de production ne crée aucun compte :
+
+```bash
+ADMIN_EMAIL="vous@exemple.com" ADMIN_PASSWORD="…" npm run admin:create
+```
+
+Le mot de passe fait 12 caractères au moins, avec minuscule, majuscule, chiffre et symbole. `ADMIN_NAME` est facultatif (« Yasmine Dhaou » par défaut). Si l’adresse existe déjà, le script remplace son mot de passe et lui donne le rôle `ADMIN`. Les valeurs sont lues dans l’environnement (ou dans `.env`), jamais en argument, pour ne pas rester dans l’historique du terminal ; retirer `ADMIN_PASSWORD` une fois le compte créé.
 
 ## Parcours à tester
 
@@ -98,7 +138,11 @@ lib/
   pricing.ts           calcul du prix (aperçu client et montant serveur)
   images.ts            photothèque vérifiée
 messages/              chaînes d’interface zh / fr / en
-prisma/                schéma, seed et contenus du seed
+  env.ts               validation des variables d’environnement (zod)
+  demo-mode.ts         DEMO_MODE
+prisma/                schéma ; seed.ts (aiguillage), seed-content.ts, seed-demo.ts, seed-data/
+scripts/               create-admin.ts (npm run admin:create), load-env.ts
+instrumentation.ts     contrôle de la configuration au démarrage du serveur
 middleware.ts          langues + protection /compte, /reservation et /admin
 ```
 
@@ -127,6 +171,7 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 ## Vérifications effectuées
 
 - `npm run build` (types et ESLint) sans erreur.
+- Configuration (phase 1) : validation des variables sur 7 cas (local, build local en mode démo, secret factice, secret et base manquants, adresse locale et SQLite hors mode démo, configuration de production correcte, `DEMO_MODE` invalide) ; build refusé et serveur qui répond 500 avec la liste des problèmes quand la configuration est invalide ; `next start` en mode démo avec bandeau et bouton de démonstration ; seed de démo, seed de production sur la base de démo (rien de supprimé, contenus conservés, puis réécrits avec `--overwrite`), seed de production sur une base vierge (0 compte, 0 réservation) ; `admin:create` avec mot de passe faible, email manquant, création, puis remplacement du mot de passe.
 - Parcours complet de réservation testé dans un navigateur réel (Edge piloté par Playwright) : prix identique entre le widget et le serveur, retour au récapitulatif après connexion, CGV obligatoires, paiement simulé, confirmation, email Ethereal.
 - 42 scénarios fonctionnels : inscription et validation, favoris, profil, sur-mesure en 5 étapes, contact, règles d’annulation, refus d’accès admin et CSV pour un client, pages admin, filtres et export CSV, changement de statut, édition et dépublication d’un circuit, protection contre la suppression, réponses aux messages.
 - Connexion, inscription, mot de passe oublié et nouveau mot de passe à 375, 1024 et 1920 px, en français, chinois et anglais : 18 vérifications (ordre de tabulation, focus visible, œil, erreurs sous les champs, bouton de démonstration, robustesse, CGV, inscription, envoi du lien, email Ethereal, nouveau mot de passe, lien refusé à la deuxième utilisation, même réponse pour une adresse inconnue).

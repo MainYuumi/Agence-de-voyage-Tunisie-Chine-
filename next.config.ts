@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import createNextIntlPlugin from "next-intl/plugin";
+import { assertEnv } from "./lib/env";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
@@ -20,4 +22,9 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withNextIntl(nextConfig);
+// A deployment with a missing secret fails at build time, before it goes live
+// (instrumentation.ts checks again when the server starts).
+export default function config(phase: string): NextConfig {
+  if (phase === PHASE_PRODUCTION_BUILD) assertEnv({ ...process.env, NODE_ENV: "production" });
+  return withNextIntl(nextConfig);
+}
