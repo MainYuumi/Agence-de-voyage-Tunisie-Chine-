@@ -1,3 +1,4 @@
+import { turnstileKeys } from "@/lib/env";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
@@ -52,6 +53,7 @@ export default async function BespokePage({ params, searchParams }: Props) {
       </div>
       <div className="lg:col-span-7 lg:col-start-6">
         <BespokeForm
+          turnstileSiteKey={turnstileKeys().siteKey}
           minDate={toDateInput(addDays(todayUtc(), 14))}
           signedIn={Boolean(session?.user)}
           defaults={{

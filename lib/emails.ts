@@ -2,6 +2,8 @@ import "server-only";
 import type { MailInput } from "./mail";
 import { formatCny, formatDate, formatEur } from "./format";
 import type { Locale } from "./constants";
+import { CONTACT } from "./site";
+import fr from "@/messages/fr.json";
 
 type L = Locale;
 const pickL = <T,>(r: Record<L, T>, l: string): T => r[(l as L)] ?? r.zh;
@@ -9,16 +11,27 @@ const pickL = <T,>(r: Record<L, T>, l: string): T => r[(l as L)] ?? r.zh;
 const escape = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+/**
+ * Sober layout in the site's colours: cream-peach background, warm-white card, a thin
+ * Sidi Bou Said blue rule on top, deep-blue serif title. Tables and inline styles only
+ * (email clients ignore stylesheets).
+ */
 function layout(locale: string, title: string, body: string): string {
   const lang = locale === "zh" ? "zh-Hans" : locale;
-  return `<!doctype html><html lang="${lang}"><body style="margin:0;background:#FBFCFD;color:#0E2238;font-family:Helvetica,Arial,'PingFang SC','Microsoft YaHei',sans-serif">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:40px 16px">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#F1F5F9;border:1px solid #D6E2EE">
-<tr><td style="padding:32px 40px;border-bottom:1px solid #D6E2EE"><span style="font-family:Georgia,'Songti SC',serif;font-size:26px">Jasmin Secret</span><span style="font-family:Georgia,'Songti SC',serif;font-size:15px;color:#4B6584;margin-left:10px">茉莉秘境</span></td></tr>
-<tr><td style="padding:36px 40px"><h1 style="font-family:Georgia,'Songti SC',serif;font-weight:400;font-size:30px;line-height:1.15;margin:0 0 24px">${escape(title)}</h1>${body}</td></tr>
-<tr><td style="padding:24px 40px;border-top:1px solid #D6E2EE;font-size:12px;color:#4B6584">Avenue Habib Bourguiba, 5000 Monastir · bonjour@jasminsecret.tn · WeChat JasminSecretTN</td></tr>
+  return `<!doctype html><html lang="${lang}"><body style="margin:0;background:#FBF1E6;color:#0E2238;font-family:Helvetica,Arial,'PingFang SC','Microsoft YaHei',sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FBF1E6"><tr><td align="center" style="padding:40px 16px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFBF5;border:1px solid #D6E2EE;border-top:4px solid #0F5BA7">
+<tr><td style="padding:28px 40px;border-bottom:1px solid #D6E2EE"><span style="font-family:Georgia,'Songti SC',serif;font-size:26px;color:#0B3D6E">Jasmin Secret</span><span style="font-family:Georgia,'Songti SC',serif;font-size:15px;color:#4B6584;margin-left:10px">茉莉秘境</span></td></tr>
+<tr><td style="padding:36px 40px"><h1 style="font-family:Georgia,'Songti SC',serif;font-weight:400;font-size:30px;line-height:1.15;color:#0B3D6E;margin:0 0 24px">${escape(title)}</h1>${body}</td></tr>
+<tr><td style="padding:24px 40px;border-top:1px solid #D6E2EE;font-size:12px;line-height:1.6;color:#4B6584">Avenue Habib Bourguiba, 5000 Monastir · ${CONTACT.email} · WeChat ${CONTACT.wechatId}</td></tr>
 </table></td></tr></table></body></html>`;
 }
+
+const paragraph = (text: string) => `<p style="font-size:15px;line-height:1.7;margin:0 0 16px">${escape(text).replace(/\r?\n/g, "<br>")}</p>`;
+const quote = (text: string) =>
+  `<div style="margin:0 0 24px;padding:16px 20px;border-left:3px solid #0F5BA7;background:#FBF1E6;font-size:14px;line-height:1.7">${escape(text).replace(/\r?\n/g, "<br>")}</div>`;
+const button = (href: string, label: string) =>
+  `<p style="margin:8px 0 24px"><a href="${escape(href)}" style="display:inline-block;background:#0B3D6E;color:#FFFBF5;text-decoration:none;padding:14px 24px;font-size:14px;letter-spacing:.06em">${escape(label)}</a></p>`;
 
 const row = (label: string, value: string) =>
   `<tr><td style="padding:8px 0;color:#4B6584;font-size:14px;border-bottom:1px solid #D6E2EE">${escape(label)}</td><td style="padding:8px 0;font-size:14px;text-align:right;border-bottom:1px solid #D6E2EE">${escape(value)}</td></tr>`;
@@ -78,7 +91,7 @@ export function bookingConfirmationEmail(input: {
   const html = layout(
     l,
     title,
-    `<p style="font-size:15px;line-height:1.7;margin:0 0 24px">${escape(intro)}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table><p style="font-size:12px;color:#4B6584;margin:24px 0 0">${escape(pickL(COPY.demo, l))}</p>`,
+    `${paragraph(intro)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table><p style="font-size:12px;color:#4B6584;margin:24px 0 0">${escape(pickL(COPY.demo, l))}</p>`,
   );
   const text = [
     title,
@@ -113,7 +126,35 @@ export function bespokeAckEmail(input: { locale: string; to: string; name: strin
     to: input.to,
     subject: `${subject} · Jasmin Secret`,
     text: `${subject}\n\n${body}`,
-    html: layout(l, subject, `<p style="font-size:15px;line-height:1.7;margin:0">${escape(body)}</p>`),
+    html: layout(l, subject, paragraph(body)),
+  };
+}
+
+const CONTACT_ACK = {
+  subject: { zh: "我们已收到您的留言", fr: "Nous avons bien reçu votre message", en: "We have received your message" },
+  body: {
+    zh: (name: string) => `${name}，您好：感谢您的来信。我们会在 24 个工作小时内回复您。以下是您留言的副本。`,
+    fr: (name: string) => `Bonjour ${name}, merci pour votre message. Nous vous répondons sous 24 heures ouvrées. En voici une copie.`,
+    en: (name: string) => `Hello ${name}, thank you for your message. We will reply within 24 business hours. Here is a copy.`,
+  },
+  reply: {
+    zh: "如需补充信息，直接回复本邮件即可。",
+    fr: "Pour ajouter une précision, il suffit de répondre à cet email.",
+    en: "To add anything, simply reply to this email.",
+  },
+} as const;
+
+/** Acknowledgement to the visitor who used the contact form, in their language, with a copy of the message. */
+export function contactAckEmail(input: { locale: string; to: string; name: string; subject: string; message: string }): MailInput {
+  const l = input.locale;
+  const subject = pickL(CONTACT_ACK.subject, l);
+  const body = pickL(CONTACT_ACK.body, l)(input.name);
+  const reply = pickL(CONTACT_ACK.reply, l);
+  return {
+    to: input.to,
+    subject: `${subject} · Jasmin Secret`,
+    text: `${subject}\n\n${body}\n\n${input.subject}\n${input.message}\n\n${reply}`,
+    html: layout(l, subject, `${paragraph(body)}${quote(`${input.subject}\n\n${input.message}`)}<p style="font-size:13px;color:#4B6584;margin:0">${escape(reply)}</p>`),
   };
 }
 
@@ -125,10 +166,7 @@ const REPLY = {
 export function replyEmail(input: { locale: string; to: string; subject: string; message: string }): MailInput {
   const l = input.locale;
   const subject = `${pickL(REPLY.subject, l)}${input.subject}`;
-  const paragraphs = input.message
-    .split(/\r?\n\s*\r?\n/)
-    .map((p) => `<p style="font-size:15px;line-height:1.7;margin:0 0 16px">${escape(p).replace(/\r?\n/g, "<br>")}</p>`)
-    .join("");
+  const paragraphs = input.message.split(/\r?\n\s*\r?\n/).map(paragraph).join("");
   return { to: input.to, subject: `${subject} · Jasmin Secret`, text: input.message, html: layout(l, input.subject, paragraphs) };
 }
 
@@ -162,10 +200,159 @@ export function passwordResetEmail(input: { locale: string; to: string; name: st
     html: layout(
       l,
       subject,
-      `<p style="font-size:15px;line-height:1.7;margin:0 0 24px">${escape(body)}</p>` +
-        `<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#0B3D6E;color:#FBFCFD;text-decoration:none;padding:14px 24px;font-size:14px;letter-spacing:.08em">${escape(cta)}</a></p>` +
+      paragraph(body) +
+        button(input.url, cta) +
         `<p style="font-size:13px;line-height:1.6;color:#4B6584;margin:0 0 8px">${url}</p>` +
         `<p style="font-size:13px;line-height:1.6;color:#4B6584;margin:0">${escape(ignore)}</p>`,
     ),
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* Notifications to the agency inbox (AGENCY_INBOX), in French.        */
+/* replyTo is the client: answering the notification writes to them.  */
+/* ------------------------------------------------------------------ */
+
+type Field = [label: string, value: string | number | null | undefined];
+
+function agencyEmail(input: { subject: string; title: string; intro: string; fields: Field[]; message?: string | null; adminUrl: string; replyTo: string; to: string }): MailInput {
+  const fields = input.fields.filter(([, v]) => v !== null && v !== undefined && v !== "");
+  const rows = fields.map(([k, v]) => row(k, String(v))).join("");
+  const html = layout(
+    "fr",
+    input.title,
+    paragraph(input.intro) +
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px">${rows}</table>` +
+      (input.message ? quote(input.message) : "") +
+      button(input.adminUrl, "Ouvrir dans l’administration") +
+      `<p style="font-size:13px;color:#4B6584;margin:0">Répondre à cet email écrit directement au client (${escape(input.replyTo)}).</p>`,
+  );
+  const text = [
+    input.title,
+    "",
+    input.intro,
+    "",
+    ...fields.map(([k, v]) => `${k} : ${v}`),
+    ...(input.message ? ["", input.message] : []),
+    "",
+    `Administration : ${input.adminUrl}`,
+  ].join("\n");
+  return { to: input.to, subject: input.subject, replyTo: input.replyTo, html, text };
+}
+
+const LANG_FR: Record<string, string> = { zh: "chinois", fr: "français", en: "anglais" };
+const label = (dict: Record<string, string>, key: string) => dict[key] ?? key;
+
+export function agencyContactEmail(input: {
+  to: string;
+  adminUrl: string;
+  name: string;
+  email: string;
+  wechatId?: string | null;
+  subject: string;
+  message: string;
+  locale: string;
+}): MailInput {
+  return agencyEmail({
+    to: input.to,
+    replyTo: input.email,
+    adminUrl: input.adminUrl,
+    subject: `[Jasmin Secret] Nouveau message – ${input.name}`,
+    title: "Nouveau message de contact",
+    intro: `${input.name} a écrit depuis le formulaire de contact.`,
+    fields: [
+      ["Nom", input.name],
+      ["Email", input.email],
+      ["WeChat", input.wechatId],
+      ["Langue", label(LANG_FR, input.locale)],
+      ["Sujet", input.subject],
+    ],
+    message: input.message,
+  });
+}
+
+export function agencyBespokeEmail(input: {
+  to: string;
+  adminUrl: string;
+  name: string;
+  email: string;
+  phone?: string | null;
+  wechatId?: string | null;
+  startDate?: Date | null;
+  endDate?: Date | null;
+  flexibleDates: boolean;
+  adults: number;
+  children: number;
+  interests: string[];
+  budget: string;
+  guideLanguage: string;
+  message?: string | null;
+  locale: string;
+  signedIn: boolean;
+}): MailInput {
+  const dates =
+    input.flexibleDates || !input.startDate ? "Dates souples" : `${formatDate(input.startDate, "fr")} → ${input.endDate ? formatDate(input.endDate, "fr") : "?"}`;
+  return agencyEmail({
+    to: input.to,
+    replyTo: input.email,
+    adminUrl: input.adminUrl,
+    subject: `[Jasmin Secret] Nouvelle demande sur-mesure – ${input.name}`,
+    title: "Nouvelle demande sur-mesure",
+    intro: `${input.name} a envoyé une demande de voyage sur-mesure${input.signedIn ? " depuis son compte" : ""}.`,
+    fields: [
+      ["Nom", input.name],
+      ["Email", input.email],
+      ["Téléphone", input.phone],
+      ["WeChat", input.wechatId],
+      ["Langue", label(LANG_FR, input.locale)],
+      ["Dates", dates],
+      ["Voyageurs", `${input.adults} adulte(s), ${input.children} enfant(s)`],
+      ["Envies", input.interests.map((i) => label(fr.interests, i)).join(", ")],
+      ["Budget par personne", label(fr.budgets, input.budget)],
+      ["Guide", label(fr.guideLanguages, input.guideLanguage)],
+    ],
+    message: input.message,
+  });
+}
+
+export function agencyBookingEmail(input: {
+  to: string;
+  adminUrl: string;
+  name: string;
+  email: string;
+  phone?: string | null;
+  wechatId?: string | null;
+  reference: string;
+  tourTitle: string;
+  startDate: Date;
+  travelers: number;
+  options: string[];
+  totalEur: number;
+  method: string;
+  notes?: string | null;
+  locale: string;
+}): MailInput {
+  return agencyEmail({
+    to: input.to,
+    replyTo: input.email,
+    adminUrl: input.adminUrl,
+    subject: `[Jasmin Secret] Nouvelle réservation ${input.reference} – ${input.name}`,
+    title: `Réservation confirmée ${input.reference}`,
+    intro: `${input.name} a réglé sa réservation : elle est confirmée.`,
+    fields: [
+      ["Référence", input.reference],
+      ["Circuit", input.tourTitle],
+      ["Départ", formatDate(input.startDate, "fr")],
+      ["Voyageurs", input.travelers],
+      ["Options", input.options.join(", ")],
+      ["Total", formatEur(input.totalEur, "fr")],
+      ["Paiement", pickL(METHOD[input.method] ?? METHOD.CARD, "fr")],
+      ["Client", input.name],
+      ["Email", input.email],
+      ["Téléphone", input.phone],
+      ["WeChat", input.wechatId],
+      ["Langue", label(LANG_FR, input.locale)],
+    ],
+    message: input.notes,
+  });
 }

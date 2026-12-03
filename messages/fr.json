@@ -70,6 +70,8 @@
     "yes": "Oui",
     "no": "Non",
     "error": "Une erreur est survenue. Merci de réessayer.",
+    "captcha": "Merci de valider la vérification anti-robot.",
+    "rateLimited": "Vous avez déjà envoyé 3 messages cette heure-ci. Merci de réessayer plus tard ou de nous écrire sur WeChat.",
     "region": "Région",
     "duration": "Durée",
     "theme": "Thème"

@@ -41,7 +41,7 @@ export default async function AdminRequestsPage({ searchParams }: { searchParams
       {rows.length === 0 ? <p className="text-muted">Aucune demande.</p> : null}
       <ul className="space-y-6">
         {rows.map((r) => (
-          <li key={r.id} className="grid gap-8 border border-rule bg-surface p-6 lg:grid-cols-2">
+          <li key={r.id} id={`r-${r.id}`} className="grid scroll-mt-24 gap-8 border border-rule bg-surface p-6 target:ring-2 target:ring-blue lg:grid-cols-2">
             <div>
               <div className="flex flex-wrap items-center gap-3">
                 <StatusBadge status={r.status} label={r.status === "NEW" ? "Non traitée" : "Traitée"} />

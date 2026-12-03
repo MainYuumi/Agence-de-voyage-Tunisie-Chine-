@@ -1,14 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { auth } from "@/auth";
 import { redirect } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
 import { resolveBooking } from "@/lib/booking";
 import { makeReference } from "@/lib/reference";
-import { sendMail } from "@/lib/mail";
-import { bookingConfirmationEmail } from "@/lib/emails";
-import { tr } from "@/lib/localized";
+import { notifyBookingConfirmed } from "@/lib/notifications";
 import { CANCELLATION_DAYS, LOCALES, type Locale } from "@/lib/constants";
 import { daysUntil } from "@/lib/format";
 import { createBookingSchema, paymentSchema, type CreateBookingInput } from "@/lib/validators";
@@ -56,7 +55,7 @@ export async function createBooking(input: CreateBookingInput, locale: string): 
 
 /**
  * Simulated payment. Marks the payment SUCCEEDED and the booking CONFIRMED,
- * then sends the confirmation email (Ethereal preview link in the console).
+ * then emails the client and the agency (lib/notifications.ts).
  */
 export async function confirmPayment(input: { reference: string; method: string }, locale: string): Promise<{ ok: boolean; error?: string }> {
   const session = await auth();
@@ -89,20 +88,8 @@ export async function confirmPayment(input: { reference: string; method: string 
     prisma.booking.update({ where: { id: booking.id }, data: { status: "CONFIRMED" } }),
   ]);
 
-  const loc = asLocale(locale);
-  await sendMail(
-    bookingConfirmationEmail({
-      locale: loc,
-      to: booking.user.email,
-      name: booking.user.name,
-      reference: booking.reference,
-      tourTitle: tr(booking.tour, "title", loc),
-      startDate: booking.startDate,
-      travelers: booking.travelers,
-      totalEur: booking.totalEur,
-      method: parsed.data.method,
-    }),
-  );
+  // Agency notification + confirmation to the client, once the answer is sent (a failure is only logged).
+  after(() => notifyBookingConfirmed(booking.id, asLocale(locale)));
 
   revalidatePath("/[locale]/compte", "layout");
   return { ok: true };

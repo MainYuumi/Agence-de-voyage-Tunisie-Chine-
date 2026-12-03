@@ -1,30 +1,47 @@
 "use server";
 
+import { after } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { sendMail } from "@/lib/mail";
-import { bespokeAckEmail } from "@/lib/emails";
+import { notifyContactMessage, notifyCustomRequest } from "@/lib/notifications";
+import { clientIp, FORM_LIMIT, isRateLimited, recordHit } from "@/lib/rate-limit";
+import { verifyTurnstile } from "@/lib/turnstile";
 import { LOCALES } from "@/lib/constants";
 import { bespokeSchema, contactSchema, type BespokeInput, type ContactInput } from "@/lib/validators";
 
-type Result = { ok: boolean; error?: string; fieldErrors?: Record<string, string> };
+/** `captcha`: Turnstile refused or missing; `rateLimited`: 3 messages already sent this hour from this IP. */
+type Result = { ok: boolean; error?: "invalid" | "captcha" | "rateLimited"; fieldErrors?: Record<string, string> };
+
+/** Extra fields of the public forms: `website` is a honeypot (hidden from people, filled in by naive bots). */
+type Guarded = { website?: string; turnstileToken?: string };
 
 const asLocale = (l: string) => ((LOCALES as readonly string[]).includes(l) ? l : "zh");
 
-/** `website` is a honeypot: hidden from people, filled in by naive bots. */
-export async function submitBespoke(input: BespokeInput & { website?: string }, locale: string): Promise<Result> {
+/** Turnstile, then 3 messages per hour and per IP. Returns the IP to count the message against. */
+async function guard(scope: string, token: string | undefined): Promise<{ ip: string } | { error: "captcha" | "rateLimited" }> {
+  const ip = await clientIp();
+  if (!(await verifyTurnstile(token, ip))) return { error: "captcha" };
+  if (await isRateLimited({ scope, ...FORM_LIMIT }, ip)) return { error: "rateLimited" };
+  return { ip };
+}
+
+function invalid(issues: { path: (string | number)[]; message: string }[]): Result {
+  const fieldErrors: Record<string, string> = {};
+  for (const i of issues) fieldErrors[i.path.join(".")] ??= i.message;
+  return { ok: false, error: "invalid", fieldErrors };
+}
+
+export async function submitBespoke(input: BespokeInput & Guarded, locale: string): Promise<Result> {
   if (input.website) return { ok: true };
   const parsed = bespokeSchema.safeParse(input);
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {};
-    for (const i of parsed.error.issues) fieldErrors[i.path.join(".")] ??= i.message;
-    return { ok: false, error: "invalid", fieldErrors };
-  }
+  if (!parsed.success) return invalid(parsed.error.issues);
+  const checked = await guard("form:bespoke", input.turnstileToken);
+  if ("error" in checked) return { ok: false, error: checked.error };
   const d = parsed.data;
   const session = await auth();
   const loc = asLocale(locale);
 
-  await prisma.customRequest.create({
+  const request = await prisma.customRequest.create({
     data: {
       userId: session?.user?.id ?? null,
       name: d.name,
@@ -42,19 +59,22 @@ export async function submitBespoke(input: BespokeInput & { website?: string }, 
       message: d.message,
       locale: loc,
     },
+    select: { id: true },
   });
-  await sendMail(bespokeAckEmail({ locale: loc, to: d.email, name: d.name }));
+  await recordHit("form:bespoke", checked.ip);
+  // Emails go out once the visitor already has their answer; a failure is only logged.
+  after(() => notifyCustomRequest(request.id));
   return { ok: true };
 }
 
-export async function submitContact(input: ContactInput & { website?: string }, locale: string): Promise<Result> {
+export async function submitContact(input: ContactInput & Guarded, locale: string): Promise<Result> {
   if (input.website) return { ok: true };
   const parsed = contactSchema.safeParse(input);
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {};
-    for (const i of parsed.error.issues) fieldErrors[i.path.join(".")] ??= i.message;
-    return { ok: false, error: "invalid", fieldErrors };
-  }
-  await prisma.contactMessage.create({ data: { ...parsed.data, locale: asLocale(locale) } });
+  if (!parsed.success) return invalid(parsed.error.issues);
+  const checked = await guard("form:contact", input.turnstileToken);
+  if ("error" in checked) return { ok: false, error: checked.error };
+  const message = await prisma.contactMessage.create({ data: { ...parsed.data, locale: asLocale(locale) }, select: { id: true } });
+  await recordHit("form:contact", checked.ip);
+  after(() => notifyContactMessage(message.id));
   return { ok: true };
 }

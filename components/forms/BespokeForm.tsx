@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { FormField } from "@/components/ui/FormField";
 import { submitBespoke } from "@/lib/actions/forms";
+import { Turnstile, type TurnstileHandle } from "@/components/forms/Turnstile";
 import { BUDGETS, GUIDE_LANGUAGES, INTERESTS, MAX_TRAVELERS } from "@/lib/constants";
 import { pad2 } from "@/lib/format";
 import { bespokeSchema, type BespokeInput } from "@/lib/validators";
@@ -24,10 +25,12 @@ export function BespokeForm({
   defaults,
   minDate,
   signedIn,
+  turnstileSiteKey,
 }: {
   defaults: Partial<BespokeInput>;
   minDate: string;
   signedIn: boolean;
+  turnstileSiteKey: string;
 }) {
   const t = useTranslations("bespoke");
   const c = useTranslations("common");
@@ -38,6 +41,8 @@ export function BespokeForm({
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const turnstile = useRef<TurnstileHandle>(null);
   const [pending, startTransition] = useTransition();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
@@ -111,10 +116,13 @@ export function BespokeForm({
   const onSubmit = (data: BespokeInput) => {
     setServerError(null);
     const website = (document.getElementById("bespoke-website") as HTMLInputElement | null)?.value ?? "";
+    if (!token) return setServerError(c("captcha"));
     startTransition(async () => {
-      const res = await submitBespoke({ ...data, website }, locale);
-      if (res.ok) setDone(true);
-      else setServerError(c("error"));
+      const res = await submitBespoke({ ...data, website, turnstileToken: token }, locale);
+      if (res.ok) return setDone(true);
+      // A token works once: ask for a new one before the next try.
+      turnstile.current?.reset();
+      setServerError(c(res.error === "captcha" || res.error === "rateLimited" ? res.error : "error"));
     });
   };
 
@@ -312,6 +320,10 @@ export function BespokeForm({
               <FormField id="message" label={t("message")} error={errors.message?.message} optional className="sm:col-span-2">
                 <textarea className="field" {...register("message")} />
               </FormField>
+
+              <div className="sm:col-span-2">
+                <Turnstile ref={turnstile} siteKey={turnstileSiteKey} locale={locale} onToken={setToken} />
+              </div>
 
               <div className="border-t border-rule pt-6 text-sm text-muted sm:col-span-2">
                 <p className="caption">{t("summary")}</p>

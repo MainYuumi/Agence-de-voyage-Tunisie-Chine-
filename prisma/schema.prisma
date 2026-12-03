@@ -280,3 +280,13 @@ model Wishlist {
 
   @@unique([userId, tourId])
 }
+
+/// One accepted attempt, for rate limiting (public forms; sign-in and sign-up later).
+/// `key` is a keyed SHA-256 of the scope and the client IP: the IP itself is never stored.
+model RateLimitHit {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}

@@ -1,18 +1,21 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocale, useTranslations } from "next-intl";
 import { FormField } from "@/components/ui/FormField";
+import { Turnstile, type TurnstileHandle } from "@/components/forms/Turnstile";
 import { submitContact } from "@/lib/actions/forms";
 import { contactSchema, type ContactInput } from "@/lib/validators";
 
-export function ContactForm({ defaults }: { defaults: Partial<ContactInput> }) {
+export function ContactForm({ defaults, turnstileSiteKey }: { defaults: Partial<ContactInput>; turnstileSiteKey: string }) {
   const t = useTranslations("contact");
   const c = useTranslations("common");
   const locale = useLocale();
-  const [state, setState] = useState<"idle" | "sent" | "error">("idle");
+  const [state, setState] = useState<"idle" | "sent" | "error" | "captcha" | "rateLimited">("idle");
+  const [token, setToken] = useState<string | null>(null);
+  const turnstile = useRef<TurnstileHandle>(null);
   const [pending, startTransition] = useTransition();
   const {
     register,
@@ -23,12 +26,15 @@ export function ContactForm({ defaults }: { defaults: Partial<ContactInput> }) {
 
   const onSubmit = (data: ContactInput) => {
     const website = (document.getElementById("contact-website") as HTMLInputElement | null)?.value ?? "";
+    if (!token) return setState("captcha");
     startTransition(async () => {
-      const res = await submitContact({ ...data, website }, locale);
+      const res = await submitContact({ ...data, website, turnstileToken: token }, locale);
+      // A token works once: ask for a new one whatever the outcome.
+      turnstile.current?.reset();
       if (res.ok) {
         setState("sent");
         reset({ ...defaults, subject: "", message: "" });
-      } else setState("error");
+      } else setState(res.error === "captcha" || res.error === "rateLimited" ? res.error : "error");
     });
   };
 
@@ -53,12 +59,15 @@ export function ContactForm({ defaults }: { defaults: Partial<ContactInput> }) {
       <FormField id="c-message" label={t("message")} error={errors.message?.message} className="sm:col-span-2">
         <textarea className="field min-h-40" {...register("message")} />
       </FormField>
+      <div className="sm:col-span-2">
+        <Turnstile ref={turnstile} siteKey={turnstileSiteKey} locale={locale} onToken={setToken} />
+      </div>
       <div className="flex flex-wrap items-center gap-6 sm:col-span-2">
         <button type="submit" className="btn btn-primary" disabled={pending}>
           {pending ? c("sending") : t("submit")}
         </button>
-        <p aria-live="polite" className={`text-sm ${state === "error" ? "text-danger" : "text-ok"}`}>
-          {state === "sent" ? t("success") : state === "error" ? c("error") : ""}
+        <p aria-live="polite" className={`text-sm ${state === "sent" ? "text-ok" : "text-danger"}`}>
+          {state === "sent" ? t("success") : state === "idle" ? "" : c(state)}
         </p>
       </div>
     </form>

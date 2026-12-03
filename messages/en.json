@@ -70,6 +70,8 @@
     "yes": "Yes",
     "no": "No",
     "error": "Something went wrong. Please try again.",
+    "captcha": "Please complete the anti-robot check.",
+    "rateLimited": "You have already sent 3 messages this hour. Please try again later or reach us on WeChat.",
     "region": "Region",
     "duration": "Length",
     "theme": "Theme"

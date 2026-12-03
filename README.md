@@ -58,6 +58,8 @@ Le client de démonstration a déjà trois réservations (dont une à moins de 3
 | Bouton « Remplir avec le compte de démonstration » | affiché | absent |
 | `npx prisma db seed` | base vidée, puis contenus + comptes, réservations et messages de démo | contenus seulement, rien n’est supprimé |
 | Paiement simulé | disponible | disponible tant que Konnect n’est pas branché (phase 5) |
+| Emails sans `SMTP_USER` | compte de test Ethereal (aperçu dans la console) | refusé : SMTP obligatoire |
+| Clés Turnstile vides | clés de test Cloudflare (toujours valides) | refusé en production : vraies clés obligatoires |
 | Configuration de production | souple | stricte (voir ci-dessous) |
 
 **Validation des variables d’environnement** (`lib/env.ts`, zod). Elle tourne au `next build` (dans `next.config.ts`) et au démarrage du serveur (`instrumentation.ts`, qui affiche `[env] OK · production · mode démo coupé`). En production, `AUTH_SECRET` doit faire 32 caractères au moins et ne pas être `change-me` ; hors mode démo, `NEXT_PUBLIC_SITE_URL` doit être une adresse publique en `https://` et `DATABASE_URL` / `DIRECT_URL` ne peuvent pas désigner une base sur `localhost`. Partout, ces deux URL doivent être des URL PostgreSQL (`postgresql://…`). Sinon, le build échoue et le serveur répond 500 sur toutes les pages, avec la liste de tous les problèmes dans les journaux :
@@ -88,13 +90,38 @@ ADMIN_EMAIL="vous@exemple.com" ADMIN_PASSWORD="…" npm run admin:create
 
 Le mot de passe fait 12 caractères au moins, avec minuscule, majuscule, chiffre et symbole. `ADMIN_NAME` est facultatif (« Yasmine Dhaou » par défaut). Si l’adresse existe déjà, le script remplace son mot de passe et lui donne le rôle `ADMIN`. Les valeurs sont lues dans l’environnement (ou dans `.env`), jamais en argument, pour ne pas rester dans l’historique du terminal ; retirer `ADMIN_PASSWORD` une fois le compte créé.
 
+## Emails et anti-spam
+
+**Envoi** (`lib/mail.ts`, Nodemailer). Avec `SMTP_USER` renseigné, les emails partent par SMTP : Gmail par défaut (`smtp.gmail.com`, port 465 en SSL). `SMTP_PASS` est alors un **mot de passe d’application** Google (compte Google › Sécurité › Validation en deux étapes › Mots de passe des applications), pas le mot de passe du compte. L’expéditeur est `MAIL_FROM`, par défaut `"Jasmin Secret" <SMTP_USER>` : Gmail n’envoie qu’au nom du compte ou de ses alias vérifiés. Sans `SMTP_USER`, un compte de test **Ethereal** prend le relais, en mode démo seulement : rien n’arrive dans une vraie boîte, le lien d’aperçu s’affiche dans la console du serveur (`[mail] Preview: https://ethereal.email/message/...`). Hors mode démo, l’application refuse de démarrer sans `SMTP_USER`, `SMTP_PASS` et `AGENCY_INBOX`.
+
+**Ce qui est envoyé** (`lib/notifications.ts`, modèles dans `lib/emails.ts`) :
+
+| Événement | À l’agence (`AGENCY_INBOX`, en français) | Au client (dans sa langue : zh, fr, en) |
+|---|---|---|
+| Message de contact | « [Jasmin Secret] Nouveau message – *nom* » | accusé de réception avec la copie du message |
+| Demande sur-mesure | « [Jasmin Secret] Nouvelle demande sur-mesure – *nom* » | accusé de réception (réponse sous 48 h) |
+| Réservation confirmée (paiement) | « [Jasmin Secret] Nouvelle réservation *JS-…* – *nom* » | confirmation avec le récapitulatif |
+| Réponse depuis `/admin` | | la réponse |
+| Mot de passe oublié | | le lien (une heure, une seule utilisation) |
+
+Chaque notification contient tous les champs saisis et un bouton vers la fiche dans l’administration (`/admin/messages#m-…`, `/admin/demandes#r-…`, la fiche est mise en évidence ; `/admin/reservations?q=JS-…`). Son `Reply-To` est l’adresse du client : répondre depuis la boîte de l’agence écrit directement au client. Tous les emails envoyés aux clients ont `AGENCY_INBOX` en `Reply-To`. Mise en page sobre aux couleurs du site (fond crème-pêche, carte blanc chaux, filet bleu Sidi Bou Saïd, titre serif bleu profond).
+
+**Si l’envoi échoue**, le message, la demande ou la réservation reste enregistré et le visiteur voit sa confirmation : les emails partent après la réponse (`after()` de Next.js), et l’erreur est journalisée en JSON (`{"event":"mail.failed",…}`, sans l’adresse complète du destinataire, seulement son domaine).
+
+**Anti-spam des formulaires de contact et sur-mesure** :
+- **Cloudflare Turnstile** (`components/forms/Turnstile.tsx`, `lib/turnstile.ts`) : le widget, le plus souvent invisible, fournit un jeton à usage unique, vérifié côté serveur auprès de Cloudflare avant tout enregistrement. Sans jeton, jeton refusé ou Cloudflare injoignable, le formulaire affiche « Merci de valider la vérification anti-robot » et rien n’est enregistré. Clés `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` (tableau de bord Cloudflare › Turnstile › Add widget, avec le domaine du site) ; vides, ce sont les clés de test de Cloudflare.
+- **3 envois par heure et par adresse IP** et par formulaire (`lib/rate-limit.ts`, table `RateLimitHit`) : au quatrième, le visiteur est invité à réessayer plus tard ou à écrire sur WeChat. La base garde une empreinte HMAC de l’IP (avec `AUTH_SECRET`), jamais l’IP elle-même, et les entrées de plus d’un jour sont effacées.
+- Le **champ piège** caché est conservé.
+
+**Tester les vrais emails** : renseigner `SMTP_USER`, `SMTP_PASS` et `AGENCY_INBOX` dans `.env`, relancer le serveur, envoyer un message depuis `/fr/contact` avec une adresse à soi : la notification arrive dans `AGENCY_INBOX`, l’accusé de réception dans la boîte saisie.
+
 ## Parcours à tester
 
 1. Ouvrir un circuit, choisir une date, le nombre de voyageurs et des options : le prix se met à jour en direct.
 2. « Continuer » : connexion (ou création de compte), puis retour automatique au récapitulatif avec la sélection conservée.
 3. Accepter les CGV, choisir WeChat Pay, Alipay, UnionPay ou carte : QR code factice ou formulaire de carte, vérification simulée de 2 secondes.
 4. Page de confirmation avec la référence (`JS-2026-XXXXXX`). La réservation passe de `PENDING` à `CONFIRMED`.
-5. L’email de confirmation est envoyé via un compte de test Ethereal créé automatiquement : le lien d’aperçu s’affiche dans la console du serveur (`[mail] Preview: https://ethereal.email/message/...`). Même chose pour l’accusé de réception sur-mesure et les réponses envoyées depuis l’administration.
+5. L’email de confirmation part au client et une notification à l’agence (voir [Emails et anti-spam](#emails-et-anti-spam)) ; sans SMTP configuré, en mode démo, ils passent par Ethereal et leur lien d’aperçu s’affiche dans la console du serveur.
 
 | Récapitulatif | Paiement | Confirmation |
 |---|---|---|
@@ -110,7 +137,7 @@ Le mot de passe fait 12 caractères au moins, avec minuscule, majuscule, chiffre
 - Expériences, sur-mesure (formulaire en 5 étapes, enregistré en base), journal (articles en base), agence, FAQ, contact (formulaire, WeChat, carte), mentions légales, CGV, confidentialité, pages 404 et erreur.
 - Prix en euros avec conversion indicative en yuans (1 € = 7,8 ¥). Les tarifs évitent le chiffre 4 et privilégient le 8.
 - Connexion, inscription, mot de passe oublié et nouveau mot de passe, dans le même style : une carte blanche centrée (440 px au plus) dont le sommet est une arche de porte de Sidi Bou Saïd, fin contour bleu profond et ombre très douce, sur le fond crème du site avec la ferronnerie à très faible opacité ; en haut de la carte, la fleur de jasmin du favicon, le titre et un sous-titre d’une ligne ; une fine frise de céramique bleue sous la carte. Pas de photo. Œil pour afficher le mot de passe, « Se souvenir de moi », « Mot de passe oublié ? », bouton de chargement ; à l’inscription, indicateur de robustesse et case CGV + confidentialité obligatoire.
-- Mot de passe oublié (`/mot-de-passe-oublie`) : la page explique la démarche en trois étapes, puis envoie un lien (email Ethereal, lien d’aperçu dans la console du serveur), valable une heure et utilisable une seule fois ; il mène à `/mot-de-passe-oublie/nouveau`, puis retour à la connexion avec un message de confirmation. La réponse est la même qu’un compte existe ou non.
+- Mot de passe oublié (`/mot-de-passe-oublie`) : la page explique la démarche en trois étapes, puis envoie un lien par email (SMTP, ou Ethereal en mode démo), valable une heure et utilisable une seule fois ; il mène à `/mot-de-passe-oublie/nouveau`, puis retour à la connexion avec un message de confirmation. La réponse est la même qu’un compte existe ou non.
 
 **Espace client** `/compte` : réservations (détail, paiement à finaliser, annulation en ligne si le départ est à plus de 30 jours), demandes sur-mesure et réponses de l’agence, favoris, profil (nom, téléphone, WeChat, langue).
 
@@ -126,7 +153,7 @@ Le mot de passe fait 12 caractères au moins, avec minuscule, majuscule, chiffre
 
 ## Stack
 
-Next.js 15 (App Router) · TypeScript strict · Tailwind CSS 4 · Prisma 6 + PostgreSQL 18 (Docker en local, Neon en production) · Auth.js v5 (identifiants, bcrypt, sessions JWT) · next-intl 4 · react-hook-form + zod · Leaflet / react-leaflet (tuiles OpenStreetMap) · Recharts · Nodemailer + Ethereal · lucide-react.
+Next.js 15 (App Router) · TypeScript strict · Tailwind CSS 4 · Prisma 6 + PostgreSQL 18 (Docker en local, Neon en production) · Auth.js v5 (identifiants, bcrypt, sessions JWT) · next-intl 4 · react-hook-form + zod · Leaflet / react-leaflet (tuiles OpenStreetMap) · Recharts · Nodemailer (SMTP Gmail, Ethereal en mode démo) · Cloudflare Turnstile · lucide-react.
 
 ```
 app/
@@ -142,6 +169,9 @@ lib/
   validators.ts        schémas zod partagés client / serveur
   pricing.ts           calcul du prix (aperçu client et montant serveur)
   images.ts            photothèque vérifiée
+  mail.ts, emails.ts   envoi (SMTP ou Ethereal) et modèles d’emails
+  notifications.ts     notification à l’agence + accusé de réception au client
+  turnstile.ts, rate-limit.ts   anti-spam des formulaires publics
 messages/              chaînes d’interface zh / fr / en
   env.ts               validation des variables d’environnement (zod)
   demo-mode.ts         DEMO_MODE
@@ -155,7 +185,7 @@ middleware.ts          langues + protection /compte, /reservation et /admin
 ## Choix techniques
 
 - **Prix calculé côté serveur.** Le widget affiche un aperçu avec la même fonction (`lib/pricing.ts`), mais le montant enregistré est toujours recalculé à partir de la base.
-- **Sécurité.** Toutes les entrées passent par zod. Les routes `/admin` sont protégées par le middleware (JWT) **et** chaque page, action et l’export CSV revérifient le rôle en base : un retrait du rôle administrateur est immédiat. Les URL de retour après connexion sont limitées aux chemins relatifs du site. Les formulaires publics ont un champ piège contre les robots.
+- **Sécurité.** Toutes les entrées passent par zod. Les routes `/admin` sont protégées par le middleware (JWT) **et** chaque page, action et l’export CSV revérifient le rôle en base : un retrait du rôle administrateur est immédiat. Les URL de retour après connexion sont limitées aux chemins relatifs du site. Les formulaires publics ont Cloudflare Turnstile, une limite de 3 envois par heure et par IP et un champ piège (voir [Emails et anti-spam](#emails-et-anti-spam)).
 - **Langues.** Chinois sans préfixe d’URL, `/fr` et `/en` sinon ; pas de redirection automatique selon le navigateur, le sélecteur 中文 / FR / EN garde la page courante. Champs traduisibles en base : `titleZh`, `titleFr`, `titleEn`, etc. Métadonnées, `hreflang`, Open Graph et sitemap par langue ; JSON-LD pour les circuits, les articles et la FAQ.
 - **Images.** `next/image` avec un loader personnalisé (`lib/image-loader.ts`) : pour Unsplash, il demande au CDN la largeur exacte (format AVIF/WebP automatique) ; pour les photos locales de `public/photos`, il choisit la variante 640, 1080 ou 1800 px. Aucun original de plusieurs mégaoctets n’est téléchargé côté serveur.
 - **Sessions.** JWT signés avec `AUTH_SECRET` : 30 jours avec « Se souvenir de moi », 12 heures sans (le jeton porte l’heure de connexion ; au-delà, le callback `jwt` renvoie `null` et la session est supprimée).
@@ -180,6 +210,8 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 - `npm run build` (types et ESLint) sans erreur.
 - Configuration (phase 1) : validation des variables sur 7 cas (local, build local en mode démo, secret factice, secret et base manquants, adresse locale et SQLite hors mode démo, configuration de production correcte, `DEMO_MODE` invalide) ; build refusé et serveur qui répond 500 avec la liste des problèmes quand la configuration est invalide ; `next start` en mode démo avec bandeau et bouton de démonstration ; seed de démo, seed de production sur la base de démo (rien de supprimé, contenus conservés, puis réécrits avec `--overwrite`), seed de production sur une base vierge (0 compte, 0 réservation) ; `admin:create` avec mot de passe faible, email manquant, création, puis remplacement du mot de passe.
 - PostgreSQL (phase 2) : migration initiale (5 enums, 12 tables) appliquée à `jasmin_dev` et `jasmin_test`, seed de démo sur les deux ; `next start` sur PostgreSQL, 21 vérifications dans Edge : pages publiques dans les 3 langues, filtre par région, détail d’un circuit, vraie 404, bandeau, connexion admin, recherche sans tenir compte de la casse (`8kq2ma`, `CLIENT@DEMO`, `张伟`), tableau de bord, pages admin, export CSV filtré, changement de statut d’une réservation (enum écrit puis relu) ; avec `DEMO_MODE=false` et une configuration de production, ni bandeau ni bouton, ni identifiants de démo dans la page.
+- Emails et anti-spam (phase 3), avec Ethereal et les clés de test Turnstile, dans Edge : 3 messages de contact acceptés puis le 4e refusé dans l’heure, demande sur-mesure en 5 étapes (en anglais), paiement simulé d’une réservation (en chinois), mot de passe oublié ; 11 emails lus sur Ethereal avec le bon destinataire, la bonne langue et le bon `Reply-To` (le client pour les 5 notifications à l’agence, `AGENCY_INBOX` pour les 6 emails aux clients) ; rendu des emails vérifié. Turnstile refusé côté serveur (clé secrète de test qui échoue toujours) et jeton absent (Cloudflare bloqué) : message d’erreur, rien d’enregistré. SMTP injoignable : message enregistré, confirmation affichée, deux erreurs `mail.failed` journalisées. Validation de la configuration sur 6 cas (SMTP, `AGENCY_INBOX`, clés Turnstile de test refusées hors mode démo).
+- Les vrais envois par Gmail restent à tester par l’agence (identifiants SMTP non disponibles ici).
 - Parcours complet de réservation testé dans un navigateur réel (Edge piloté par Playwright) : prix identique entre le widget et le serveur, retour au récapitulatif après connexion, CGV obligatoires, paiement simulé, confirmation, email Ethereal.
 - 42 scénarios fonctionnels : inscription et validation, favoris, profil, sur-mesure en 5 étapes, contact, règles d’annulation, refus d’accès admin et CSV pour un client, pages admin, filtres et export CSV, changement de statut, édition et dépublication d’un circuit, protection contre la suppression, réponses aux messages.
 - Connexion, inscription, mot de passe oublié et nouveau mot de passe à 375, 1024 et 1920 px, en français, chinois et anglais : 18 vérifications (ordre de tabulation, focus visible, œil, erreurs sous les champs, bouton de démonstration, robustesse, CGV, inscription, envoi du lien, email Ethereal, nouveau mot de passe, lien refusé à la deuxième utilisation, même réponse pour une adresse inconnue).

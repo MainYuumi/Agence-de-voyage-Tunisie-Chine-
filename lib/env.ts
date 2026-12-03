@@ -8,6 +8,9 @@ import { isLocalUrl, resolveDemoMode } from "./demo-mode";
  * half configured. No Next.js or server-only import: the seed and scripts use it too.
  */
 
+/** Cloudflare's documented test keys (1x… always passes, 2x… always fails, 3x… forces an interaction). */
+const TURNSTILE_TEST_KEYS = /^[123]x0{10,}/;
+
 const PLACEHOLDERS = new Set(["change-me", "changeme", "secret", "xxx"]);
 
 const optional = z
@@ -28,6 +31,16 @@ const baseSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.string().url("doit être une URL complète (https://…)").default("http://localhost:3000"),
   DEMO_MODE: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["true", "false"], { message: "doit valoir true, false ou rester vide" }).optional()),
   AUTH_TRUST_HOST: optional,
+  // Outgoing mail (Gmail SMTP). Without SMTP_USER: Ethereal test account, in demo mode only.
+  SMTP_HOST: optional,
+  SMTP_PORT: optional.pipe(z.string().regex(/^\d+$/, "nombre attendu (465 ou 587)").optional()),
+  SMTP_USER: optional,
+  SMTP_PASS: optional,
+  MAIL_FROM: optional,
+  AGENCY_INBOX: optional.pipe(z.string().email("adresse email attendue").optional()),
+  // Cloudflare Turnstile. Empty: Cloudflare's test keys (always pass), refused in production outside demo mode.
+  TURNSTILE_SITE_KEY: optional,
+  TURNSTILE_SECRET_KEY: optional,
 });
 
 export type Env = z.infer<typeof baseSchema> & { demoMode: boolean; production: boolean };
@@ -60,6 +73,19 @@ export function checkEnv(source: NodeJS.ProcessEnv = process.env): { env?: Env; 
     for (const name of ["DATABASE_URL", "DIRECT_URL"] as const) {
       if (/@(localhost|127\.0\.0\.1)[:/]/.test(data[name])) problems.push({ name, message: "base locale refusée hors mode démo" });
     }
+    for (const name of ["TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"] as const) {
+      const v = data[name];
+      if (!v || TURNSTILE_TEST_KEYS.test(v)) problems.push({ name, message: "vraie clé Cloudflare Turnstile attendue hors mode démo" });
+    }
+  }
+
+  // Real emails: required outside demo mode; Ethereal only stands in for them in demo mode.
+  if (!demoMode) {
+    for (const name of ["SMTP_USER", "SMTP_PASS", "AGENCY_INBOX"] as const) {
+      if (!data[name]) problems.push({ name, message: "obligatoire hors mode démo (emails réels)" });
+    }
+  } else if (data.SMTP_USER && !data.SMTP_PASS) {
+    problems.push({ name: "SMTP_PASS", message: "obligatoire quand SMTP_USER est renseigné" });
   }
 
   return { env: { ...data, demoMode, production }, problems };
@@ -73,4 +99,23 @@ export function assertEnv(source: NodeJS.ProcessEnv = process.env): Env {
     throw new Error(`Configuration invalide, l'application ne démarre pas :\n${lines}\nVoir .env.example et le README.`);
   }
   return env;
+}
+
+/** Turnstile keys: the configured ones, or Cloudflare's test keys that always pass. */
+export function turnstileKeys(source: NodeJS.ProcessEnv = process.env) {
+  return {
+    siteKey: source.TURNSTILE_SITE_KEY?.trim() || "1x00000000000000000000AA",
+    secretKey: source.TURNSTILE_SECRET_KEY?.trim() || "1x0000000000000000000000000000000AA",
+  };
+}
+
+/** Mail settings with their defaults (Gmail over SSL). `smtp` is null when Ethereal stands in. */
+export function mailSettings(source: NodeJS.ProcessEnv = process.env) {
+  const user = source.SMTP_USER?.trim();
+  const port = Number(source.SMTP_PORT?.trim() || 465);
+  return {
+    smtp: user ? { host: source.SMTP_HOST?.trim() || "smtp.gmail.com", port, secure: port === 465, user, pass: source.SMTP_PASS ?? "" } : null,
+    from: source.MAIL_FROM?.trim() || (user ? `"Jasmin Secret" <${user}>` : '"Jasmin Secret" <bonjour@jasminsecret.tn>'),
+    agencyInbox: source.AGENCY_INBOX?.trim() || user || "bonjour@jasminsecret.tn",
+  };
 }

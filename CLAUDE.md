@@ -38,7 +38,8 @@ installation, contenus vérifiés, limites). Aucune modification n'est terminée
 - Leaflet + react-leaflet (carte des itinéraires, tuiles OpenStreetMap)
 - Recharts (graphiques du tableau de bord admin)
 - Framer Motion (animations de la direction artistique Sidi Bou Saïd)
-- Emails : Nodemailer avec compte de test Ethereal (lien d’aperçu affiché dans la console)
+- Emails : Nodemailer, SMTP Gmail (`SMTP_*`, `AGENCY_INBOX`) ; Ethereal seulement en mode démo sans `SMTP_USER`
+- Anti-spam : Cloudflare Turnstile (`TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`, clés de test si vides)
 
 Commandes à garder fonctionnelles : `npm run dev`, `npm run build`, `npx prisma db seed`, `npm run db:seed:prod`,
 `npm run admin:create`, `npm run lint`, `npm run typecheck`, `npm run db:up`, `npm run db:down`, `npm run db:migrate`,
@@ -47,7 +48,7 @@ Commandes à garder fonctionnelles : `npm run dev`, `npm run build`, `npx prisma
 ## Mise en production (Vercel + Neon), par phases
 Une phase = un commit, build et tests verts avant la suivante, README et CLAUDE.md à jour à chaque phase.
 1. Modes et configuration (fait). 2. PostgreSQL (Neon), enums Prisma, `prisma migrate` (fait). 3. Emails réels (SMTP Gmail,
-`AGENCY_INBOX`). 4. Sécurité (limites d'essais, Turnstile, vérification d'email, TOTP admin, audit, en-têtes).
+`AGENCY_INBOX`), Turnstile et 3 envois par heure sur les formulaires publics (fait). 4. Sécurité (limites d'essais, Turnstile, vérification d'email, TOTP admin, audit, en-têtes).
 5. Paiement Konnect (sandbox, webhook re-vérifié, idempotent). 6. Tests versionnés, GitHub Actions, Sentry, pages
 légales (loi 2004-63, INPDP), guide de déploiement.
 
@@ -64,6 +65,20 @@ légales (loi 2004-63, INPDP), guide de déploiement.
   réservations et messages, jamais hors mode démo. Aucun compte en production : `npm run admin:create` (ADMIN_EMAIL,
   ADMIN_PASSWORD 12+ caractères, ADMIN_NAME).
 - Scripts tsx hors Next : `import "./load-env"` (charge `.env` s'il existe, sans écraser l'environnement).
+
+## Emails et anti-spam
+- `sendMail` (`lib/mail.ts`) ne lève jamais d'erreur : échec journalisé en JSON (domaine du destinataire seulement).
+  `replyTo` = `AGENCY_INBOX` par défaut ; notifications à l'agence : `replyTo` = client.
+- Contact, sur-mesure, réservation confirmée : enregistrement, puis `after(() => notify…)` (`lib/notifications.ts`) :
+  notification à l'agence en français (sujet « [Jasmin Secret] Nouveau… – <nom> », tous les champs, lien vers la fiche
+  admin `#m-<id>` / `#r-<id>` / `?q=<référence>`) + accusé au client dans sa langue. Le futur webhook Konnect appelle
+  `notifyBookingConfirmed`.
+- Formulaires publics : champ piège → zod → Turnstile (`verifyTurnstile`, échoue fermé) → 3 envois / heure / IP / formulaire
+  (`lib/rate-limit.ts`, table `RateLimitHit`, HMAC de l'IP, jamais l'IP en clair ; réutilisable pour la connexion).
+  Erreurs renvoyées : `captcha`, `rateLimited` (messages `common.captcha` / `common.rateLimited`). Le jeton Turnstile
+  sert une fois : `reset()` après chaque envoi. La CSP de la phase 4 doit autoriser `https://challenges.cloudflare.com`
+  (script et frame).
+- Tests navigateur : la page contact n'atteint jamais `networkidle` (Turnstile) : attendre `load`.
 
 ## Direction artistique — Sidi Bou Saïd
 
@@ -188,7 +203,7 @@ sommet en arche (`.auth-card` : ellipse de 9rem), contour `#0B3D6E` 1 px, ombre 
 Champs `.field-soft` (blanc, bordure `#8F8170`, 48 px, focus bordure + halo bleu), `PasswordInput` (œil),
 `PasswordStrength`, case CGV + confidentialité. Bouton « Remplir avec le compte de démonstration » seulement si
 `DEMO_MODE` (la page passe le compte en prop ; voir « Modes et configuration »).
-Jeton de réinitialisation signé sans table (`lib/password-reset.ts`), email Ethereal. « Se souvenir de moi » : 30 jours,
+Jeton de réinitialisation signé sans table (`lib/password-reset.ts`), envoyé par `sendMail`. « Se souvenir de moi » : 30 jours,
 sinon 12 h (callback `jwt`). Ces pages sont hors sitemap (noindex).
 
 ## Qualité

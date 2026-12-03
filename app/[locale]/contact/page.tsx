@@ -1,3 +1,4 @@
+import { turnstileKeys } from "@/lib/env";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
@@ -69,7 +70,7 @@ export default async function ContactPage({ params }: Props) {
         </div>
 
         <div className="lg:col-span-6 lg:col-start-7 lg:pt-6">
-          <ContactForm defaults={{ name: user?.name ?? "", email: user?.email ?? "", wechatId: user?.wechatId ?? "" }} />
+          <ContactForm turnstileSiteKey={turnstileKeys().siteKey} defaults={{ name: user?.name ?? "", email: user?.email ?? "", wechatId: user?.wechatId ?? "" }} />
         </div>
       </div>
 

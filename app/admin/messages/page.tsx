@@ -28,7 +28,7 @@ export default async function AdminMessagesPage({ searchParams }: { searchParams
       {rows.length === 0 ? <p className="text-muted">Aucun message.</p> : null}
       <ul className="space-y-6">
         {rows.map((m) => (
-          <li key={m.id} className="grid gap-8 border border-rule bg-surface p-6 lg:grid-cols-2">
+          <li key={m.id} id={`m-${m.id}`} className="grid scroll-mt-24 gap-8 border border-rule bg-surface p-6 target:ring-2 target:ring-blue lg:grid-cols-2">
             <div>
               <div className="flex flex-wrap items-center gap-3">
                 <StatusBadge status={m.status} label={m.status === "NEW" ? "Non traité" : "Traité"} />
