@@ -1,3 +1,4 @@
+import { turnstileKeys } from "@/lib/env";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
@@ -9,7 +10,7 @@ import { safeCallbackUrl } from "@/lib/validators";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ callbackUrl?: string; reset?: string }>;
+  searchParams: Promise<{ callbackUrl?: string; reset?: string; verified?: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SignInPage({ params, searchParams }: Props) {
   const { locale } = await params;
-  const { callbackUrl, reset } = await searchParams;
+  const { callbackUrl, reset, verified } = await searchParams;
   const session = await auth();
   if (session?.user) redirect({ href: "/compte", locale });
 
@@ -29,7 +30,12 @@ export default async function SignInPage({ params, searchParams }: Props) {
 
   return (
     <AuthShell title={t("signInTitle")} lead={t("signInLead")}>
-      <SignInForm callbackUrl={safe} notice={reset === "1" ? t("resetDone") : undefined} demo={DEMO_MODE ? DEMO_ACCOUNT : undefined} />
+      <SignInForm
+        callbackUrl={safe}
+        notice={reset === "1" ? t("resetDone") : verified === "1" ? t("emailVerified") : undefined}
+        demo={DEMO_MODE ? DEMO_ACCOUNT : undefined}
+        turnstileSiteKey={turnstileKeys().siteKey}
+      />
     </AuthShell>
   );
 }

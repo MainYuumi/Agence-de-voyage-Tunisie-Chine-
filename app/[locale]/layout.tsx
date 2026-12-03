@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
@@ -55,6 +56,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function LocaleLayout({ children, params }: Props) {
+  // Content-Security-Policy nonce of this request (middleware.ts).
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
@@ -72,7 +75,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html lang={htmlLang(locale)} className={fontVariablesFor(locale)} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="min-h-screen bg-sand text-ink">
         {/* Decides before first paint whether the door intro plays (see DoorIntro). */}
-        <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
         <noscript>
           <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
         </noscript>

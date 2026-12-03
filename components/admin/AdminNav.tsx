@@ -14,6 +14,8 @@ const ITEMS = [
   { href: "/admin/demandes", label: "Demandes sur-mesure" },
   { href: "/admin/messages", label: "Messages" },
   { href: "/admin/utilisateurs", label: "Utilisateurs" },
+  { href: "/admin/securite", label: "Sécurité" },
+  { href: "/admin/audit", label: "Journal d’audit" },
 ];
 
 export function AdminNav({ counts }: { counts: { requests: number; messages: number } }) {

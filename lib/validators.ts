@@ -73,7 +73,7 @@ export type BookingRequest = z.infer<typeof bookingRequestSchema>;
 
 export const createBookingSchema = bookingRequestSchema.extend({
   notes: optionalText(1000),
-  acceptTerms: z.literal(true, { errorMap: () => ({ message: "terms" }) }),
+  acceptTerms: z.literal(true, { error: "terms" }),
 });
 export type CreateBookingInput = z.input<typeof createBookingSchema>;
 
@@ -90,6 +90,8 @@ export const contactSchema = z.object({
   message: z.string().trim().min(10, "tooShort").max(4000, "tooLong"),
 });
 export type ContactInput = z.infer<typeof contactSchema>;
+/** What the form holds before zod's transforms (optional fields may be absent). */
+export type ContactFormValues = z.input<typeof contactSchema>;
 
 export const bespokeSchema = z
   .object({
@@ -99,8 +101,8 @@ export const bespokeSchema = z
     adults: z.coerce.number().int().min(1, "min").max(MAX_TRAVELERS, "max"),
     children: z.coerce.number().int().min(0, "min").max(MAX_TRAVELERS, "max"),
     interests: z.array(z.enum(INTERESTS)).min(1, "interests"),
-    budget: z.enum(BUDGETS, { errorMap: () => ({ message: "required" }) }),
-    guideLanguage: z.enum(GUIDE_LANGUAGES, { errorMap: () => ({ message: "required" }) }),
+    budget: z.enum(BUDGETS, { error: "required" }),
+    guideLanguage: z.enum(GUIDE_LANGUAGES, { error: "required" }),
     message: optionalText(2000),
     name: z.string().trim().min(1, "required").max(80, "tooLong"),
     email,
@@ -125,6 +127,7 @@ export const profileSchema = z.object({
   preferredLocale: z.enum(LOCALES),
 });
 export type ProfileInput = z.infer<typeof profileSchema>;
+export type ProfileFormValues = z.input<typeof profileSchema>;
 
 /** Only same-site relative paths are accepted as post-login destinations. */
 export function safeCallbackUrl(value: unknown, fallback: string): string {

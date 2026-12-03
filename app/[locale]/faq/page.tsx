@@ -6,7 +6,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { FAQ } from "@/lib/content/faq";
 import { pad2 } from "@/lib/format";
 import { pick } from "@/lib/localized";
-import { buildMetadata } from "@/lib/site";
+import { buildMetadata, jsonLdString } from "@/lib/site";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -29,7 +29,7 @@ export default async function FaqPage({ params }: Props) {
 
   return (
     <div className="container-x grid gap-14 pb-10 pt-16 md:pt-24 lg:grid-cols-12">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <div className="lg:col-span-4">
         <div className="lg:sticky lg:top-28">
           <SectionHeading as="h1" size="lg" eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />

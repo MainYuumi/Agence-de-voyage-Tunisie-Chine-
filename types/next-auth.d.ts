@@ -11,7 +11,11 @@ declare module "next-auth" {
     user: {
       id: string;
       role: Role;
+      /** Admin signed in with the password only: the second factor is still to be checked. */
+      mfaPending: boolean;
     } & DefaultSession["user"];
+    /** Sent to `unstable_update` once the second factor is checked (lib/actions/two-factor.ts). */
+    mfaProof?: string;
   }
 }
 
@@ -21,5 +25,6 @@ declare module "@auth/core/jwt" {
     role: Role;
     remember?: boolean;
     signedInAt?: number;
+    mfaPending?: boolean;
   }
 }

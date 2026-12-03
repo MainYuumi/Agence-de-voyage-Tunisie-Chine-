@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAdminAction } from "@/lib/admin";
+import { audit } from "@/lib/audit";
 import { findBookings, parseBookingFilters } from "@/lib/admin-bookings";
 
 const csvCell = (v: unknown) => {
@@ -11,13 +12,16 @@ const csvCell = (v: unknown) => {
 
 /** CSV export of bookings, with the same filters as the admin list. Admins only. */
 export async function GET(req: NextRequest) {
+  let session;
   try {
-    await requireAdminAction();
+    session = await requireAdminAction();
   } catch {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
   const filters = parseBookingFilters(Object.fromEntries(req.nextUrl.searchParams));
   const rows = await findBookings(filters);
+  // Personal data leaves the site: traced.
+  await audit({ id: session.user.id, email: session.user.email }, "booking.export", null, { rows: rows.length, filters: JSON.parse(JSON.stringify(filters)) });
 
   const header = ["reference", "statut", "circuit", "client", "email", "depart", "voyageurs", "options", "total_eur", "paiement", "paye_le", "cree_le"];
   const lines = rows.map((b) =>

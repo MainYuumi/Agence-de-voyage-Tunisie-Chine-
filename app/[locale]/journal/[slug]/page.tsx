@@ -8,7 +8,7 @@ import { photoSrc, resolvePhoto } from "@/lib/images";
 import { pick, tr } from "@/lib/localized";
 import { prisma } from "@/lib/prisma";
 import { getArticleBySlug } from "@/lib/queries";
-import { SITE_URL, buildMetadata, localePath } from "@/lib/site";
+import { SITE_URL, buildMetadata, localePath, jsonLdString } from "@/lib/site";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -59,7 +59,7 @@ export default async function ArticlePage({ params }: Props) {
 
   return (
     <article>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <header className="container-x pb-12 pt-12 md:pt-20">
         <Link href="/journal" className="caption link-quiet">
           {t("back")}

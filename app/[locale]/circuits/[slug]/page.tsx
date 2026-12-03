@@ -15,7 +15,7 @@ import { addDays, formatEur, pad2, splitLines, splitParagraphs, toDateInput, tod
 import { photoSrc, pickUnused, resolvePhoto } from "@/lib/images";
 import { pick, tr } from "@/lib/localized";
 import { getOtherTours, getTourBySlug, isInWishlist } from "@/lib/queries";
-import { SITE_URL, buildMetadata, localePath } from "@/lib/site";
+import { SITE_URL, buildMetadata, localePath, jsonLdString } from "@/lib/site";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -83,7 +83,7 @@ export default async function TourPage({ params }: Props) {
 
   return (
     <article>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
 
       {/* Title block */}
       <header className="container-x pb-12 pt-12 md:pb-16 md:pt-20">

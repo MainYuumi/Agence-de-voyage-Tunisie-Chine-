@@ -208,6 +208,49 @@ export function passwordResetEmail(input: { locale: string; to: string; name: st
   };
 }
 
+const VERIFY = {
+  subject: { zh: "请确认您的邮箱", fr: "Confirmez votre adresse email", en: "Confirm your email address" },
+  body: {
+    zh: (name: string) => `${name}，您好：欢迎来到茉莉秘境。请点击下方按钮确认您的邮箱，之后即可登录。该链接在 24 小时内有效。`,
+    fr: (name: string) => `Bonjour ${name}, bienvenue chez Jasmin Secret. Confirmez votre adresse avec le bouton ci-dessous pour pouvoir vous connecter. Le lien est valable 24 heures.`,
+    en: (name: string) => `Hello ${name}, welcome to Jasmin Secret. Confirm your address with the button below to be able to sign in. The link is valid for 24 hours.`,
+  },
+  cta: { zh: "确认邮箱", fr: "Confirmer mon adresse", en: "Confirm my address" },
+  ignore: {
+    zh: "如果您没有注册茉莉秘境账户，请忽略本邮件。",
+    fr: "Si vous n’avez pas créé de compte Jasmin Secret, ignorez cet email.",
+    en: "If you did not create a Jasmin Secret account, ignore this email.",
+  },
+} as const;
+
+/** Sign-up: link that confirms the address (see lib/email-verification.ts). */
+export function verifyEmailEmail(input: { locale: string; to: string; name: string; url: string }): MailInput {
+  const l = input.locale;
+  const subject = pickL(VERIFY.subject, l);
+  const body = pickL(VERIFY.body, l)(input.name);
+  const cta = pickL(VERIFY.cta, l);
+  const ignore = pickL(VERIFY.ignore, l);
+  return {
+    to: input.to,
+    subject: `${subject} · Jasmin Secret`,
+    text: `${subject}
+
+${body}
+
+${cta} : ${input.url}
+
+${ignore}`,
+    html: layout(
+      l,
+      subject,
+      paragraph(body) +
+        button(input.url, cta) +
+        `<p style="font-size:13px;line-height:1.6;color:#4B6584;margin:0 0 8px;word-break:break-all">${escape(input.url)}</p>` +
+        `<p style="font-size:13px;line-height:1.6;color:#4B6584;margin:0">${escape(ignore)}</p>`,
+    ),
+  };
+}
+
 /* ------------------------------------------------------------------ */
 /* Notifications to the agency inbox (AGENCY_INBOX), in French.        */
 /* replyTo is the client: answering the notification writes to them.  */

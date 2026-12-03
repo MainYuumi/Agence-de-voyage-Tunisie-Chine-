@@ -44,7 +44,7 @@ Avec npm 11, les scripts d’installation des paquets sont bloqués par défaut 
 | Administrateur | `admin@jasminsecret.tn` | `Admin1234!` |
 | Client | `client@demo.cn` | `Client1234!` |
 
-Ces comptes n’existent qu’en mode démo : ils sont créés par le seed de démonstration. Le bouton « Remplir avec le compte de démonstration » de la page de connexion complète les champs avec le compte client ; hors mode démo, le bouton n’existe pas et les identifiants ne sont pas envoyés au navigateur.
+Ces comptes n’existent qu’en mode démo : ils sont créés par le seed de démonstration, adresses déjà confirmées. À la première connexion, l’administrateur doit configurer la double authentification (QR code à scanner avec Google Authenticator, Microsoft Authenticator, 1Password…) : le seed ne crée pas de secret TOTP, chaque nouveau seed demande donc de la reconfigurer. Le bouton « Remplir avec le compte de démonstration » de la page de connexion complète les champs avec le compte client ; hors mode démo, le bouton n’existe pas et les identifiants ne sont pas envoyés au navigateur.
 
 Le client de démonstration a déjà trois réservations (dont une à moins de 30 jours du départ, donc non annulable en ligne), une demande sur-mesure traitée et deux circuits en favoris. Trois autres clients alimentent le tableau de bord.
 
@@ -60,9 +60,10 @@ Le client de démonstration a déjà trois réservations (dont une à moins de 3
 | Paiement simulé | disponible | disponible tant que Konnect n’est pas branché (phase 5) |
 | Emails sans `SMTP_USER` | compte de test Ethereal (aperçu dans la console) | refusé : SMTP obligatoire |
 | Clés Turnstile vides | clés de test Cloudflare (toujours valides) | refusé en production : vraies clés obligatoires |
+| `TOTP_ENCRYPTION_KEY` vide | clé dérivée de `AUTH_SECRET` | refusé en production |
 | Configuration de production | souple | stricte (voir ci-dessous) |
 
-**Validation des variables d’environnement** (`lib/env.ts`, zod). Elle tourne au `next build` (dans `next.config.ts`) et au démarrage du serveur (`instrumentation.ts`, qui affiche `[env] OK · production · mode démo coupé`). En production, `AUTH_SECRET` doit faire 32 caractères au moins et ne pas être `change-me` ; hors mode démo, `NEXT_PUBLIC_SITE_URL` doit être une adresse publique en `https://` et `DATABASE_URL` / `DIRECT_URL` ne peuvent pas désigner une base sur `localhost`. Partout, ces deux URL doivent être des URL PostgreSQL (`postgresql://…`). Sinon, le build échoue et le serveur répond 500 sur toutes les pages, avec la liste de tous les problèmes dans les journaux :
+**Validation des variables d’environnement** (`lib/env.ts`, zod). Elle tourne au `next build` (dans `next.config.ts`) et au démarrage du serveur (`instrumentation.ts`, qui affiche `[env] OK · production · mode démo coupé`). En production, `AUTH_SECRET` doit faire 32 caractères au moins et ne pas être `change-me` ; hors mode démo, `NEXT_PUBLIC_SITE_URL` doit être une adresse publique en `https://`, `DATABASE_URL` / `DIRECT_URL` ne peuvent pas désigner une base sur `localhost`, et `TOTP_ENCRYPTION_KEY` (32 octets aléatoires en base 64, générés comme `AUTH_SECRET`) est obligatoire. Partout, ces deux URL doivent être des URL PostgreSQL (`postgresql://…`). Sinon, le build échoue et le serveur répond 500 sur toutes les pages, avec la liste de tous les problèmes dans les journaux :
 
 ```
 Configuration invalide, l'application ne démarre pas :
@@ -88,7 +89,7 @@ Le seed de démonstration (`prisma/seed-demo.ts`) vide la base : il n’est jama
 ADMIN_EMAIL="vous@exemple.com" ADMIN_PASSWORD="…" npm run admin:create
 ```
 
-Le mot de passe fait 12 caractères au moins, avec minuscule, majuscule, chiffre et symbole. `ADMIN_NAME` est facultatif (« Yasmine Dhaou » par défaut). Si l’adresse existe déjà, le script remplace son mot de passe et lui donne le rôle `ADMIN`. Les valeurs sont lues dans l’environnement (ou dans `.env`), jamais en argument, pour ne pas rester dans l’historique du terminal ; retirer `ADMIN_PASSWORD` une fois le compte créé.
+Le mot de passe fait 12 caractères au moins, avec minuscule, majuscule, chiffre et symbole. `ADMIN_NAME` est facultatif (« Yasmine Dhaou » par défaut). Si l’adresse existe déjà, le script remplace son mot de passe, lui donne le rôle `ADMIN`, réinitialise sa double authentification (à reconfigurer à la connexion suivante) et lève le blocage de connexion de l’adresse : c’est aussi le recours d’un administrateur qui a perdu son téléphone et ses codes de secours. Chaque passage est inscrit au journal d’audit. Il n’existe aucun autre moyen de créer un administrateur : l’inscription publique crée toujours un compte client. Les valeurs sont lues dans l’environnement (ou dans `.env`), jamais en argument, pour ne pas rester dans l’historique du terminal ; retirer `ADMIN_PASSWORD` une fois le compte créé.
 
 ## Emails et anti-spam
 
@@ -115,6 +116,35 @@ Chaque notification contient tous les champs saisis et un bouton vers la fiche d
 
 **Tester les vrais emails** : renseigner `SMTP_USER`, `SMTP_PASS` et `AGENCY_INBOX` dans `.env`, relancer le serveur, envoyer un message depuis `/fr/contact` avec une adresse à soi : la notification arrive dans `AGENCY_INBOX`, l’accusé de réception dans la boîte saisie.
 
+## Sécurité
+
+**Connexion** (`auth.ts`). Toutes les protections sont dans `authorize` d’Auth.js, et non dans le formulaire : la route `/api/auth/callback/credentials` peut être appelée directement. Dans l’ordre :
+1. 20 tentatives par adresse IP par quart d’heure (« Trop de tentatives depuis cette connexion ») ;
+2. Cloudflare Turnstile, comme sur les formulaires publics ;
+3. **blocage temporaire après 5 échecs** pour une même adresse email en 15 minutes : même le bon mot de passe est refusé pendant le blocage (« Trop d’essais pour cette adresse… »). Une adresse sans compte est bloquée de la même façon, pour ne pas révéler quels comptes existent ; le mot de passe est comparé à une empreinte factice dans ce cas, pour un temps de réponse identique ;
+4. mot de passe (bcrypt) ;
+5. adresse email confirmée.
+
+Inscription : 5 par IP et par heure, Turnstile. Mot de passe oublié et renvoi du lien de confirmation : Turnstile, 5 par IP et 3 par adresse email et par heure, réponse identique qu’un compte existe ou non. Toutes ces limites utilisent la table `RateLimitHit` (empreintes HMAC, jamais l’IP ni l’email en clair).
+
+**Vérification de l’email à l’inscription** (`lib/email-verification.ts`). L’inscription crée le compte sans connecter le visiteur et envoie un lien de confirmation valable 24 heures (jeton signé HMAC-SHA256, sans table, `lib/signed-token.ts`) ; la page affiche « Vérifiez votre boîte mail ». Tant que l’adresse n’est pas confirmée, la connexion est refusée avec un bouton « Renvoyer le lien de confirmation ». Le lien mène à `/verifier-email`, puis à la connexion avec un message de confirmation. Réinitialiser son mot de passe confirme aussi l’adresse (le lien a été reçu dans la boîte).
+
+**Administration**
+- **Double authentification obligatoire** (TOTP, RFC 6238, `lib/totp.ts`). Après le mot de passe, un administrateur arrive sur `/admin/2fa`. La première fois, il scanne un QR code (ou saisit la clé), confirme avec un code de l’application, puis reçoit **10 codes de secours** (affichés une fois, téléchargeables en `.txt`, chacun utilisable une fois, conservés en empreinte SHA-256). Ensuite, chaque connexion demande un code de l’application ou un code de secours. Un code déjà utilisé est refusé (pas de rejeu), 5 codes faux par quart d’heure au plus. Le secret TOTP est chiffré en base (AES-256-GCM, clé `TOTP_ENCRYPTION_KEY`, obligatoire hors mode démo).
+- La preuve du second facteur est un jeton signé valable une minute, vérifié par le callback `jwt` d’Auth.js : la route `/api/auth/session` étant accessible depuis le navigateur, une mise à jour de session falsifiée (`mfaPending: false`) est ignorée.
+- Tant que le second facteur manque, le middleware renvoie toute page `/admin` vers `/admin/2fa`, et chaque page, action et l’export CSV le revérifient en base (`lib/admin.ts`).
+- **Session courte** : 4 heures pour un administrateur, même avec « Se souvenir de moi ».
+- Page **Sécurité** (`/admin/securite`) : état de la double authentification, codes de secours restants, génération de nouveaux codes (les anciens cessent de fonctionner).
+- **Journal d’audit** (`/admin/audit`, table `AuditLog`) : qui, quoi, quand, sur quel élément. Connexions (mot de passe accepté ou refusé, second facteur accepté ou refusé, activation), circuits, expériences et articles (création, modification, publication, suppression), statut des réservations, export CSV, demandes, messages, rôles, passages de `npm run admin:create`. Pages de 100 entrées, de la plus récente à la plus ancienne, filtrables par action.
+
+**En-têtes HTTP**
+- `Content-Security-Policy` (`lib/csp.ts`, posée par `middleware.ts`) avec un **nonce** différent à chaque requête : seuls les scripts qui le portent s’exécutent, ainsi que ceux qu’ils chargent (`'strict-dynamic'` : morceaux de Next.js, script Turnstile). Images : le site, Unsplash et les tuiles OpenStreetMap ; cadre et connexions : `challenges.cloudflare.com` (Turnstile) ; `frame-ancestors 'none'`, `object-src 'none'`, `form-action 'self'` ; `upgrade-insecure-requests` quand le site est en `https://`. Les styles restent `'unsafe-inline'` (Framer Motion, Leaflet et Recharts écrivent des attributs `style`). Le nonce est transmis à Next.js (qui l’ajoute à ses scripts) et au layout (script de l’intro) ; les blocs JSON-LD échappent `<` pour qu’un texte saisi dans l’administration ne puisse pas fermer la balise.
+- `next.config.ts` : `Strict-Transport-Security` (2 ans, sous-domaines, en production), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (caméra, micro, géolocalisation, paiement… coupés) ; plus d’en-tête `X-Powered-By`.
+
+**Cookies et secrets.** Cookie de session Auth.js `httpOnly`, `SameSite=Lax`, `Secure` en https (préfixe `__Secure-`). Aucun secret n’est envoyé au navigateur : seules les variables `NEXT_PUBLIC_SITE_URL` et la clé publique Turnstile y arrivent, et les identifiants de démo seulement en mode démo.
+
+**Dépendances.** `npm audit` : 0 vulnérabilité. Pour y arriver : Auth.js `5.0.0-beta.32`, Nodemailer 10, zod 4, et des `overrides` dans `package.json` pour les dépendances internes (`nodemailer` aligné sur la version du projet pour Auth.js, `deepmerge-ts` et `effect` pour Prisma, `postcss` pour Next.js).
+
 ## Parcours à tester
 
 1. Ouvrir un circuit, choisir une date, le nombre de voyageurs et des options : le prix se met à jour en direct.
@@ -136,7 +166,7 @@ Chaque notification contient tous les champs saisis et un bouton vers la fiche d
 - Détail circuit : programme jour par jour en accordéon, carte Leaflet de l’itinéraire, galerie, inclus / non inclus, hébergements, bloc vertical « Pourquoi les voyageurs l’adorent » pensé pour Xiaohongshu, formulaire de réservation latéral collant (et barre de réservation fixe sur mobile), favoris.
 - Expériences, sur-mesure (formulaire en 5 étapes, enregistré en base), journal (articles en base), agence, FAQ, contact (formulaire, WeChat, carte), mentions légales, CGV, confidentialité, pages 404 et erreur.
 - Prix en euros avec conversion indicative en yuans (1 € = 7,8 ¥). Les tarifs évitent le chiffre 4 et privilégient le 8.
-- Connexion, inscription, mot de passe oublié et nouveau mot de passe, dans le même style : une carte blanche centrée (440 px au plus) dont le sommet est une arche de porte de Sidi Bou Saïd, fin contour bleu profond et ombre très douce, sur le fond crème du site avec la ferronnerie à très faible opacité ; en haut de la carte, la fleur de jasmin du favicon, le titre et un sous-titre d’une ligne ; une fine frise de céramique bleue sous la carte. Pas de photo. Œil pour afficher le mot de passe, « Se souvenir de moi », « Mot de passe oublié ? », bouton de chargement ; à l’inscription, indicateur de robustesse et case CGV + confidentialité obligatoire.
+- Connexion, inscription, mot de passe oublié et nouveau mot de passe, dans le même style : une carte blanche centrée (440 px au plus) dont le sommet est une arche de porte de Sidi Bou Saïd, fin contour bleu profond et ombre très douce, sur le fond crème du site avec la ferronnerie à très faible opacité ; en haut de la carte, la fleur de jasmin du favicon, le titre et un sous-titre d’une ligne ; une fine frise de céramique bleue sous la carte. Pas de photo. Œil pour afficher le mot de passe, « Se souvenir de moi », « Mot de passe oublié ? », bouton de chargement ; à l’inscription, indicateur de robustesse et case CGV + confidentialité obligatoire, puis lien de confirmation envoyé par email (voir [Sécurité](#sécurité)).
 - Mot de passe oublié (`/mot-de-passe-oublie`) : la page explique la démarche en trois étapes, puis envoie un lien par email (SMTP, ou Ethereal en mode démo), valable une heure et utilisable une seule fois ; il mène à `/mot-de-passe-oublie/nouveau`, puis retour à la connexion avec un message de confirmation. La réponse est la même qu’un compte existe ou non.
 
 **Espace client** `/compte` : réservations (détail, paiement à finaliser, annulation en ligne si le départ est à plus de 30 jours), demandes sur-mesure et réponses de l’agence, favoris, profil (nom, téléphone, WeChat, langue).
@@ -148,17 +178,20 @@ Chaque notification contient tous les champs saisis et un bouton vers la fiche d
 - Réservations : recherche, filtres (statut, circuit, dates), changement de statut, export CSV (UTF-8 avec BOM pour Excel) avec les mêmes filtres.
 - Demandes sur-mesure et messages : traité / non traité, réponse enregistrée et envoyée par email.
 - Utilisateurs : changement de rôle. On ne peut pas retirer son propre rôle d’administrateur.
+- Double authentification obligatoire, page Sécurité (codes de secours) et journal d’audit (voir [Sécurité](#sécurité)).
 
 ![Tableau de bord](docs/screenshots/admin-1440.png)
 
 ## Stack
 
-Next.js 15 (App Router) · TypeScript strict · Tailwind CSS 4 · Prisma 6 + PostgreSQL 18 (Docker en local, Neon en production) · Auth.js v5 (identifiants, bcrypt, sessions JWT) · next-intl 4 · react-hook-form + zod · Leaflet / react-leaflet (tuiles OpenStreetMap) · Recharts · Nodemailer (SMTP Gmail, Ethereal en mode démo) · Cloudflare Turnstile · lucide-react.
+Next.js 15 (App Router) · TypeScript strict · Tailwind CSS 4 · Prisma 6 + PostgreSQL 18 (Docker en local, Neon en production) · Auth.js v5 (`5.0.0-beta.32` ; identifiants, bcrypt, sessions JWT, TOTP maison) · next-intl 4 · react-hook-form + zod 4 · Leaflet / react-leaflet (tuiles OpenStreetMap) · Recharts · Nodemailer 10 (SMTP Gmail, Ethereal en mode démo) · Cloudflare Turnstile · qrcode (QR code de la double authentification) · lucide-react.
 
 ```
 app/
   [locale]/            pages publiques, espace client et parcours de réservation
   admin/               back-office (layout racine distinct, en français)
+    2fa/               second facteur (configuration ou code), hors de l’espace protégé
+    (espace)/          pages protégées par le second facteur, dont securite/ et audit/
   api/auth/            route Auth.js
   api/admin/reservations/  export CSV
   sitemap.ts, robots.ts, icon.svg
@@ -171,7 +204,9 @@ lib/
   images.ts            photothèque vérifiée
   mail.ts, emails.ts   envoi (SMTP ou Ethereal) et modèles d’emails
   notifications.ts     notification à l’agence + accusé de réception au client
-  turnstile.ts, rate-limit.ts   anti-spam des formulaires publics
+  turnstile.ts, rate-limit.ts   anti-spam des formulaires publics, limites de connexion
+  totp.ts, audit.ts, csp.ts     double authentification, journal d’audit, Content-Security-Policy
+  signed-token.ts, email-verification.ts, password-reset.ts   liens et preuves signés, sans table
 messages/              chaînes d’interface zh / fr / en
   env.ts               validation des variables d’environnement (zod)
   demo-mode.ts         DEMO_MODE
@@ -179,16 +214,16 @@ prisma/                schéma, migrations/ ; seed.ts (aiguillage), seed-content
 docker-compose.yml     PostgreSQL 18 local (port 5433) ; docker/postgres-init crée jasmin_test
 scripts/               create-admin.ts (npm run admin:create), test-db.ts (npm run db:test:reset), load-env.ts
 instrumentation.ts     contrôle de la configuration au démarrage du serveur
-middleware.ts          langues + protection /compte, /reservation et /admin
+middleware.ts          langues, CSP avec nonce, protection /compte, /reservation et /admin (second facteur)
 ```
 
 ## Choix techniques
 
 - **Prix calculé côté serveur.** Le widget affiche un aperçu avec la même fonction (`lib/pricing.ts`), mais le montant enregistré est toujours recalculé à partir de la base.
-- **Sécurité.** Toutes les entrées passent par zod. Les routes `/admin` sont protégées par le middleware (JWT) **et** chaque page, action et l’export CSV revérifient le rôle en base : un retrait du rôle administrateur est immédiat. Les URL de retour après connexion sont limitées aux chemins relatifs du site. Les formulaires publics ont Cloudflare Turnstile, une limite de 3 envois par heure et par IP et un champ piège (voir [Emails et anti-spam](#emails-et-anti-spam)).
+- **Sécurité.** Toutes les entrées passent par zod. Les routes `/admin` sont protégées par le middleware (JWT) **et** chaque page, action et l’export CSV revérifient le rôle et la double authentification en base : un retrait du rôle administrateur est immédiat. Les URL de retour après connexion sont limitées aux chemins relatifs du site. Détails : [Sécurité](#sécurité) et [Emails et anti-spam](#emails-et-anti-spam).
 - **Langues.** Chinois sans préfixe d’URL, `/fr` et `/en` sinon ; pas de redirection automatique selon le navigateur, le sélecteur 中文 / FR / EN garde la page courante. Champs traduisibles en base : `titleZh`, `titleFr`, `titleEn`, etc. Métadonnées, `hreflang`, Open Graph et sitemap par langue ; JSON-LD pour les circuits, les articles et la FAQ.
 - **Images.** `next/image` avec un loader personnalisé (`lib/image-loader.ts`) : pour Unsplash, il demande au CDN la largeur exacte (format AVIF/WebP automatique) ; pour les photos locales de `public/photos`, il choisit la variante 640, 1080 ou 1800 px. Aucun original de plusieurs mégaoctets n’est téléchargé côté serveur.
-- **Sessions.** JWT signés avec `AUTH_SECRET` : 30 jours avec « Se souvenir de moi », 12 heures sans (le jeton porte l’heure de connexion ; au-delà, le callback `jwt` renvoie `null` et la session est supprimée).
+- **Sessions.** JWT signés avec `AUTH_SECRET` : 30 jours avec « Se souvenir de moi », 12 heures sans, 4 heures pour un administrateur (le jeton porte l’heure de connexion ; au-delà, le callback `jwt` renvoie `null` et la session est supprimée).
 - **Réinitialisation du mot de passe sans table** (`lib/password-reset.ts`) : le lien contient l’identifiant du compte et une expiration, signés (HMAC-SHA256) avec `AUTH_SECRET` et l’empreinte actuelle du mot de passe. Dès que le mot de passe change, l’empreinte change et tous les liens émis avant cessent de fonctionner.
 - **Polices** via `next/font` : Instrument Serif et Manrope pour le latin, Noto Serif SC et Noto Sans SC pour le chinois (découpées par plages Unicode, non préchargées).
 - **Rendu dynamique** pour les pages publiques : contenu modifiable dans l’administration et en-tête dépendant de la session.
@@ -212,6 +247,7 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 - PostgreSQL (phase 2) : migration initiale (5 enums, 12 tables) appliquée à `jasmin_dev` et `jasmin_test`, seed de démo sur les deux ; `next start` sur PostgreSQL, 21 vérifications dans Edge : pages publiques dans les 3 langues, filtre par région, détail d’un circuit, vraie 404, bandeau, connexion admin, recherche sans tenir compte de la casse (`8kq2ma`, `CLIENT@DEMO`, `张伟`), tableau de bord, pages admin, export CSV filtré, changement de statut d’une réservation (enum écrit puis relu) ; avec `DEMO_MODE=false` et une configuration de production, ni bandeau ni bouton, ni identifiants de démo dans la page.
 - Emails et anti-spam (phase 3), avec Ethereal et les clés de test Turnstile, dans Edge : 3 messages de contact acceptés puis le 4e refusé dans l’heure, demande sur-mesure en 5 étapes (en anglais), paiement simulé d’une réservation (en chinois), mot de passe oublié ; 11 emails lus sur Ethereal avec le bon destinataire, la bonne langue et le bon `Reply-To` (le client pour les 5 notifications à l’agence, `AGENCY_INBOX` pour les 6 emails aux clients) ; rendu des emails vérifié. Turnstile refusé côté serveur (clé secrète de test qui échoue toujours) et jeton absent (Cloudflare bloqué) : message d’erreur, rien d’enregistré. SMTP injoignable : message enregistré, confirmation affichée, deux erreurs `mail.failed` journalisées. Validation de la configuration sur 6 cas (SMTP, `AGENCY_INBOX`, clés Turnstile de test refusées hors mode démo).
 - Les vrais envois par Gmail restent à tester par l’agence (identifiants SMTP non disponibles ici).
+- Sécurité (phase 4), `next start` en mode démo dans Edge, 41 vérifications : CSP avec nonce et `strict-dynamic`, script de l’intro qui porte le nonce, autres en-têtes, pas de `X-Powered-By`, carte Leaflet chargée et aucune violation CSP sur 5 pages ; inscription, connexion refusée avant confirmation, renvoi du lien, lien modifié refusé, confirmation puis connexion ; cookie `httpOnly` et `SameSite=Lax` ; 4 échecs puis blocage au 5e, bon mot de passe refusé pendant le blocage, adresse sans compte bloquée de la même façon ; appel direct de `/api/auth/callback/credentials` sans Turnstile refusé ; administrateur : renvoi vers `/admin/2fa`, pages et export CSV refusés sans second facteur, mise à jour de session falsifiée ignorée, mauvais code refusé, 10 codes de secours, code TOTP accepté, même code rejoué refusé, code de secours accepté (en minuscules) puis refusé à la deuxième utilisation, 6 types d’entrées dans le journal d’audit, page Sécurité (8 codes restants) ; client renvoyé depuis `/admin/2fa`. Limite de 20 tentatives par IP atteinte en relançant le scénario. TOTP vérifié avec les vecteurs de la RFC 6238. Non-régression des formulaires (phase 3) avec zod 4 et Nodemailer 10. `npm audit` : 0 vulnérabilité.
 - Parcours complet de réservation testé dans un navigateur réel (Edge piloté par Playwright) : prix identique entre le widget et le serveur, retour au récapitulatif après connexion, CGV obligatoires, paiement simulé, confirmation, email Ethereal.
 - 42 scénarios fonctionnels : inscription et validation, favoris, profil, sur-mesure en 5 étapes, contact, règles d’annulation, refus d’accès admin et CSV pour un client, pages admin, filtres et export CSV, changement de statut, édition et dépublication d’un circuit, protection contre la suppression, réponses aux messages.
 - Connexion, inscription, mot de passe oublié et nouveau mot de passe à 375, 1024 et 1920 px, en français, chinois et anglais : 18 vérifications (ordre de tabulation, focus visible, œil, erreurs sous les champs, bouton de démonstration, robustesse, CGV, inscription, envoi du lien, email Ethereal, nouveau mot de passe, lien refusé à la deuxième utilisation, même réponse pour une adresse inconnue).
@@ -227,7 +263,9 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 - L’interface d’administration n’existe qu’en français.
 - La promotion d’un utilisateur au rôle administrateur prend effet à sa prochaine connexion (le retrait est immédiat).
 - Les tuiles OpenStreetMap affichent les noms de lieux dans leur langue locale.
-- L’expiration à 12 heures d’une session sans « Se souvenir de moi » est vérifiée par le code, pas par un test (il faudrait attendre 12 heures).
+- L’expiration à 12 heures d’une session sans « Se souvenir de moi » (4 heures pour un administrateur) est vérifiée par le code, pas par un test (il faudrait attendre 12 heures).
+- Les limites par IP lisent la première adresse de `X-Forwarded-For` : fiable derrière Vercel, qui écrit cet en-tête lui-même, mais falsifiable sur un serveur exposé sans proxy.
+- Après le second facteur, l’administrateur arrive sur le tableau de bord, et non sur la page `/admin/…` demandée avant la connexion.
 
 ## Captures
 

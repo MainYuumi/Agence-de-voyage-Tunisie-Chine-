@@ -1,3 +1,4 @@
+import { turnstileKeys } from "@/lib/env";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
@@ -29,7 +30,7 @@ export default async function SignUpPage({ params, searchParams }: Props) {
 
   return (
     <AuthShell title={t("signUpTitle")} lead={t("signUpLead")}>
-      <SignUpForm callbackUrl={safe} />
+      <SignUpForm callbackUrl={safe} turnstileSiteKey={turnstileKeys().siteKey} />
     </AuthShell>
   );
 }

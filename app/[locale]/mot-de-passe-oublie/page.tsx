@@ -1,8 +1,9 @@
+import { mailSettings, turnstileKeys } from "@/lib/env";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { ForgotPasswordForm } from "@/components/auth/AuthForm";
-import { buildMetadata } from "@/lib/site";
+import { buildMetadata, DEMO_MODE } from "@/lib/site";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -18,7 +19,7 @@ export default async function ForgotPasswordPage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: "auth" });
   return (
     <AuthShell title={t("forgotTitle")} lead={t("forgotLead")}>
-      <ForgotPasswordForm />
+      <ForgotPasswordForm turnstileSiteKey={turnstileKeys().siteKey} demoNote={DEMO_MODE && !mailSettings().smtp} />
     </AuthShell>
   );
 }

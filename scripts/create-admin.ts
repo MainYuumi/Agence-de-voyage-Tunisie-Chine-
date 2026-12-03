@@ -1,19 +1,21 @@
 import "./load-env";
 import { PrismaClient } from "@prisma/client";
+import { createHmac } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 
 /**
  * `npm run admin:create`: creates the administrator account, or resets its password if the
- * email already exists (the account then becomes ADMIN). Reads ADMIN_EMAIL, ADMIN_PASSWORD
- * and ADMIN_NAME from the environment, never from the command line (it would stay in the
- * shell history). Remove ADMIN_PASSWORD from the environment once the account exists.
+ * email already exists (the account then becomes ADMIN). It is also the way back in for an admin
+ * who lost both the authenticator and the backup codes: the second factor is reset, and set up
+ * again at the next sign-in. Reads ADMIN_EMAIL, ADMIN_PASSWORD and ADMIN_NAME from the
+ * environment, never from the command line (it would stay in the shell history). Remove ADMIN_PASSWORD from the environment once the account exists.
  */
 
 const schema = z.object({
   ADMIN_EMAIL: z.string().trim().toLowerCase().email("ADMIN_EMAIL : adresse email invalide"),
   ADMIN_PASSWORD: z
-    .string({ required_error: "ADMIN_PASSWORD : manquant" })
+    .string({ error: "ADMIN_PASSWORD : manquant" })
     .min(12, "ADMIN_PASSWORD : 12 caractères au moins")
     .max(100, "ADMIN_PASSWORD : 100 caractères au plus")
     .regex(/[a-z]/, "ADMIN_PASSWORD : une minuscule au moins")
@@ -36,12 +38,23 @@ async function main() {
     const passwordHash = await bcrypt.hash(password, 12);
     const existing = await prisma.user.findUnique({ where: { email }, select: { id: true, role: true } });
     if (existing) {
-      await prisma.user.update({ where: { id: existing.id }, data: { passwordHash, role: "ADMIN" } });
-      console.log(`Compte ${email} : mot de passe remplacé${existing.role === "ADMIN" ? "" : ", rôle ADMIN attribué"}.`);
+      await prisma.$transaction([
+        prisma.user.update({
+          where: { id: existing.id },
+          data: { passwordHash, role: "ADMIN", emailVerified: new Date(), totpSecret: null, totpEnabledAt: null, totpLastStep: null },
+        }),
+        prisma.backupCode.deleteMany({ where: { userId: existing.id } }),
+        // Lifts this address's sign-in lockout (same key as lib/rate-limit.ts, scope "login:fail").
+        prisma.rateLimitHit.deleteMany({ where: { key: createHmac("sha256", process.env.AUTH_SECRET ?? "").update(`login:fail\n${email}`).digest("hex") } }),
+        prisma.auditLog.create({ data: { actorId: existing.id, actorEmail: email, action: "admin.script.reset" } }),
+      ]);
+      console.log(`Compte ${email} : mot de passe remplacé, double authentification réinitialisée${existing.role === "ADMIN" ? "" : ", rôle ADMIN attribué"}.`);
     } else {
-      await prisma.user.create({ data: { email, passwordHash, name, role: "ADMIN", preferredLocale: "fr" } });
+      const user = await prisma.user.create({ data: { email, passwordHash, name, role: "ADMIN", preferredLocale: "fr", emailVerified: new Date() } });
+      await prisma.auditLog.create({ data: { actorId: user.id, actorEmail: email, action: "admin.script.create" } });
       console.log(`Administrateur ${email} créé.`);
     }
+    console.log("À la première connexion, l'application demande de configurer la double authentification (TOTP).");
     console.log("Retirez ADMIN_PASSWORD de l'environnement maintenant que le compte existe.");
   } finally {
     await prisma.$disconnect();

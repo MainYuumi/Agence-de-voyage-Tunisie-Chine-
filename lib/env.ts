@@ -19,7 +19,7 @@ const optional = z
   .transform((v) => (v?.trim() ? v.trim() : undefined));
 
 const postgresUrl = z
-  .string({ required_error: "manquante" })
+  .string({ error: "manquante" })
   .regex(/^postgres(ql)?:\/\//, "URL PostgreSQL attendue (postgresql://…)");
 
 const baseSchema = z.object({
@@ -27,7 +27,7 @@ const baseSchema = z.object({
   DATABASE_URL: postgresUrl,
   // Neon: direct (non-pooled) connection, used by `prisma migrate`. Locally, the same URL as DATABASE_URL.
   DIRECT_URL: postgresUrl,
-  AUTH_SECRET: z.string({ required_error: "manquante" }).min(1, "manquante"),
+  AUTH_SECRET: z.string({ error: "manquante" }).min(1, "manquante"),
   NEXT_PUBLIC_SITE_URL: z.string().url("doit être une URL complète (https://…)").default("http://localhost:3000"),
   DEMO_MODE: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["true", "false"], { message: "doit valoir true, false ou rester vide" }).optional()),
   AUTH_TRUST_HOST: optional,
@@ -41,6 +41,13 @@ const baseSchema = z.object({
   // Cloudflare Turnstile. Empty: Cloudflare's test keys (always pass), refused in production outside demo mode.
   TURNSTILE_SITE_KEY: optional,
   TURNSTILE_SECRET_KEY: optional,
+  // Encrypts the admins' TOTP secrets (32 random bytes in base64). Empty: derived from AUTH_SECRET (demo only).
+  TOTP_ENCRYPTION_KEY: optional.pipe(
+    z
+      .string()
+      .refine((v) => Buffer.from(v, "base64").length === 32, "32 octets en base64 attendus (voir .env.example)")
+      .optional(),
+  ),
 });
 
 export type Env = z.infer<typeof baseSchema> & { demoMode: boolean; production: boolean };
@@ -73,6 +80,7 @@ export function checkEnv(source: NodeJS.ProcessEnv = process.env): { env?: Env; 
     for (const name of ["DATABASE_URL", "DIRECT_URL"] as const) {
       if (/@(localhost|127\.0\.0\.1)[:/]/.test(data[name])) problems.push({ name, message: "base locale refusée hors mode démo" });
     }
+    if (!data.TOTP_ENCRYPTION_KEY) problems.push({ name: "TOTP_ENCRYPTION_KEY", message: "obligatoire hors mode démo (secrets de double authentification)" });
     for (const name of ["TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"] as const) {
       const v = data[name];
       if (!v || TURNSTILE_TEST_KEYS.test(v)) problems.push({ name, message: "vraie clé Cloudflare Turnstile attendue hors mode démo" });

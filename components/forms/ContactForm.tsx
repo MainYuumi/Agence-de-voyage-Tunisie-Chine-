@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { FormField } from "@/components/ui/FormField";
 import { Turnstile, type TurnstileHandle } from "@/components/forms/Turnstile";
 import { submitContact } from "@/lib/actions/forms";
-import { contactSchema, type ContactInput } from "@/lib/validators";
+import { contactSchema, type ContactFormValues, type ContactInput } from "@/lib/validators";
 
 export function ContactForm({ defaults, turnstileSiteKey }: { defaults: Partial<ContactInput>; turnstileSiteKey: string }) {
   const t = useTranslations("contact");
@@ -22,7 +22,7 @@ export function ContactForm({ defaults, turnstileSiteKey }: { defaults: Partial<
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<ContactInput>({ resolver: zodResolver(contactSchema), defaultValues: defaults });
+  } = useForm<ContactFormValues, unknown, ContactInput>({ resolver: zodResolver(contactSchema), defaultValues: defaults });
 
   const onSubmit = (data: ContactInput) => {
     const website = (document.getElementById("contact-website") as HTMLInputElement | null)?.value ?? "";

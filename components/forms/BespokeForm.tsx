@@ -329,7 +329,7 @@ export function BespokeForm({
                 <p className="caption">{t("summary")}</p>
                 <p className="mt-2">
                   {values.flexibleDates || !values.startDate ? t("flexible") : `${values.startDate} → ${values.endDate}`} ·{" "}
-                  {t("adults")} {values.adults}, {t("children")} {values.children} · {(values.interests ?? []).map((k) => ti(k)).join(", ")}
+                  {t("adults")} {String(values.adults)}, {t("children")} {String(values.children)} · {(values.interests ?? []).map((k) => ti(k)).join(", ")}
                   {values.budget ? ` · ${tb(values.budget)}` : ""}
                 </p>
               </div>

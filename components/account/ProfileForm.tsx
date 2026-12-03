@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { FormField } from "@/components/ui/FormField";
 import { updateProfile } from "@/lib/actions/account";
-import { profileSchema, type ProfileInput } from "@/lib/validators";
+import { profileSchema, type ProfileFormValues, type ProfileInput } from "@/lib/validators";
 
 const LANGS = [
   { value: "zh", label: "中文" },
@@ -26,7 +26,7 @@ export function ProfileForm({ initial, email }: { initial: ProfileInput; email: 
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<ProfileInput>({ resolver: zodResolver(profileSchema), defaultValues: initial });
+  } = useForm<ProfileFormValues, unknown, ProfileInput>({ resolver: zodResolver(profileSchema), defaultValues: initial });
 
   const onSubmit = (data: ProfileInput) =>
     startTransition(async () => {

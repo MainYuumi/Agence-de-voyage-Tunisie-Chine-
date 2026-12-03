@@ -32,9 +32,9 @@ installation, contenus vérifiés, limites). Aucune modification n'est terminée
 - Next.js 15 (App Router) + TypeScript
 - Tailwind CSS 4
 - Prisma + PostgreSQL 18 (Docker en local via `docker-compose.yml`, port 5433 ; Neon en production), migrations versionnées
-- Auth.js (NextAuth v5), connexion email + mot de passe (bcrypt), rôles `CLIENT` / `ADMIN`
+- Auth.js (NextAuth `5.0.0-beta.32`, épinglé), connexion email + mot de passe (bcrypt), rôles `CLIENT` / `ADMIN`, TOTP admin maison
 - next-intl : langues `zh` (défaut, sans préfixe d’URL), `fr`, `en`
-- react-hook-form + zod (validation front et back)
+- react-hook-form + zod 4 (validation front et back ; syntaxe zod 4 : `{ error: "…" }`, types `z.input` pour `useForm`)
 - Leaflet + react-leaflet (carte des itinéraires, tuiles OpenStreetMap)
 - Recharts (graphiques du tableau de bord admin)
 - Framer Motion (animations de la direction artistique Sidi Bou Saïd)
@@ -48,7 +48,7 @@ Commandes à garder fonctionnelles : `npm run dev`, `npm run build`, `npx prisma
 ## Mise en production (Vercel + Neon), par phases
 Une phase = un commit, build et tests verts avant la suivante, README et CLAUDE.md à jour à chaque phase.
 1. Modes et configuration (fait). 2. PostgreSQL (Neon), enums Prisma, `prisma migrate` (fait). 3. Emails réels (SMTP Gmail,
-`AGENCY_INBOX`), Turnstile et 3 envois par heure sur les formulaires publics (fait). 4. Sécurité (limites d'essais, Turnstile, vérification d'email, TOTP admin, audit, en-têtes).
+`AGENCY_INBOX`), Turnstile et 3 envois par heure sur les formulaires publics (fait). 4. Sécurité (limites d'essais, Turnstile, vérification d'email, TOTP admin, audit, en-têtes) (fait).
 5. Paiement Konnect (sandbox, webhook re-vérifié, idempotent). 6. Tests versionnés, GitHub Actions, Sentry, pages
 légales (loi 2004-63, INPDP), guide de déploiement.
 
@@ -79,6 +79,29 @@ légales (loi 2004-63, INPDP), guide de déploiement.
   sert une fois : `reset()` après chaque envoi. La CSP de la phase 4 doit autoriser `https://challenges.cloudflare.com`
   (script et frame).
 - Tests navigateur : la page contact n'atteint jamais `networkidle` (Turnstile) : attendre `load`.
+
+## Sécurité (phase 4)
+- Connexion : toutes les protections dans `authorize` (`auth.ts`), jamais seulement dans le formulaire (la route Auth.js est
+  appelable directement). Ordre : 20 essais / IP / 15 min → Turnstile → blocage 5 échecs / email / 15 min (adresses sans
+  compte comprises) → bcrypt → email confirmé. Refus = `SignInRefused` avec un `code` (`SignInCode`).
+- Inscription : compte `CLIENT` seulement, pas de connexion avant confirmation (`lib/email-verification.ts`, lien 24 h).
+  Jetons sans table : `lib/signed-token.ts` (`signToken(purpose, data, ttl)` / `readToken`), le `purpose` est signé.
+- Admin : `app/admin/2fa` (hors espace protégé) et `app/admin/(espace)/…` (guard + navigation). TOTP `lib/totp.ts`, secret
+  chiffré (`TOTP_ENCRYPTION_KEY`), 10 codes de secours (`BackupCode`), session admin 4 h (`ADMIN_SESSION_MS`).
+  `mfaPending` dans le JWT ; seul un jeton signé `mfa` (1 min) le lève dans le callback `jwt` (`/api/auth/session` est
+  appelable par le navigateur). Gardes : `requireAdminPage` / `requireAdminPasswordStep` / `requireAdminAction` (`lib/admin.ts`).
+  Ne pas appeler `unstable_update` dans une action dont la page doit rester affichée : la page est re-rendue et son guard
+  redirige (d'où `finishTotpSetup` séparé, après l'affichage des codes de secours). Après le mot de passe, un admin est
+  envoyé directement sur `/admin/2fa` (la redirection d'une action est rendue sans passer par le middleware).
+- Audit : `audit(actor, action, target?, details?)` (`lib/audit.ts`, ne lève jamais) sur toute action admin ; libellés dans
+  `app/admin/(espace)/audit/page.tsx` (`ACTIONS`). Toute nouvelle action admin s'y ajoute.
+- CSP : `lib/csp.ts`, nonce par requête dans `middleware.ts` (en-tête `x-nonce` lu par le layout `[locale]` pour ses `<script>`).
+  Tout nouveau domaine externe (script, image, iframe, fetch) s'ajoute à la CSP. JSON-LD : toujours `jsonLdString`.
+  Autres en-têtes dans `next.config.ts`.
+- `npm audit` à 0 : `overrides` dans `package.json` (nodemailer, deepmerge-ts, effect, postcss) ; à revoir à chaque mise à jour.
+- Tests navigateur : Playwright traverse le shadow DOM, et l'annonceur de route de Next a `role="alert"` : utiliser
+  `allTextContents()` (pas `textContent()`, qui échoue en mode strict). Après connexion, quitter la page avant `clearCookies()`
+  (les requêtes en cours remettent le cookie de session).
 
 ## Direction artistique — Sidi Bou Saïd
 
@@ -229,6 +252,8 @@ sinon 12 h (callback `jwt`). Ces pages sont hors sitemap (noindex).
   `aria-modal` avec piège de focus. `scrollbar-gutter: stable` sur `<html>` évite un relayout
   complet quand le défilement est rendu. Pas de `will-change` sur le groupe filtré des jasmins
   (`.door-vines-shadow`) : promu, il doublait le coût de chaque mise à jour de la composition (mesuré).
+- Chaînes avec des barres obliques inverses (regex du `matcher` du middleware : `".*\\..*"`) : ne pas les réécrire avec un
+  script Python non brut (`r"…"` obligatoire), qui transforme `\\.` en `\.` ; le middleware ne tournait plus sur aucune page (ni CSP, ni langues).
 - Coordonnées SVG calculées en trigonométrie : les arrondir (`r2`), sinon les derniers chiffres
   diffèrent entre serveur et navigateur et l'hydratation signale un écart.
 - Prettier n'a pas de configuration dans le projet : ne pas le lancer sur des fichiers entiers

@@ -1,8 +1,9 @@
 import NextAuth from "next-auth";
 import createIntlMiddleware from "next-intl/middleware";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { authConfig } from "./auth.config";
 import { routing } from "./i18n/routing";
+import { contentSecurityPolicy, makeNonce } from "./lib/csp";
 
 const intlMiddleware = createIntlMiddleware(routing);
 const { auth } = NextAuth(authConfig);
@@ -10,12 +11,28 @@ const { auth } = NextAuth(authConfig);
 const LOCALE_PREFIX = /^\/(zh|fr|en)(?=\/|$)/;
 /** Paths under [locale] that require a signed-in user. */
 const PROTECTED = [/^\/compte(\/|$)/, /^\/reservation(\/|$)/];
+const DEV = process.env.NODE_ENV === "development";
+const HTTPS = (process.env.NEXT_PUBLIC_SITE_URL ?? "").startsWith("https://");
+
+/** The response carries the CSP; the request forwarded to the app carries it too, with the nonce. */
+function withCsp(res: NextResponse, csp: string): NextResponse {
+  res.headers.set("Content-Security-Policy", csp);
+  return res;
+}
 
 export default auth((req) => {
   const { pathname, search } = req.nextUrl;
   const session = req.auth;
 
-  // Back office: not localized, admins only.
+  // Next.js reads the nonce from the request's CSP header and puts it on its own scripts;
+  // the layouts read x-nonce for theirs.
+  const nonce = makeNonce();
+  const csp = contentSecurityPolicy(nonce, DEV, HTTPS);
+  const headers = new Headers(req.headers);
+  headers.set("x-nonce", nonce);
+  headers.set("Content-Security-Policy", csp);
+
+  // Back office: not localized, admins only, second factor required.
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     if (!session?.user) {
       const url = new URL("/connexion", req.nextUrl);
@@ -25,7 +42,11 @@ export default auth((req) => {
     if (session.user.role !== "ADMIN") {
       return NextResponse.redirect(new URL("/", req.nextUrl));
     }
-    return NextResponse.next();
+    const onSecondStep = pathname === "/admin/2fa" || pathname.startsWith("/admin/2fa/");
+    if (session.user.mfaPending && !onSecondStep) {
+      return NextResponse.redirect(new URL("/admin/2fa", req.nextUrl));
+    }
+    return withCsp(NextResponse.next({ request: { headers } }), csp);
   }
 
   const localeMatch = pathname.match(LOCALE_PREFIX);
@@ -38,7 +59,8 @@ export default auth((req) => {
     return NextResponse.redirect(url);
   }
 
-  return intlMiddleware(req);
+  // next-intl copies the request's headers into the request it forwards.
+  return withCsp(intlMiddleware(new NextRequest(req, { headers })), csp);
 });
 
 export const config = {

@@ -24,6 +24,8 @@ async function reset() {
   await prisma.article.deleteMany();
   await prisma.customRequest.deleteMany();
   await prisma.contactMessage.deleteMany();
+  await prisma.backupCode.deleteMany();
+  await prisma.auditLog.deleteMany();
   await prisma.user.deleteMany();
 }
 
@@ -35,12 +37,13 @@ async function seedUsers() {
   ]);
 
   const admin = await prisma.user.create({
-    data: { email: "admin@jasminsecret.tn", passwordHash: adminHash, name: "Yasmine Dhaou", role: "ADMIN", preferredLocale: "fr" },
+    data: { email: "admin@jasminsecret.tn", passwordHash: adminHash, name: "Yasmine Dhaou", role: "ADMIN", preferredLocale: "fr", emailVerified: new Date() },
   });
   const client = await prisma.user.create({
     data: {
       email: "client@demo.cn",
       passwordHash: clientHash,
+      emailVerified: new Date(),
       name: "张伟",
       phone: "+86 138 0000 8888",
       wechatId: "zhangwei_travel",
@@ -52,7 +55,7 @@ async function seedUsers() {
       { email: "li.na@example.cn", name: "李娜" },
       { email: "chen.hao@example.cn", name: "陈浩" },
       { email: "wang.fang@example.cn", name: "王芳" },
-    ].map((u) => prisma.user.create({ data: { ...u, passwordHash: otherHash, preferredLocale: "zh" } })),
+    ].map((u) => prisma.user.create({ data: { ...u, passwordHash: otherHash, preferredLocale: "zh", emailVerified: new Date() } })),
   );
   return { admin, client, others };
 }

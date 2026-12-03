@@ -1,0 +1,122 @@
+"use server";
+
+import { z } from "zod";
+import { unstable_update } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import { audit } from "@/lib/audit";
+import { requireAdminAction, requireAdminPasswordStep } from "@/lib/admin";
+import { readToken, signToken } from "@/lib/signed-token";
+import { decryptSecret, generateBackupCodes, hashBackupCode, verifyTotp } from "@/lib/totp";
+import { clearHits, isRateLimited, MFA_FAIL_LIMIT, recordHit } from "@/lib/rate-limit";
+
+/**
+ * Admin second factor. Each success sends Auth.js a signed proof (valid one minute) that the
+ * jwt callback checks before marking the session as complete (auth.config.ts).
+ */
+
+type Result = { ok: boolean; error?: "invalid" | "locked"; codes?: string[]; finish?: string };
+
+const codeSchema = z.string().trim().min(6).max(20);
+
+async function markSessionComplete(userId: string) {
+  await unstable_update({ mfaProof: signToken("mfa", { uid: userId }, 60_000) });
+}
+
+async function replaceBackupCodes(userId: string): Promise<string[]> {
+  const codes = generateBackupCodes();
+  await prisma.$transaction([
+    prisma.backupCode.deleteMany({ where: { userId } }),
+    prisma.backupCode.createMany({ data: codes.map((c) => ({ userId, codeHash: hashBackupCode(c) })) }),
+  ]);
+  return codes;
+}
+
+/** Wrong codes: 5 per account per 15 minutes, then a pause. */
+async function failure(user: { id: string; email?: string | null }, action: string): Promise<Result> {
+  await recordHit(MFA_FAIL_LIMIT.scope, user.id);
+  await audit(user, action);
+  return { ok: false, error: (await isRateLimited(MFA_FAIL_LIMIT, user.id)) ? "locked" : "invalid" };
+}
+
+/** First setup: the code proves the authenticator app holds the secret. Returns the backup codes, shown once. */
+export async function confirmTotpSetup(code: string): Promise<Result> {
+  const { session, mode } = await requireAdminPasswordStep();
+  if (mode !== "setup") return { ok: false, error: "invalid" };
+  const parsed = codeSchema.safeParse(code);
+  const actor = { id: session.user.id, email: session.user.email };
+  if (await isRateLimited(MFA_FAIL_LIMIT, actor.id)) return { ok: false, error: "locked" };
+  const user = await prisma.user.findUnique({ where: { id: actor.id }, select: { totpSecret: true } });
+  if (!parsed.success || !user?.totpSecret) return failure(actor, "auth.2fa.setup.failed");
+
+  const step = verifyTotp(decryptSecret(user.totpSecret), parsed.data, null);
+  if (step === null) return failure(actor, "auth.2fa.setup.failed");
+
+  await prisma.user.update({ where: { id: actor.id }, data: { totpEnabledAt: new Date(), totpLastStep: step } });
+  const codes = await replaceBackupCodes(actor.id);
+  await clearHits(MFA_FAIL_LIMIT.scope, actor.id);
+  await audit(actor, "auth.2fa.enabled");
+  // The session is completed by finishTotpSetup, once the codes are saved: updating it here would
+  // re-render /admin/2fa, whose guard would redirect to /admin before the codes are shown.
+  return { ok: true, codes, finish: signToken("mfa-setup", { uid: actor.id }, 15 * 60_000) };
+}
+
+/** After the backup codes are shown: the proof returned by confirmTotpSetup completes the session. */
+export async function finishTotpSetup(finish: string): Promise<Result> {
+  const { session } = await requireAdminPasswordStep();
+  if (readToken("mfa-setup", finish)?.uid !== session.user.id) return { ok: false, error: "invalid" };
+  await markSessionComplete(session.user.id);
+  return { ok: true };
+}
+
+/** Sign-in, second step: a 6-digit code from the app, or one of the backup codes (used once). */
+export async function verifySecondFactor(code: string): Promise<Result> {
+  const { session, mode } = await requireAdminPasswordStep();
+  if (mode !== "verify") return { ok: false, error: "invalid" };
+  const actor = { id: session.user.id, email: session.user.email };
+  if (await isRateLimited(MFA_FAIL_LIMIT, actor.id)) return { ok: false, error: "locked" };
+  const parsed = codeSchema.safeParse(code);
+  if (!parsed.success) return failure(actor, "auth.2fa.failed");
+  const user = await prisma.user.findUnique({ where: { id: actor.id }, select: { totpSecret: true, totpLastStep: true } });
+  if (!user?.totpSecret) return failure(actor, "auth.2fa.failed");
+
+  let method: "totp" | "backup";
+  if (/^\d{6}$/.test(parsed.data.replace(/\s/g, ""))) {
+    const step = verifyTotp(decryptSecret(user.totpSecret), parsed.data, user.totpLastStep);
+    if (step === null) return failure(actor, "auth.2fa.failed");
+    // Conditional update: two requests racing with the same code cannot both pass.
+    const claimed = await prisma.user.updateMany({
+      where: { id: actor.id, OR: [{ totpLastStep: null }, { totpLastStep: { lt: step } }] },
+      data: { totpLastStep: step },
+    });
+    if (claimed.count === 0) return failure(actor, "auth.2fa.failed");
+    method = "totp";
+  } else {
+    const used = await prisma.backupCode.updateMany({
+      where: { userId: actor.id, codeHash: hashBackupCode(parsed.data), usedAt: null },
+      data: { usedAt: new Date() },
+    });
+    if (used.count === 0) return failure(actor, "auth.2fa.failed");
+    method = "backup";
+  }
+
+  await clearHits(MFA_FAIL_LIMIT.scope, actor.id);
+  const left = method === "backup" ? await prisma.backupCode.count({ where: { userId: actor.id, usedAt: null } }) : undefined;
+  await audit(actor, "auth.login.2fa", null, left === undefined ? { method } : { method, backupCodesLeft: left });
+  await markSessionComplete(actor.id);
+  return { ok: true };
+}
+
+/** Security page: new backup codes (the old ones stop working), after a current code from the app. */
+export async function regenerateBackupCodes(code: string): Promise<Result> {
+  const session = await requireAdminAction();
+  const actor = { id: session.user.id, email: session.user.email };
+  if (await isRateLimited(MFA_FAIL_LIMIT, actor.id)) return { ok: false, error: "locked" };
+  const user = await prisma.user.findUnique({ where: { id: actor.id }, select: { totpSecret: true, totpLastStep: true } });
+  const parsed = codeSchema.safeParse(code);
+  const step = parsed.success && user?.totpSecret ? verifyTotp(decryptSecret(user.totpSecret), parsed.data, user.totpLastStep) : null;
+  if (step === null) return failure(actor, "auth.2fa.failed");
+  await prisma.user.update({ where: { id: actor.id }, data: { totpLastStep: step } });
+  const codes = await replaceBackupCodes(actor.id);
+  await audit(actor, "auth.2fa.backup.regenerated");
+  return { ok: true, codes };
+}

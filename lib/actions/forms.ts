@@ -25,9 +25,9 @@ async function guard(scope: string, token: string | undefined): Promise<{ ip: st
   return { ip };
 }
 
-function invalid(issues: { path: (string | number)[]; message: string }[]): Result {
+function invalid(issues: { path: PropertyKey[]; message: string }[]): Result {
   const fieldErrors: Record<string, string> = {};
-  for (const i of issues) fieldErrors[i.path.join(".")] ??= i.message;
+  for (const i of issues) fieldErrors[i.path.map(String).join(".")] ??= i.message;
   return { ok: false, error: "invalid", fieldErrors };
 }
 

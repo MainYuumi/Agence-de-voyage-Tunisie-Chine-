@@ -67,3 +67,11 @@ export function buildMetadata({ locale, path, title, description, image, noIndex
 export function htmlLang(locale: string): string {
   return locale === "zh" ? "zh-Hans" : locale;
 }
+
+/**
+ * JSON-LD for a <script type="application/ld+json">. "<" is escaped so that a "</script>"
+ * typed in the admin (a title, a text) cannot close the tag and inject markup.
+ */
+export function jsonLdString(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}

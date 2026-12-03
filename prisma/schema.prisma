@@ -55,11 +55,46 @@ model User {
   wechatId        String?
   preferredLocale String          @default("zh")
   role            Role            @default(CLIENT)
+  /// Set when the sign-up link is followed; sign-in is refused until then.
+  emailVerified   DateTime?
+  /// Admin second factor (TOTP): secret encrypted with AES-256-GCM (lib/totp.ts).
+  /// Stored at the start of setup, active once `totpEnabledAt` is set.
+  totpSecret      String?
+  totpEnabledAt   DateTime?
+  /// Last 30-second step accepted: a code cannot be used twice.
+  totpLastStep    Int?
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
   bookings        Booking[]
   customRequests  CustomRequest[]
   wishlist        Wishlist[]
+  backupCodes     BackupCode[]
+}
+
+/// Single-use recovery codes for the admin second factor (keyed hash only).
+model BackupCode {
+  id        String    @id @default(cuid())
+  userId    String
+  codeHash  String    @unique
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Who did what, when, in the back office (and admin sign-ins). Kept when the account is deleted.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorEmail String
+  action     String
+  target     String?
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorId])
 }
 
 model Tour {
