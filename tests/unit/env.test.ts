@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+import { checkEnv, konnectSettings } from "@/lib/env";
+
+/** A complete production configuration outside demo mode. */
+const prod = {
+  NODE_ENV: "production",
+  DEMO_MODE: "false",
+  DATABASE_URL: "postgresql://u:p@ep-x.eu-central-1.aws.neon.tech/neondb?sslmode=require",
+  DIRECT_URL: "postgresql://u:p@ep-x.eu-central-1.aws.neon.tech/neondb?sslmode=require",
+  AUTH_SECRET: "k".repeat(44),
+  NEXT_PUBLIC_SITE_URL: "https://jasmin-secret.vercel.app",
+  SMTP_USER: "agence@gmail.com",
+  SMTP_PASS: "app-password",
+  AGENCY_INBOX: "agence@gmail.com",
+  TURNSTILE_SITE_KEY: "0x4AAAAAAA",
+  TURNSTILE_SECRET_KEY: "0x4AAAAAAB",
+  TOTP_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"),
+  KONNECT_API_KEY: "key",
+  KONNECT_WALLET_ID: "wallet",
+} as NodeJS.ProcessEnv;
+
+const names = (env: NodeJS.ProcessEnv) => checkEnv(env).problems.map((p) => p.name).sort();
+
+describe("validation des variables d'environnement", () => {
+  it("configuration de production complète : aucun problème", () => {
+    expect(names(prod)).toEqual([]);
+  });
+
+  it("secrets faibles ou manquants refusés en production", () => {
+    expect(names({ ...prod, AUTH_SECRET: "change-me" })).toContain("AUTH_SECRET");
+    expect(names({ ...prod, TOTP_ENCRYPTION_KEY: "" })).toContain("TOTP_ENCRYPTION_KEY");
+    expect(names({ ...prod, TOTP_ENCRYPTION_KEY: "trop-court" })).toContain("TOTP_ENCRYPTION_KEY");
+  });
+
+  it("hors mode démo : adresse https publique, base distante, vraies clés Turnstile, SMTP", () => {
+    expect(names({ ...prod, NEXT_PUBLIC_SITE_URL: "http://jasmin.example" })).toContain("NEXT_PUBLIC_SITE_URL");
+    expect(names({ ...prod, DATABASE_URL: "postgresql://jasmin:jasmin@localhost:5433/jasmin_dev" })).toContain("DATABASE_URL");
+    expect(names({ ...prod, TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA" })).toContain("TURNSTILE_SECRET_KEY");
+    expect(names({ ...prod, SMTP_PASS: "" })).toContain("SMTP_PASS");
+  });
+
+  it("Konnect : obligatoire hors mode démo, les deux clés ensemble, mode sandbox ou production", () => {
+    expect(names({ ...prod, KONNECT_API_KEY: "", KONNECT_WALLET_ID: "" })).toEqual(["KONNECT_API_KEY", "KONNECT_WALLET_ID"]);
+    expect(names({ ...prod, KONNECT_WALLET_ID: "" })).toEqual(["KONNECT_WALLET_ID"]);
+    expect(names({ ...prod, KONNECT_MODE: "live" })).toEqual(["KONNECT_MODE"]);
+    expect(names({ ...prod, KONNECT_API_URL: "http://localhost:3199/api/v2" })).toEqual(["KONNECT_API_URL"]);
+  });
+
+  it("mode démo : paiement simulé sans clés, outils de test permis", () => {
+    const demo = { ...prod, DEMO_MODE: "true", KONNECT_API_KEY: "", KONNECT_WALLET_ID: "", MAIL_OUTBOX: "test-results/outbox" };
+    expect(names(demo)).toEqual([]);
+    expect(names({ ...prod, MAIL_OUTBOX: "x" })).toEqual(["MAIL_OUTBOX"]);
+  });
+
+  it("Sentry : facultatif, DSN valide s'il est renseigné", () => {
+    expect(names({ ...prod, SENTRY_DSN: "https://abc@o1.ingest.de.sentry.io/2" })).toEqual([]);
+    expect(names({ ...prod, SENTRY_DSN: "pas-une-url" })).toEqual(["SENTRY_DSN"]);
+  });
+
+  it("adresse de l'API Konnect selon le mode", () => {
+    const env = (vars: Record<string, string>) => vars as unknown as NodeJS.ProcessEnv;
+    expect(konnectSettings(env({ KONNECT_API_KEY: "k", KONNECT_WALLET_ID: "w" }))?.apiUrl).toBe("https://api.sandbox.konnect.network/api/v2");
+    expect(konnectSettings(env({ KONNECT_API_KEY: "k", KONNECT_WALLET_ID: "w", KONNECT_MODE: "production" }))?.apiUrl).toBe("https://api.konnect.network/api/v2");
+    expect(konnectSettings(env({}))).toBeNull();
+  });
+});

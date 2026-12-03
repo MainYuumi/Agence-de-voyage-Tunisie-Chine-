@@ -9,8 +9,8 @@ import { makeReference } from "@/lib/reference";
 import { initKonnectPayment, KonnectError } from "@/lib/konnect";
 import { KONNECT_LIFESPAN_MINUTES, markBookingPaid, paymentMode, reconcileKonnectPayment } from "@/lib/payments";
 import { SITE_URL } from "@/lib/site";
-import { CANCELLATION_DAYS, LOCALES, type Locale } from "@/lib/constants";
-import { daysUntil } from "@/lib/format";
+import { LOCALES, type Locale } from "@/lib/constants";
+import { canCancelOnline } from "@/lib/booking-rules";
 import { createBookingSchema, paymentSchema, type CreateBookingInput } from "@/lib/validators";
 
 const asLocale = (l: string): Locale => ((LOCALES as readonly string[]).includes(l) ? (l as Locale) : "zh");
@@ -151,7 +151,7 @@ export async function cancelBooking(input: { reference: string }): Promise<{ ok:
 
   const booking = await prisma.booking.findFirst({ where: { reference: ref, userId: session.user.id } });
   if (!booking || booking.status === "CANCELLED") return { ok: false, error: "invalid" };
-  if (daysUntil(booking.startDate) <= CANCELLATION_DAYS) return { ok: false, error: "tooLate" };
+  if (!canCancelOnline(booking)) return { ok: false, error: "tooLate" };
 
   await prisma.$transaction([
     prisma.booking.update({ where: { id: booking.id }, data: { status: "CANCELLED" } }),

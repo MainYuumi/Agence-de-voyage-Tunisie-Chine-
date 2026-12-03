@@ -17,6 +17,10 @@
     "db:seed:prod": "tsx prisma/seed.ts --production",
     "admin:create": "tsx scripts/create-admin.ts",
     "db:test:reset": "tsx scripts/test-db.ts",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "build:e2e": "tsx scripts/build-e2e.ts",
     "postinstall": "prisma generate"
   },
   "prisma": {
@@ -25,6 +29,7 @@
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",
     "@prisma/client": "^6.19.3",
+    "@sentry/nextjs": "^11.23.0",
     "bcryptjs": "^3.0.3",
     "framer-motion": "^12.43.0",
     "leaflet": "1.9",
@@ -44,6 +49,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/bcryptjs": "^2.4.6",
     "@types/leaflet": "^1.9.22",
@@ -54,12 +60,12 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
-    "playwright-core": "^1.65.1",
     "postcss": "^8.5.33",
     "prisma": "^6.19.3",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   },
   "allowScripts": {
     "prisma@6.19.3": true,

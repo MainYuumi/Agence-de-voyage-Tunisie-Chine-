@@ -6,7 +6,7 @@ import { CancelBookingButton } from "@/components/account/CancelBookingButton";
 import { Photo } from "@/components/ui/Photo";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { prisma } from "@/lib/prisma";
-import { CANCELLATION_DAYS } from "@/lib/constants";
+import { canCancelOnline } from "@/lib/booking-rules";
 import { addDays, daysUntil, formatDate, formatEur } from "@/lib/format";
 import { tr } from "@/lib/localized";
 import { buildMetadata } from "@/lib/site";
@@ -51,7 +51,7 @@ export default async function BookingsPage({ params }: Props) {
   return (
     <ol className="space-y-6">
       {bookings.map((b) => {
-        const canCancel = b.status !== "CANCELLED" && daysUntil(b.startDate) > CANCELLATION_DAYS;
+        const canCancel = canCancelOnline(b);
         const past = daysUntil(b.startDate) < 0;
         return (
           <li key={b.id} className={`grid gap-6 border border-rule bg-surface p-5 md:grid-cols-[12rem_1fr] md:p-6 ${past ? "opacity-75" : ""}`}>

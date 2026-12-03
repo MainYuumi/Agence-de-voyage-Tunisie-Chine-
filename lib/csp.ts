@@ -4,14 +4,15 @@
  * the Cloudflare Turnstile script). Styles stay 'unsafe-inline': Framer Motion, Leaflet and
  * Recharts write style attributes. Edge-safe, no Node.js import.
  */
-export function contentSecurityPolicy(nonce: string, dev: boolean, https: boolean): string {
+export function contentSecurityPolicy(nonce: string, dev: boolean, https: boolean, sentryOrigin: string | null = null): string {
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     "script-src": ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...(dev ? ["'unsafe-eval'"] : [])],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", "https://images.unsplash.com", "https://*.tile.openstreetmap.org"],
     "font-src": ["'self'"],
-    "connect-src": ["'self'", "https://challenges.cloudflare.com", ...(dev ? ["ws:"] : [])],
+    // Sentry: the origin of SENTRY_DSN, only when it is set.
+    "connect-src": ["'self'", "https://challenges.cloudflare.com", ...(sentryOrigin ? [sentryOrigin] : []), ...(dev ? ["ws:"] : [])],
     "frame-src": ["https://challenges.cloudflare.com"],
     "frame-ancestors": ["'none'"],
     "base-uri": ["'self'"],

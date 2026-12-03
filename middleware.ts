@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { authConfig } from "./auth.config";
 import { routing } from "./i18n/routing";
 import { contentSecurityPolicy, makeNonce } from "./lib/csp";
+import { sentryOrigin } from "./lib/sentry-options";
 
 const intlMiddleware = createIntlMiddleware(routing);
 const { auth } = NextAuth(authConfig);
@@ -13,6 +14,7 @@ const LOCALE_PREFIX = /^\/(zh|fr|en)(?=\/|$)/;
 const PROTECTED = [/^\/compte(\/|$)/, /^\/reservation(\/|$)/];
 const DEV = process.env.NODE_ENV === "development";
 const HTTPS = (process.env.NEXT_PUBLIC_SITE_URL ?? "").startsWith("https://");
+const SENTRY_ORIGIN = sentryOrigin(process.env.SENTRY_DSN);
 
 /** The response carries the CSP; the request forwarded to the app carries it too, with the nonce. */
 function withCsp(res: NextResponse, csp: string): NextResponse {
@@ -27,7 +29,7 @@ export default auth((req) => {
   // Next.js reads the nonce from the request's CSP header and puts it on its own scripts;
   // the layouts read x-nonce for theirs.
   const nonce = makeNonce();
-  const csp = contentSecurityPolicy(nonce, DEV, HTTPS);
+  const csp = contentSecurityPolicy(nonce, DEV, HTTPS, SENTRY_ORIGIN);
   const headers = new Headers(req.headers);
   headers.set("x-nonce", nonce);
   headers.set("Content-Security-Policy", csp);

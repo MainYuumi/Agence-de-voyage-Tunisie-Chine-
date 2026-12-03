@@ -23,6 +23,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Sentry in the browser (instrumentation-client.ts): a DSN is public by design; empty = off.
+  env: { NEXT_PUBLIC_SENTRY_DSN: process.env.SENTRY_DSN ?? "", NEXT_PUBLIC_SENTRY_ENVIRONMENT: process.env.SENTRY_ENVIRONMENT ?? "" },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

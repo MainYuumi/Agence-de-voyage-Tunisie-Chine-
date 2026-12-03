@@ -43,14 +43,14 @@ installation, contenus vérifiés, limites). Aucune modification n'est terminée
 
 Commandes à garder fonctionnelles : `npm run dev`, `npm run build`, `npx prisma db seed`, `npm run db:seed:prod`,
 `npm run admin:create`, `npm run lint`, `npm run typecheck`, `npm run db:up`, `npm run db:down`, `npm run db:migrate`,
-`npm run db:deploy`, `npm run db:test:reset`.
+`npm run db:deploy`, `npm run db:test:reset`, `npm run test:unit`, `npm run build:e2e`, `npm run test:e2e`.
 
 ## Mise en production (Vercel + Neon), par phases
 Une phase = un commit, build et tests verts avant la suivante, README et CLAUDE.md à jour à chaque phase.
 1. Modes et configuration (fait). 2. PostgreSQL (Neon), enums Prisma, `prisma migrate` (fait). 3. Emails réels (SMTP Gmail,
 `AGENCY_INBOX`), Turnstile et 3 envois par heure sur les formulaires publics (fait). 4. Sécurité (limites d'essais, Turnstile, vérification d'email, TOTP admin, audit, en-têtes) (fait).
 5. Paiement Konnect (sandbox, webhook re-vérifié, idempotent) (fait). 6. Tests versionnés, GitHub Actions, Sentry, pages
-légales (loi 2004-63, INPDP), guide de déploiement.
+légales (loi 2004-63, INPDP), guide de déploiement (fait).
 
 ## Modes et configuration
 - `DEMO_MODE` (`lib/demo-mode.ts`, `true` / `false`, vide = actif seulement pour `localhost`) : bandeau « Projet
@@ -114,6 +114,27 @@ légales (loi 2004-63, INPDP), guide de déploiement.
   `reconcileKonnectPayment` (référence connue → statut redemandé à Konnect → `completed` + montant + devise + orderId).
   Confirmation unique : `markBookingPaid` (updateMany conditionnel `PENDING` → `CONFIRMED`, emails seulement si gagné).
   La page `paiement?retour=1` revérifie aussi auprès de Konnect. `KONNECT_API_URL` : tests seulement (simulateur local).
+
+## Tests, CI et Sentry (phase 6)
+- Unitaires : `tests/unit` (Vitest, `vitest.config.ts` : alias `@/`, `server-only` neutralisé). Horloge : `vi.useFakeTimers()` +
+  `vi.setSystemTime`, jamais d'attente réelle. Règles de réservation partagées dans `lib/booking-rules.ts` (`isBookableStart`,
+  `canCancelOnline`), à réutiliser plutôt que de recopier les seuils.
+- Parcours : `tests/e2e` (Playwright, `playwright.config.ts`) sur le build de production : `npm run build:e2e` (adresse
+  `http://localhost:3101` inscrite au build, pour le webhook Konnect) puis `npm run test:e2e` ; refaire `npm run build` ensuite.
+  Serveurs 3100 (paiement simulé) et 3101 (Konnect → simulateur `tests/support/konnect-mock.ts`, port 3199), base
+  `DATABASE_URL_TEST` remise à zéro par `global-setup`. Emails : `MAIL_OUTBOX` (mode démo seulement) écrit un JSON par email dans
+  `test-results/outbox` (`mails()` dans `tests/support/e2e.ts`). `resetLimits()` vide `RateLimitHit` avant chaque test
+  (20 connexions / IP / 15 min). `reducedMotion: "reduce"` saute l'intro. En local : `PW_CHANNEL=msedge`.
+  Tout nouveau parcours ou changement de comportement visible ajoute ou adapte un test.
+- CI : `.github/workflows/ci.yml` (Node 24, service PostgreSQL 18, bases `jasmin_ci` et `jasmin_test`, mode démo, aucun secret).
+- Sentry : seulement si `SENTRY_DSN` (`instrumentation.ts` serveur + `onRequestError`, `instrumentation-client.ts` navigateur,
+  DSN inscrit au build via `next.config.ts` → `NEXT_PUBLIC_SENTRY_DSN`), import dynamique (rien dans les pages sans DSN).
+  `lib/sentry-options.ts` : pas de PII, pas de traces, cookies / en-têtes / corps / utilisateur / paramètres d'URL retirés.
+  Origine du DSN dans la CSP (`connect-src`). Pages d'erreur : `reportClientError` (les erreurs avec `digest` viennent du serveur).
+- Données personnelles : `privacy` dans `lib/content/legal.ts` (loi organique 2004-63, INPDP, sous-traitants Vercel, Neon, Gmail,
+  Turnstile, Konnect, Sentry). Tout nouveau sous-traitant ou nouvelle donnée collectée s'y ajoute, dans les 3 langues ; aucun
+  numéro de déclaration ou d'autorisation INPDP inventé.
+- Guide de mise en ligne pas à pas : README, « Mise en ligne (Vercel + Neon) ».
 
 ## Direction artistique — Sidi Bou Saïd
 

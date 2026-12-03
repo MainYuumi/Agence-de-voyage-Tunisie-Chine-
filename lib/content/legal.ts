@@ -4,6 +4,7 @@ export type LegalDoc = { updated: string; sections: { h: string; p: string[] }[]
 type Docs = Record<"notice" | "terms" | "privacy", Record<Locale, LegalDoc>>;
 
 const UPDATED = "2026-11-24";
+const PRIVACY_UPDATED = "2026-12-03";
 const DEMO_FR = "Projet universitaire. Agence en cours d’immatriculation. Aucune réservation ni aucun paiement réel n’est effectué sur ce site.";
 const DEMO_ZH = "高校课程项目。旅行社正在办理注册。本网站不接受任何真实预订，也不会产生任何真实付款。";
 const DEMO_EN = "University project. Agency registration in progress. No real booking or payment is ever made on this site.";
@@ -112,36 +113,186 @@ export const LEGAL: Docs = {
   },
   privacy: {
     fr: {
-      updated: UPDATED,
+      updated: PRIVACY_UPDATED,
       sections: [
-        { h: "Responsable du traitement", p: ["Jasmin Secret, Monastir. Les traitements relèvent de la loi organique tunisienne n° 2004-63 du 27 juillet 2004 sur la protection des données personnelles et, pour les voyageurs résidant dans l’Union européenne, du RGPD.", DEMO_FR] },
-        { h: "Données collectées", p: ["Compte : nom, email, mot de passe (stocké chiffré), téléphone, identifiant WeChat et langue préférée, s’ils sont renseignés.", "Réservations et demandes : dates, nombre de voyageurs, options, remarques, messages."] },
-        { h: "Finalités", p: ["Organiser votre voyage, vous contacter à son sujet, tenir notre comptabilité. Vos données ne sont ni vendues ni utilisées à des fins publicitaires."] },
-        { h: "Durée de conservation", p: ["Données de compte : jusqu’à la suppression du compte. Réservations : durée légale de conservation des pièces comptables. Messages : trois ans."] },
-        { h: "Cookies", p: ["Le site n’utilise que des cookies nécessaires : session de connexion et mémorisation de la langue. Aucun cookie publicitaire ou de mesure d’audience."] },
-        { h: "Vos droits", p: ["Vous pouvez accéder à vos données, les rectifier (rubrique Profil) ou demander leur suppression en écrivant à bonjour@jasminsecret.tn."] },
+        { h: "Projet universitaire", p: [DEMO_FR, "Cette politique décrit les traitements tels qu’ils seront mis en œuvre à l’ouverture de l’agence. Les comptes et réservations de la version de démonstration sont fictifs."] },
+        {
+          h: "Responsable du traitement",
+          p: [
+            "Yasmine Dhaou, fondatrice de Jasmin Secret, avenue Habib Bourguiba, 5000 Monastir, Tunisie. Contact pour toute question sur vos données : bonjour@jasminsecret.tn.",
+            "Les traitements relèvent de la loi organique n° 2004-63 du 27 juillet 2004 portant sur la protection des données à caractère personnel, sous le contrôle de l’Instance nationale de protection des données personnelles (INPDP). Ils seront déclarés à l’INPDP avant l’ouverture de l’agence. Pour les voyageurs résidant dans l’Union européenne, le RGPD s’applique en plus.",
+          ],
+        },
+        {
+          h: "Données collectées",
+          p: [
+            "Compte : nom, adresse email, mot de passe (jamais stocké en clair : seule une empreinte bcrypt est conservée), et, si vous les renseignez, téléphone, identifiant WeChat et langue préférée.",
+            "Réservations : circuit, dates, nombre de voyageurs, options, remarques, montants, statut et référence du paiement. Les données de carte bancaire sont saisies sur la page de Konnect et ne nous sont jamais transmises.",
+            "Messages et demandes sur mesure : nom, email, identifiant WeChat, contenu du message, envies de voyage, budget et dates indiqués.",
+            "Sécurité : pour limiter les envois et les essais de connexion, une empreinte chiffrée (HMAC) de l’adresse IP, jamais l’adresse elle-même ; pour les comptes d’administration, un journal des actions.",
+          ],
+        },
+        {
+          h: "Finalités et bases",
+          p: [
+            "Exécuter le contrat de voyage : réservation, paiement, organisation, échanges avec vous et avec nos prestataires sur place.",
+            "Répondre à vos messages et demandes, avec votre consentement exprimé par l’envoi du formulaire.",
+            "Obligations légales : comptabilité et pièces justificatives.",
+            "Sécurité du site : prévention des abus et des intrusions.",
+            "Vos données ne sont ni vendues ni louées, ni utilisées à des fins publicitaires ou de prospection.",
+          ],
+        },
+        {
+          h: "Destinataires et sous-traitants",
+          p: [
+            "Seules l’équipe de l’agence et, pour ce qui les concerne, nos prestataires de voyage en Tunisie (hébergements, guides, chauffeurs) reçoivent vos données.",
+            "Prestataires techniques : Vercel (hébergement du site), Neon (base de données), Google Gmail (envoi et réception des emails), Cloudflare Turnstile (vérification anti-robot des formulaires), Konnect (paiement en ligne, Tunisie), Sentry (signalement des erreurs techniques, sans cookies, en-têtes, adresses IP ni contenu des formulaires).",
+          ],
+        },
+        {
+          h: "Transferts hors de Tunisie",
+          p: [
+            "Vercel, Neon, Google, Cloudflare et Sentry peuvent traiter des données hors de Tunisie, notamment dans l’Union européenne et aux États-Unis. La loi n° 2004-63 soumet le transfert de données personnelles vers l’étranger à l’autorisation de l’INPDP : ces transferts seront soumis à son autorisation avant l’ouverture de l’agence. Konnect traite les paiements en Tunisie.",
+          ],
+        },
+        {
+          h: "Durée de conservation",
+          p: [
+            "Compte : jusqu’à sa suppression, à votre demande. Réservations et paiements : durée légale de conservation des pièces comptables. Messages et demandes : trois ans après le dernier échange.",
+            "Empreintes d’adresse IP : un jour au plus. Signalements d’erreurs (Sentry) : selon la durée de l’offre gratuite, 30 jours. Journal des actions d’administration : tant que le compte d’administration existe.",
+          ],
+        },
+        { h: "Cookies", p: ["Le site n’utilise que des cookies nécessaires : session de connexion, protection des formulaires et mémorisation de la langue. Cloudflare Turnstile peut lire des informations techniques du navigateur pour distinguer un humain d’un robot. Aucun cookie publicitaire ou de mesure d’audience : aucun consentement n’est donc demandé."] },
+        { h: "Sécurité", p: ["Connexions chiffrées (HTTPS), mots de passe hachés, limitation des essais de connexion, confirmation de l’adresse email, double authentification pour l’administration, en-têtes de sécurité et politique de contenu stricte."] },
+        {
+          h: "Vos droits",
+          p: [
+            "Conformément à la loi n° 2004-63, vous pouvez accéder à vos données, les faire rectifier, compléter ou supprimer, et vous opposer à leur traitement pour des raisons légitimes. Vous pouvez corriger votre profil depuis votre espace client ; pour le reste, écrivez à bonjour@jasminsecret.tn. Nous répondons dans un délai d’un mois, après vérification de votre identité.",
+            "Si notre réponse ne vous satisfait pas, vous pouvez saisir l’INPDP (Instance nationale de protection des données personnelles, Tunis, www.inpdp.tn).",
+          ],
+        },
       ],
     },
     zh: {
-      updated: UPDATED,
+      updated: PRIVACY_UPDATED,
       sections: [
-        { h: "数据控制者", p: ["茉莉秘境，莫纳斯提尔。数据处理遵守突尼斯 2004 年 7 月 27 日第 2004-63 号个人数据保护组织法；对居住在欧盟的旅客，同时遵守《通用数据保护条例》。", DEMO_ZH] },
-        { h: "收集的数据", p: ["账户：姓名、邮箱、密码（加密存储），以及您填写的电话、微信号与偏好语言。", "预订与需求：日期、人数、可选服务、备注与留言。"] },
-        { h: "使用目的", p: ["安排您的行程、就行程与您联系、保存会计记录。我们不会出售您的数据，也不会将其用于广告。"] },
-        { h: "保存期限", p: ["账户数据保存至账户注销；预订数据按会计凭证的法定期限保存；留言保存三年。"] },
-        { h: "Cookie", p: ["本网站仅使用必要的 Cookie：登录会话与语言偏好。不使用任何广告或统计类 Cookie。"] },
-        { h: "您的权利", p: ["您可以查看、修改（在“个人资料”中）或要求删除您的数据，请发送邮件至 bonjour@jasminsecret.tn。"] },
+        { h: "高校课程项目", p: [DEMO_ZH, "本政策说明旅行社正式开业后的数据处理方式。演示版本中的账户与预订均为虚构。"] },
+        {
+          h: "数据控制者",
+          p: [
+            "雅斯敏·达乌（Yasmine Dhaou），茉莉秘境创始人，地址：突尼斯莫纳斯提尔 5000，哈比卜·布尔吉巴大道。有关个人数据的任何问题，请联系 bonjour@jasminsecret.tn。",
+            "数据处理遵守 2004 年 7 月 27 日第 2004-63 号个人数据保护组织法，并受突尼斯国家个人数据保护局（INPDP）监督。旅行社开业前将向 INPDP 申报相关处理。对居住在欧盟的旅客，同时适用《通用数据保护条例》（GDPR）。",
+          ],
+        },
+        {
+          h: "收集的数据",
+          p: [
+            "账户：姓名、邮箱、密码（绝不以明文保存，仅保存 bcrypt 散列值），以及您填写的电话、微信号与偏好语言。",
+            "预订：线路、日期、人数、可选服务、备注、金额、付款状态与付款编号。银行卡信息在 Konnect 页面上填写，我们不会收到。",
+            "留言与定制需求：姓名、邮箱、微信号、留言内容，以及您填写的旅行愿望、预算与日期。",
+            "安全：为限制提交次数与登录尝试，我们保存 IP 地址的加密指纹（HMAC），从不保存 IP 地址本身；管理员账户的操作会记录在日志中。",
+          ],
+        },
+        {
+          h: "使用目的与依据",
+          p: [
+            "履行旅行合同：预订、付款、行程安排，以及与您和当地合作方（住宿、导游、司机）的沟通。",
+            "回复您的留言与需求：您提交表单即表示同意。",
+            "法定义务：会计记录与凭证。",
+            "网站安全：防止滥用与入侵。",
+            "我们不会出售或出租您的数据，也不会将其用于广告或营销。",
+          ],
+        },
+        {
+          h: "接收方与服务商",
+          p: [
+            "只有旅行社团队，以及与您行程相关的突尼斯当地合作方（住宿、导游、司机）会收到您的数据。",
+            "技术服务商：Vercel（网站托管）、Neon（数据库）、Google Gmail（收发邮件）、Cloudflare Turnstile（表单人机验证）、Konnect（突尼斯在线支付）、Sentry（技术错误报告，不含 Cookie、请求头、IP 地址或表单内容）。",
+          ],
+        },
+        {
+          h: "向突尼斯境外传输",
+          p: [
+            "Vercel、Neon、Google、Cloudflare 与 Sentry 可能在突尼斯境外（尤其是欧盟与美国）处理数据。第 2004-63 号法律规定，向境外传输个人数据须经 INPDP 批准：旅行社开业前将就这些传输申请批准。Konnect 在突尼斯境内处理付款。",
+          ],
+        },
+        {
+          h: "保存期限",
+          p: [
+            "账户：保存至您要求删除为止。预订与付款：按会计凭证的法定期限保存。留言与需求：最后一次沟通后保存三年。",
+            "IP 地址指纹：最多一天。错误报告（Sentry）：按免费方案保存 30 天。管理员操作日志：在管理员账户存续期间保存。",
+          ],
+        },
+        { h: "Cookie", p: ["本网站仅使用必要的 Cookie：登录会话、表单保护与语言偏好。Cloudflare Turnstile 可能读取浏览器的技术信息，以区分真人与机器人。不使用任何广告或统计类 Cookie，因此无需征求同意。"] },
+        { h: "安全", p: ["全站 HTTPS 加密、密码散列存储、登录尝试次数限制、邮箱验证、管理员双重认证、安全响应头与严格的内容安全策略。"] },
+        {
+          h: "您的权利",
+          p: [
+            "根据第 2004-63 号法律，您有权查看、更正、补充或删除您的数据，并可基于正当理由反对数据处理。您可以在个人中心修改资料；其他请求请发送邮件至 bonjour@jasminsecret.tn。我们会在核实身份后一个月内答复。",
+            "如对答复不满意，您可以向突尼斯国家个人数据保护局（INPDP，突尼斯市，www.inpdp.tn）投诉。",
+          ],
+        },
       ],
     },
     en: {
-      updated: UPDATED,
+      updated: PRIVACY_UPDATED,
       sections: [
-        { h: "Data controller", p: ["Jasmin Secret, Monastir. Processing is governed by Tunisian Organic Law no. 2004-63 of 27 July 2004 on personal data protection and, for travellers living in the European Union, by the GDPR.", DEMO_EN] },
-        { h: "Data collected", p: ["Account: name, email, password (stored hashed), and phone, WeChat ID and preferred language if provided.", "Bookings and requests: dates, number of travellers, options, notes, messages."] },
-        { h: "Purposes", p: ["To organise your journey, contact you about it and keep our accounts. Your data is never sold or used for advertising."] },
-        { h: "Retention", p: ["Account data: until the account is deleted. Bookings: the legal retention period for accounting records. Messages: three years."] },
-        { h: "Cookies", p: ["The site only uses necessary cookies: your sign-in session and your language choice. No advertising or analytics cookies."] },
-        { h: "Your rights", p: ["You can access your data, correct it (Profile section) or ask for it to be deleted by writing to bonjour@jasminsecret.tn."] },
+        { h: "University project", p: [DEMO_EN, "This policy describes the processing as it will be carried out once the agency opens. Accounts and bookings on the demonstration version are fictitious."] },
+        {
+          h: "Data controller",
+          p: [
+            "Yasmine Dhaou, founder of Jasmin Secret, avenue Habib Bourguiba, 5000 Monastir, Tunisia. For any question about your data: bonjour@jasminsecret.tn.",
+            "Processing is governed by Organic Law no. 2004-63 of 27 July 2004 on the protection of personal data, under the supervision of the Tunisian National Authority for the Protection of Personal Data (INPDP). It will be declared to the INPDP before the agency opens. For travellers living in the European Union, the GDPR also applies.",
+          ],
+        },
+        {
+          h: "Data collected",
+          p: [
+            "Account: name, email address, password (never stored in clear: only a bcrypt hash is kept) and, if you provide them, phone, WeChat ID and preferred language.",
+            "Bookings: tour, dates, number of travellers, options, notes, amounts, payment status and reference. Card details are entered on Konnect’s page and never reach us.",
+            "Messages and tailor-made requests: name, email, WeChat ID, message, and the travel wishes, budget and dates you give.",
+            "Security: to limit submissions and sign-in attempts, an encrypted fingerprint (HMAC) of the IP address, never the address itself; for administrator accounts, a log of actions.",
+          ],
+        },
+        {
+          h: "Purposes and grounds",
+          p: [
+            "Performing the travel contract: booking, payment, organisation, exchanges with you and with our partners on site.",
+            "Answering your messages and requests, with the consent you give by sending the form.",
+            "Legal obligations: accounting and supporting records.",
+            "Site security: preventing abuse and intrusions.",
+            "Your data is never sold or rented, nor used for advertising or marketing.",
+          ],
+        },
+        {
+          h: "Recipients and processors",
+          p: [
+            "Only the agency team and, for what concerns them, our travel partners in Tunisia (accommodation, guides, drivers) receive your data.",
+            "Technical processors: Vercel (site hosting), Neon (database), Google Gmail (sending and receiving emails), Cloudflare Turnstile (anti-bot check on forms), Konnect (online payment, Tunisia), Sentry (technical error reports, without cookies, headers, IP addresses or form contents).",
+          ],
+        },
+        {
+          h: "Transfers outside Tunisia",
+          p: [
+            "Vercel, Neon, Google, Cloudflare and Sentry may process data outside Tunisia, in particular in the European Union and the United States. Law no. 2004-63 makes any transfer of personal data abroad subject to the INPDP’s authorisation: these transfers will be submitted for authorisation before the agency opens. Konnect processes payments in Tunisia.",
+          ],
+        },
+        {
+          h: "Retention",
+          p: [
+            "Account: until you ask for its deletion. Bookings and payments: the legal retention period for accounting records. Messages and requests: three years after the last exchange.",
+            "IP fingerprints: one day at most. Error reports (Sentry): 30 days, under the free plan. Administrator action log: as long as the administrator account exists.",
+          ],
+        },
+        { h: "Cookies", p: ["The site only uses necessary cookies: sign-in session, form protection and language choice. Cloudflare Turnstile may read technical browser information to tell humans from bots. No advertising or analytics cookies, so no consent is asked."] },
+        { h: "Security", p: ["Encrypted connections (HTTPS), hashed passwords, limited sign-in attempts, email address confirmation, two-factor authentication for administrators, security headers and a strict content security policy."] },
+        {
+          h: "Your rights",
+          p: [
+            "Under Law no. 2004-63, you can access your data, have it corrected, completed or deleted, and object to its processing on legitimate grounds. You can correct your profile from your client area; for anything else, write to bonjour@jasminsecret.tn. We answer within one month, after checking your identity.",
+            "If our answer does not satisfy you, you can refer the matter to the INPDP (National Authority for the Protection of Personal Data, Tunis, www.inpdp.tn).",
+          ],
+        },
       ],
     },
   },

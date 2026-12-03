@@ -1,7 +1,11 @@
 "use client";
 
+import { useEffect } from "react";
+import { reportClientError } from "@/lib/report-error";
+
 // Last-resort boundary when the root layout itself fails. No i18n context here.
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => reportClientError(error), [error]);
   return (
     <html lang="zh-Hans">
       <body style={{ margin: 0, background: "#FBFCFD", color: "#0E2238", fontFamily: "system-ui, sans-serif" }}>

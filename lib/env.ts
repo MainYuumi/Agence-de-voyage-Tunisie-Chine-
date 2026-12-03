@@ -48,6 +48,11 @@ const baseSchema = z.object({
       .refine((v) => Buffer.from(v, "base64").length === 32, "32 octets en base64 attendus (voir .env.example)")
       .optional(),
   ),
+  // Error tracking (Sentry, free plan): empty = off. The DSN of the Sentry project (Settings > Client Keys).
+  SENTRY_DSN: optional.pipe(z.string().url("DSN Sentry attendu (https://…@….ingest.sentry.io/…)").optional()),
+  SENTRY_ENVIRONMENT: optional,
+  // Automated tests: emails written as JSON files in this folder instead of being sent (demo mode only).
+  MAIL_OUTBOX: optional,
   // Konnect payment gateway (lib/konnect.ts). Both empty: simulated payment, in demo mode only.
   KONNECT_API_KEY: optional,
   KONNECT_WALLET_ID: optional,
@@ -109,6 +114,7 @@ export function checkEnv(source: NodeJS.ProcessEnv = process.env): { env?: Env; 
   } else if (!demoMode && !data.KONNECT_API_KEY) {
     for (const name of ["KONNECT_API_KEY", "KONNECT_WALLET_ID"] as const) problems.push({ name, message: "obligatoire hors mode démo (paiement Konnect)" });
   }
+  if (!demoMode && data.MAIL_OUTBOX) problems.push({ name: "MAIL_OUTBOX", message: "réservée aux tests, à laisser vide hors mode démo" });
   if (production && !demoMode && data.KONNECT_API_URL) problems.push({ name: "KONNECT_API_URL", message: "réservée aux tests, à laisser vide hors mode démo" });
 
   return { env: { ...data, demoMode, production }, problems };

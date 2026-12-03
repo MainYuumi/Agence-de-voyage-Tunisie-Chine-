@@ -1,4 +1,7 @@
 import "server-only";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { randomBytes } from "node:crypto";
 import nodemailer, { type Transporter } from "nodemailer";
 import { mailSettings } from "./env";
 import { DEMO_MODE } from "./site";
@@ -9,6 +12,8 @@ import { DEMO_MODE } from "./site";
  * - Otherwise, in demo mode only: an Ethereal test account created on first use; every
  *   message's preview URL is printed to the server console. Outside demo mode the
  *   environment check (lib/env.ts) already refuses to start without SMTP.
+ * - MAIL_OUTBOX set (demo mode only, automated tests): nothing is sent, each message is written
+ *   as JSON in that folder (tests/e2e read the links there).
  * Replies go to the agency inbox (AGENCY_INBOX) unless the message sets its own replyTo.
  * Failures are logged and returned, never thrown: the visitor's action still succeeds.
  */
@@ -47,9 +52,21 @@ function getTransport(): Promise<Transporter> {
 
 export type MailInput = { to: string; subject: string; text: string; html: string; replyTo?: string };
 
+/** Test outbox (MAIL_OUTBOX, demo mode only): one JSON file per message. */
+async function writeToOutbox(dir: string, message: MailInput & { from: string; replyTo: string }) {
+  await mkdir(dir, { recursive: true });
+  await writeFile(join(dir, `${Date.now()}-${randomBytes(4).toString("hex")}.json`), JSON.stringify(message, null, 2));
+  console.log(`[mail] "${message.subject}" -> ${message.to} (outbox)`);
+}
+
 export async function sendMail(mail: MailInput): Promise<{ ok: boolean; previewUrl?: string }> {
   const { from, agencyInbox } = mailSettings();
+  const outbox = process.env.MAIL_OUTBOX?.trim();
   try {
+    if (outbox && DEMO_MODE) {
+      await writeToOutbox(outbox, { ...mail, from, replyTo: mail.replyTo ?? agencyInbox });
+      return { ok: true };
+    }
     const transport = await getTransport();
     const info = await transport.sendMail({ from, ...mail, replyTo: mail.replyTo ?? agencyInbox });
     const previewUrl = nodemailer.getTestMessageUrl(info) || undefined;

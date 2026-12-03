@@ -1,0 +1,82 @@
+# Lint, types, unit tests, build and end-to-end tests on every push and pull request.
+# PostgreSQL 18 as a service: jasmin_ci (build) and jasmin_test (tests, refilled by the demo seed).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: jasmin
+          POSTGRES_PASSWORD: jasmin
+          POSTGRES_DB: jasmin_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U jasmin -d jasmin_ci"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgresql://jasmin:jasmin@localhost:5432/jasmin_ci
+      DIRECT_URL: postgresql://jasmin:jasmin@localhost:5432/jasmin_ci
+      DATABASE_URL_TEST: postgresql://jasmin:jasmin@localhost:5432/jasmin_test
+      AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+      DEMO_MODE: "true"
+      NEXT_PUBLIC_SITE_URL: http://localhost:3101
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Dépendances
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Types
+        run: npm run typecheck
+
+      - name: Tests unitaires
+        run: npm run test:unit
+
+      - name: Bases (migrations, données de démo dans la base de test)
+        run: |
+          PGPASSWORD=jasmin psql -h localhost -U jasmin -d jasmin_ci -c "CREATE DATABASE jasmin_test"
+          npm run db:deploy
+          npm run db:test:reset
+
+      - name: Build (adresse du serveur de test Konnect)
+        run: npm run build:e2e
+
+      - name: Navigateur
+        run: npx playwright install --with-deps chromium
+
+      - name: Tests de bout en bout
+        run: npm run test:e2e
+
+      - name: Rapport Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

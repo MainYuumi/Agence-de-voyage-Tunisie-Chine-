@@ -3,12 +3,14 @@
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { reportClientError } from "@/lib/report-error";
 
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const t = useTranslations("errors");
 
   useEffect(() => {
     console.error(error);
+    reportClientError(error);
   }, [error]);
 
   return (
