@@ -29,7 +29,9 @@ export function findBookings(f: BookingFilters) {
     };
   }
   if (f.q) {
-    where.OR = [{ reference: { contains: f.q } }, { user: { name: { contains: f.q } } }, { user: { email: { contains: f.q } } }];
+    // PostgreSQL compares case-sensitively by default (SQLite did not).
+    const q = { contains: f.q, mode: "insensitive" as const };
+    where.OR = [{ reference: q }, { user: { name: q } }, { user: { email: q } }];
   }
   return prisma.booking.findMany({
     where,

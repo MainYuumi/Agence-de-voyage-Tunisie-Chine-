@@ -8,15 +8,20 @@ Site d’une agence de voyage privée conçu pour une clientèle chinoise, autou
 
 ## Installation
 
-Prérequis : Node.js 20 ou plus récent (testé avec Node 24 et npm 11).
+Prérequis : Node.js 20 ou plus récent (testé avec Node 24 et npm 11) et Docker Desktop démarré (PostgreSQL 18 tourne dans un conteneur).
 
 ```bash
 npm install
 cp .env.example .env          # puis renseigner AUTH_SECRET (voir ci-dessous) ; chaque variable y est documentée
-npx prisma db push            # crée la base SQLite prisma/dev.db
+npm run db:up                 # PostgreSQL 18 dans Docker, port 5433 (bases jasmin_dev et jasmin_test)
+npx prisma migrate dev        # applique les migrations de prisma/migrations à jasmin_dev
 npx prisma db seed            # en mode démo : données de démonstration (relançable : la base est vidée puis recréée)
 npm run dev                   # http://localhost:3000
 ```
+
+**Base de données locale** (`docker-compose.yml`). Le service `db` (image `postgres:18-alpine`, conteneur `jasmin-secret-db`, utilisateur et mot de passe `jasmin`) écoute sur le port **5433**, pour ne pas gêner un PostgreSQL déjà installé sur 5432. Les données sont dans le volume nommé `jasmin-pgdata` : `npm run db:down` arrête le conteneur sans les perdre (`docker compose down -v` efface le volume). Au premier démarrage, `docker/postgres-init/01-test-database.sql` crée la base `jasmin_test`, séparée de `jasmin_dev` ; `npm run db:test:reset` la met à jour (`prisma migrate deploy`) et la remplit avec les données de démonstration, sans toucher à `jasmin_dev`.
+
+**Migrations versionnées** (`prisma/migrations`). Après une modification de `schema.prisma` : `npm run db:migrate -- --name <changement>` crée la migration, l’applique et régénère le client ; la migration est commitée avec le schéma. En production : `npm run db:deploy` (`prisma migrate deploy`) applique les migrations en attente, sans jamais réinitialiser la base. `prisma db push` n’est plus utilisé. `npm run db:setup` enchaîne `migrate deploy` et le seed.
 
 `AUTH_SECRET` signe les sessions ; pour en générer un (32 octets aléatoires, en base 64) :
 
@@ -24,9 +29,9 @@ npm run dev                   # http://localhost:3000
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-`npm run db:setup` enchaîne les deux commandes Prisma. Pour la production : `npm run build` puis `npm start`. `npm run typecheck` vérifie les types sans construire.
+Pour la production : `npm run build` puis `npm start`. `npm run typecheck` vérifie les types sans construire.
 
-`npm run dev` (dossier `.next-dev`) et `npm run build` / `npm start` (dossier `.next`) peuvent tourner en même temps sans se gêner. Le client Prisma est généré par `npm install` et `prisma db push` ; après une modification de `schema.prisma`, relancer `npx prisma db push`.
+`npm run dev` (dossier `.next-dev`) et `npm run build` / `npm start` (dossier `.next`) peuvent tourner en même temps sans se gêner. Le client Prisma est généré par `npm install` et `prisma migrate dev`.
 
 En développement, chaque page est compilée à sa première visite (5 à 10 secondes, une seule fois) : pour juger de la vitesse du site, utiliser `npm run build && npm start`. Le script `npm run dev` lance `next dev` sans Turbopack, volontairement : dans Next 15.5, `next dev --turbopack` ignore le loader d’images personnalisé et casse les pages qui affichent des photos. Ne pas ajouter l’option.
 
@@ -55,12 +60,12 @@ Le client de démonstration a déjà trois réservations (dont une à moins de 3
 | Paiement simulé | disponible | disponible tant que Konnect n’est pas branché (phase 5) |
 | Configuration de production | souple | stricte (voir ci-dessous) |
 
-**Validation des variables d’environnement** (`lib/env.ts`, zod). Elle tourne au `next build` (dans `next.config.ts`) et au démarrage du serveur (`instrumentation.ts`, qui affiche `[env] OK · production · mode démo coupé`). En production, `AUTH_SECRET` doit faire 32 caractères au moins et ne pas être `change-me` ; hors mode démo, `NEXT_PUBLIC_SITE_URL` doit être une adresse publique en `https://` et `DATABASE_URL` ne peut pas être un fichier local. Sinon, le build échoue et le serveur répond 500 sur toutes les pages, avec la liste de tous les problèmes dans les journaux :
+**Validation des variables d’environnement** (`lib/env.ts`, zod). Elle tourne au `next build` (dans `next.config.ts`) et au démarrage du serveur (`instrumentation.ts`, qui affiche `[env] OK · production · mode démo coupé`). En production, `AUTH_SECRET` doit faire 32 caractères au moins et ne pas être `change-me` ; hors mode démo, `NEXT_PUBLIC_SITE_URL` doit être une adresse publique en `https://` et `DATABASE_URL` / `DIRECT_URL` ne peuvent pas désigner une base sur `localhost`. Partout, ces deux URL doivent être des URL PostgreSQL (`postgresql://…`). Sinon, le build échoue et le serveur répond 500 sur toutes les pages, avec la liste de tous les problèmes dans les journaux :
 
 ```
 Configuration invalide, l'application ne démarre pas :
   - AUTH_SECRET : 32 caractères aléatoires au moins en production (voir README)
-  - DATABASE_URL : base de fichier locale refusée hors mode démo
+  - DATABASE_URL : base locale refusée hors mode démo
 ```
 
 Chaque variable est documentée dans `.env.example`.
@@ -121,7 +126,7 @@ Le mot de passe fait 12 caractères au moins, avec minuscule, majuscule, chiffre
 
 ## Stack
 
-Next.js 15 (App Router) · TypeScript strict · Tailwind CSS 4 · Prisma 6 + SQLite · Auth.js v5 (identifiants, bcrypt, sessions JWT) · next-intl 4 · react-hook-form + zod · Leaflet / react-leaflet (tuiles OpenStreetMap) · Recharts · Nodemailer + Ethereal · lucide-react.
+Next.js 15 (App Router) · TypeScript strict · Tailwind CSS 4 · Prisma 6 + PostgreSQL 18 (Docker en local, Neon en production) · Auth.js v5 (identifiants, bcrypt, sessions JWT) · next-intl 4 · react-hook-form + zod · Leaflet / react-leaflet (tuiles OpenStreetMap) · Recharts · Nodemailer + Ethereal · lucide-react.
 
 ```
 app/
@@ -140,8 +145,9 @@ lib/
 messages/              chaînes d’interface zh / fr / en
   env.ts               validation des variables d’environnement (zod)
   demo-mode.ts         DEMO_MODE
-prisma/                schéma ; seed.ts (aiguillage), seed-content.ts, seed-demo.ts, seed-data/
-scripts/               create-admin.ts (npm run admin:create), load-env.ts
+prisma/                schéma, migrations/ ; seed.ts (aiguillage), seed-content.ts, seed-demo.ts, seed-data/
+docker-compose.yml     PostgreSQL 18 local (port 5433) ; docker/postgres-init crée jasmin_test
+scripts/               create-admin.ts (npm run admin:create), test-db.ts (npm run db:test:reset), load-env.ts
 instrumentation.ts     contrôle de la configuration au démarrage du serveur
 middleware.ts          langues + protection /compte, /reservation et /admin
 ```
@@ -156,7 +162,8 @@ middleware.ts          langues + protection /compte, /reservation et /admin
 - **Réinitialisation du mot de passe sans table** (`lib/password-reset.ts`) : le lien contient l’identifiant du compte et une expiration, signés (HMAC-SHA256) avec `AUTH_SECRET` et l’empreinte actuelle du mot de passe. Dès que le mot de passe change, l’empreinte change et tous les liens émis avant cessent de fonctionner.
 - **Polices** via `next/font` : Instrument Serif et Manrope pour le latin, Noto Serif SC et Noto Sans SC pour le chinois (découpées par plages Unicode, non préchargées).
 - **Rendu dynamique** pour les pages publiques : contenu modifiable dans l’administration et en-tête dépendant de la session.
-- **Enums** : SQLite ne les gère pas de façon fiable dans Prisma ; les statuts sont des chaînes typées par les constantes de `lib/constants.ts` et validées par zod.
+- **Enums** PostgreSQL natifs pour le rôle (`Role`), les statuts de réservation, de paiement (`PENDING`, `SUCCEEDED`, `FAILED`, `REFUNDED` pour une réservation confirmée puis annulée en ligne) et de demande, et le moyen de paiement. `lib/constants.ts` garde les mêmes listes pour zod et l’interface ; une vérification de types (`ENUMS_MATCH_SCHEMA`) échoue si elles divergent du schéma. La région et le thème restent des chaînes validées par zod.
+- **Recherche** : PostgreSQL compare en respectant la casse ; la recherche des réservations de l’administration utilise `mode: "insensitive"`.
 
 ## Photographies
 
@@ -172,6 +179,7 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 
 - `npm run build` (types et ESLint) sans erreur.
 - Configuration (phase 1) : validation des variables sur 7 cas (local, build local en mode démo, secret factice, secret et base manquants, adresse locale et SQLite hors mode démo, configuration de production correcte, `DEMO_MODE` invalide) ; build refusé et serveur qui répond 500 avec la liste des problèmes quand la configuration est invalide ; `next start` en mode démo avec bandeau et bouton de démonstration ; seed de démo, seed de production sur la base de démo (rien de supprimé, contenus conservés, puis réécrits avec `--overwrite`), seed de production sur une base vierge (0 compte, 0 réservation) ; `admin:create` avec mot de passe faible, email manquant, création, puis remplacement du mot de passe.
+- PostgreSQL (phase 2) : migration initiale (5 enums, 12 tables) appliquée à `jasmin_dev` et `jasmin_test`, seed de démo sur les deux ; `next start` sur PostgreSQL, 21 vérifications dans Edge : pages publiques dans les 3 langues, filtre par région, détail d’un circuit, vraie 404, bandeau, connexion admin, recherche sans tenir compte de la casse (`8kq2ma`, `CLIENT@DEMO`, `张伟`), tableau de bord, pages admin, export CSV filtré, changement de statut d’une réservation (enum écrit puis relu) ; avec `DEMO_MODE=false` et une configuration de production, ni bandeau ni bouton, ni identifiants de démo dans la page.
 - Parcours complet de réservation testé dans un navigateur réel (Edge piloté par Playwright) : prix identique entre le widget et le serveur, retour au récapitulatif après connexion, CGV obligatoires, paiement simulé, confirmation, email Ethereal.
 - 42 scénarios fonctionnels : inscription et validation, favoris, profil, sur-mesure en 5 étapes, contact, règles d’annulation, refus d’accès admin et CSV pour un client, pages admin, filtres et export CSV, changement de statut, édition et dépublication d’un circuit, protection contre la suppression, réponses aux messages.
 - Connexion, inscription, mot de passe oublié et nouveau mot de passe à 375, 1024 et 1920 px, en français, chinois et anglais : 18 vérifications (ordre de tabulation, focus visible, œil, erreurs sous les champs, bouton de démonstration, robustesse, CGV, inscription, envoi du lien, email Ethereal, nouveau mot de passe, lien refusé à la deuxième utilisation, même réponse pour une adresse inconnue).
@@ -183,7 +191,7 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 - L’agence est un projet : elle est en cours d’immatriculation et n’a ni licence ni avis de voyageurs ; les coordonnées (adresse, téléphone, email, WeChat) servent à la démonstration.
 - Le paiement est une simulation : aucune passerelle n’est appelée et les QR codes ne sont pas scannables.
 - Les tests (scénarios fonctionnels, captures, mesures de performance, audit des photos) ont été lancés avec des scripts Playwright qui ne sont pas versionnés dans le dépôt.
-- SQLite convient au développement et à la démonstration, pas à la production (un seul fichier, écritures concurrentes limitées, pas de sauvegarde ni de réplication) : en production, passer Prisma sur PostgreSQL ou MySQL.
+- Prisma refuse `prisma migrate reset` lancé par un assistant IA ; pour repartir d’une base vide en local, le lancer soi-même ou `docker compose down -v` puis `npm run db:up`.
 - L’interface d’administration n’existe qu’en français.
 - La promotion d’un utilisateur au rôle administrateur prend effet à sa prochaine connexion (le retrait est immédiat).
 - Les tuiles OpenStreetMap affichent les noms de lieux dans leur langue locale.

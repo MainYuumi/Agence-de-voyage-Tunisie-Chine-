@@ -15,9 +15,15 @@ const optional = z
   .optional()
   .transform((v) => (v?.trim() ? v.trim() : undefined));
 
+const postgresUrl = z
+  .string({ required_error: "manquante" })
+  .regex(/^postgres(ql)?:\/\//, "URL PostgreSQL attendue (postgresql://…)");
+
 const baseSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
-  DATABASE_URL: z.string({ required_error: "manquante" }).min(1, "manquante"),
+  DATABASE_URL: postgresUrl,
+  // Neon: direct (non-pooled) connection, used by `prisma migrate`. Locally, the same URL as DATABASE_URL.
+  DIRECT_URL: postgresUrl,
   AUTH_SECRET: z.string({ required_error: "manquante" }).min(1, "manquante"),
   NEXT_PUBLIC_SITE_URL: z.string().url("doit être une URL complète (https://…)").default("http://localhost:3000"),
   DEMO_MODE: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["true", "false"], { message: "doit valoir true, false ou rester vide" }).optional()),
@@ -51,8 +57,8 @@ export function checkEnv(source: NodeJS.ProcessEnv = process.env): { env?: Env; 
     if (isLocalUrl(url) || !url.startsWith("https://")) {
       problems.push({ name: "NEXT_PUBLIC_SITE_URL", message: "adresse publique en https:// attendue hors mode démo" });
     }
-    if (data.DATABASE_URL.startsWith("file:")) {
-      problems.push({ name: "DATABASE_URL", message: "base de fichier locale refusée hors mode démo" });
+    for (const name of ["DATABASE_URL", "DIRECT_URL"] as const) {
+      if (/@(localhost|127\.0\.0\.1)[:/]/.test(data[name])) problems.push({ name, message: "base locale refusée hors mode démo" });
     }
   }
 

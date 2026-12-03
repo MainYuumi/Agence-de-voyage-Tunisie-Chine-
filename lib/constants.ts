@@ -1,3 +1,5 @@
+import type * as Db from "@prisma/client";
+
 export const LOCALES = ["zh", "fr", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
 
@@ -12,6 +14,19 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export const REQUEST_STATUSES = ["NEW", "HANDLED"] as const;
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+
+export const PAYMENT_STATUSES = ["PENDING", "SUCCEEDED", "FAILED", "REFUNDED"] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
+/** These lists must match the enums of prisma/schema.prisma exactly: a difference fails type checking. */
+type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
+export const ENUMS_MATCH_SCHEMA: [
+  Same<Role, Db.Role>,
+  Same<BookingStatus, Db.BookingStatus>,
+  Same<PaymentMethod, Db.PaymentMethod>,
+  Same<RequestStatus, Db.RequestStatus>,
+  Same<PaymentStatus, Db.PaymentStatus>,
+] = [true, true, true, true, true];
 
 /** The three Tunisias: the filter on /circuits, and the region of each experience. */
 export const REGIONS = ["NORD", "SAHEL", "SUD"] as const;

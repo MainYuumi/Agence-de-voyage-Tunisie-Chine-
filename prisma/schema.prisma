@@ -1,14 +1,49 @@
-// Jasmin Secret — data model.
-// SQLite has no native enums: status/role fields are strings, validated by zod
-// and typed through the constants in lib/constants.ts.
+// Jasmin Secret — data model (PostgreSQL: Neon in production, Docker locally).
+// Statuses and roles are native enums; lib/constants.ts lists the same values for zod
+// and the interface, and a compile-time check keeps both in step.
+// Schema changes go through versioned migrations: `npm run db:migrate -- --name <change>`.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  // Neon: pooled connection for the application, direct one for migrations.
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  CLIENT
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  /// Confirmed booking cancelled online more than 30 days before departure.
+  REFUNDED
+}
+
+enum PaymentMethod {
+  WECHAT
+  ALIPAY
+  UNIONPAY
+  CARD
+}
+
+/// Tailor-made requests and contact messages.
+enum RequestStatus {
+  NEW
+  HANDLED
 }
 
 model User {
@@ -19,7 +54,7 @@ model User {
   phone           String?
   wechatId        String?
   preferredLocale String          @default("zh")
-  role            String          @default("CLIENT") // CLIENT | ADMIN
+  role            Role            @default(CLIENT)
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
   bookings        Booking[]
@@ -28,8 +63,8 @@ model User {
 }
 
 model Tour {
-  id                  String     @id @default(cuid())
-  slug                String     @unique
+  id                  String      @id @default(cuid())
+  slug                String      @unique
   titleZh             String
   titleFr             String
   titleEn             String
@@ -58,12 +93,12 @@ model Tour {
   priceEur            Int // per traveller, shared room
   singleSupplementEur Int
   heroImage           String
-  heroAlt             String     @default("")
-  published           Boolean    @default(false)
-  featured            Boolean    @default(false)
-  sortOrder           Int        @default(0)
-  createdAt           DateTime   @default(now())
-  updatedAt           DateTime   @updatedAt
+  heroAlt             String      @default("")
+  published           Boolean     @default(false)
+  featured            Boolean     @default(false)
+  sortOrder           Int         @default(0)
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
   days                TourDay[]
   images              TourImage[]
   bookings            Booking[]
@@ -71,7 +106,7 @@ model Tour {
 }
 
 model TourDay {
-  id            String  @id @default(cuid())
+  id            String @id @default(cuid())
   tourId        String
   dayNumber     Int
   titleZh       String
@@ -83,7 +118,7 @@ model TourDay {
   place         String
   lat           Float
   lng           Float
-  tour          Tour    @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  tour          Tour   @relation(fields: [tourId], references: [id], onDelete: Cascade)
 
   @@index([tourId])
 }
@@ -134,7 +169,7 @@ model Booking {
   tourId     String
   startDate  DateTime
   travelers  Int
-  status     String          @default("PENDING") // PENDING | CONFIRMED | CANCELLED
+  status     BookingStatus   @default(PENDING)
   baseEur    Int
   optionsEur Int
   totalEur   Int
@@ -164,19 +199,19 @@ model BookingOption {
 }
 
 model Payment {
-  id            String    @id @default(cuid())
-  bookingId     String    @unique
-  method        String? // WECHAT | ALIPAY | UNIONPAY | CARD
+  id            String         @id @default(cuid())
+  bookingId     String         @unique
+  method        PaymentMethod?
   amountEur     Int
-  status        String    @default("PENDING") // PENDING | SUCCEEDED | FAILED
+  status        PaymentStatus  @default(PENDING)
   transactionId String?
   paidAt        DateTime?
-  createdAt     DateTime  @default(now())
-  booking       Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  createdAt     DateTime       @default(now())
+  booking       Booking        @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 }
 
 model CustomRequest {
-  id            String    @id @default(cuid())
+  id            String        @id @default(cuid())
   userId        String?
   name          String
   email         String
@@ -184,33 +219,33 @@ model CustomRequest {
   wechatId      String?
   startDate     DateTime?
   endDate       DateTime?
-  flexibleDates Boolean   @default(false)
+  flexibleDates Boolean       @default(false)
   adults        Int
-  children      Int       @default(0)
+  children      Int           @default(0)
   interests     String // comma separated codes
   budget        String // band code
   guideLanguage String // zh | fr | both
   message       String?
-  locale        String    @default("zh")
-  status        String    @default("NEW") // NEW | HANDLED
+  locale        String        @default("zh")
+  status        RequestStatus @default(NEW)
   reply         String?
   repliedAt     DateTime?
-  createdAt     DateTime  @default(now())
-  user          User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt     DateTime      @default(now())
+  user          User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
 }
 
 model ContactMessage {
-  id        String    @id @default(cuid())
+  id        String        @id @default(cuid())
   name      String
   email     String
   wechatId  String?
   subject   String
   message   String
-  locale    String    @default("zh")
-  status    String    @default("NEW") // NEW | HANDLED
+  locale    String        @default("zh")
+  status    RequestStatus @default(NEW)
   reply     String?
   repliedAt DateTime?
-  createdAt DateTime  @default(now())
+  createdAt DateTime      @default(now())
 }
 
 model Article {

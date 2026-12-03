@@ -31,7 +31,7 @@ installation, contenus vérifiés, limites). Aucune modification n'est terminée
 ## Stack (ne pas changer sans raison)
 - Next.js 15 (App Router) + TypeScript
 - Tailwind CSS 4
-- Prisma + SQLite (fichier local, zéro configuration)
+- Prisma + PostgreSQL 18 (Docker en local via `docker-compose.yml`, port 5433 ; Neon en production), migrations versionnées
 - Auth.js (NextAuth v5), connexion email + mot de passe (bcrypt), rôles `CLIENT` / `ADMIN`
 - next-intl : langues `zh` (défaut, sans préfixe d’URL), `fr`, `en`
 - react-hook-form + zod (validation front et back)
@@ -41,11 +41,12 @@ installation, contenus vérifiés, limites). Aucune modification n'est terminée
 - Emails : Nodemailer avec compte de test Ethereal (lien d’aperçu affiché dans la console)
 
 Commandes à garder fonctionnelles : `npm run dev`, `npm run build`, `npx prisma db seed`, `npm run db:seed:prod`,
-`npm run admin:create`, `npm run lint`, `npm run typecheck`.
+`npm run admin:create`, `npm run lint`, `npm run typecheck`, `npm run db:up`, `npm run db:down`, `npm run db:migrate`,
+`npm run db:deploy`, `npm run db:test:reset`.
 
 ## Mise en production (Vercel + Neon), par phases
 Une phase = un commit, build et tests verts avant la suivante, README et CLAUDE.md à jour à chaque phase.
-1. Modes et configuration (fait). 2. PostgreSQL (Neon), enums Prisma, `prisma migrate`. 3. Emails réels (SMTP Gmail,
+1. Modes et configuration (fait). 2. PostgreSQL (Neon), enums Prisma, `prisma migrate` (fait). 3. Emails réels (SMTP Gmail,
 `AGENCY_INBOX`). 4. Sécurité (limites d'essais, Turnstile, vérification d'email, TOTP admin, audit, en-têtes).
 5. Paiement Konnect (sandbox, webhook re-vérifié, idempotent). 6. Tests versionnés, GitHub Actions, Sentry, pages
 légales (loi 2004-63, INPDP), guide de déploiement.
@@ -55,7 +56,8 @@ légales (loi 2004-63, INPDP), guide de déploiement.
   universitaire », bouton du compte de démonstration, seed de démo, paiement simulé. Lu côté serveur seulement
   (`DEMO_MODE` dans `lib/site.ts`).
 - Variables validées par zod (`lib/env.ts`) au `next build` (`next.config.ts`) et au démarrage (`instrumentation.ts`).
-  En production : `AUTH_SECRET` de 32 caractères ; hors mode démo : URL `https://` publique, base non fichier.
+  En production : `AUTH_SECRET` de 32 caractères ; hors mode démo : URL `https://` publique, base hors `localhost`.
+  `DATABASE_URL` et `DIRECT_URL` (connexion directe Neon pour `migrate`) : URL `postgresql://` obligatoires.
   Toute nouvelle variable obligatoire s'ajoute là et dans `.env.example` (documenté).
 - Seeds : `prisma/seed.ts` aiguille selon `DEMO_MODE` (`--production` force). Contenus dans `prisma/seed-content.ts`
   (par slug, existants conservés, `--overwrite` pour réécrire) ; `prisma/seed-demo.ts` vide la base puis crée comptes,
@@ -217,4 +219,11 @@ sinon 12 h (callback `jwt`). Ces pages sont hors sitemap (noindex).
 - Prettier n'a pas de configuration dans le projet : ne pas le lancer sur des fichiers entiers
   (il reformate à 80 colonnes, le code est écrit vers 160).
 - `npm run build` ne lance pas `prisma generate` (verrou de la DLL Prisma sous Windows quand
-  `npm run dev` tourne) ; le client est généré par `npm install` et `prisma db push`.
+  `npm run dev` tourne) ; le client est généré par `npm install` et `prisma migrate dev`.
+- Base locale : `npm run db:up` (Docker, port 5433, ne pas toucher au PostgreSQL de la machine sur 5432), bases
+  `jasmin_dev` et `jasmin_test` (`npm run db:test:reset` : `migrate deploy` + seed de démo). Changement de schéma :
+  `npm run db:migrate -- --name <changement>`, migration commitée ; jamais `db push`. Prisma bloque
+  `migrate reset` lancé par un agent IA : ne pas contourner, demander à l'utilisatrice.
+- Enums Prisma (`Role`, `BookingStatus`, `PaymentStatus` dont `REFUNDED`, `PaymentMethod`, `RequestStatus`) :
+  les listes de `lib/constants.ts` doivent rester identiques (`ENUMS_MATCH_SCHEMA` casse le typage sinon).
+- PostgreSQL respecte la casse : toute recherche texte utilise `mode: "insensitive"`.
