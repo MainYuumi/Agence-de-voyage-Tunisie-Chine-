@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdminPage } from "@/lib/admin";
 import { ExperienceForm } from "@/components/admin/ContentForms";
 import type { ExperienceFormInput } from "@/lib/admin-validators";
+import { getPhotoUsage } from "@/lib/photo-usage";
 
 export const metadata: Metadata = { title: "Expérience" };
 
@@ -25,7 +26,7 @@ const EMPTY: ExperienceFormInput = {
   image: "",
   imageCredit: "",
   region: "SUD",
-  published: true,
+  published: false,
   sortOrder: 10,
 };
 
@@ -37,6 +38,7 @@ export default async function ExperienceEditPage({ params }: { params: Promise<{
   const row = isNew ? null : await prisma.experience.findUnique({ where: { id } });
   if (!isNew && !row) notFound();
 
+  const usage = await getPhotoUsage();
   const initial: ExperienceFormInput = row
     ? {
         slug: row.slug,
@@ -67,7 +69,7 @@ export default async function ExperienceEditPage({ params }: { params: Promise<{
         </Link>
         <h1 className="display-md mt-3">{row ? row.titleFr : "Nouvelle expérience"}</h1>
       </header>
-      <ExperienceForm initial={initial} id={row?.id} />
+      <ExperienceForm initial={initial} id={row?.id} usage={usage} />
     </div>
   );
 }

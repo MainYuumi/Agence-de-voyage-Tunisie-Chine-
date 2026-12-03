@@ -27,7 +27,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   }
 
   return (
-    <html lang="fr" className={fontVariablesFor("fr")} data-scroll-behavior="smooth">
+    <html lang="fr" className={`${fontVariablesFor("fr")} admin-root scroll-pt-44`} data-scroll-behavior="smooth">
       <body className="min-h-screen bg-sand text-ink">
         <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-3 focus:text-surface">
           Aller au contenu

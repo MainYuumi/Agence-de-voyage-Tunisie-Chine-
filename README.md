@@ -143,8 +143,14 @@ Chaque notification contient tous les champs saisis et un bouton vers la fiche d
 
 **Administration** `/admin` (rôle `ADMIN`, interface en français)
 - Tableau de bord : chiffre d’affaires confirmé, réservations, taux de conversion, panier moyen, CA par mois et circuits les plus vendus (Recharts), avec les données en tableau.
-- CRUD circuits (textes en 3 langues, jours du programme avec coordonnées, galerie, publié / brouillon, mise en avant). Un circuit qui a des réservations ne peut pas être supprimé : on le repasse en brouillon.
-- CRUD expériences et articles.
+- Éditeur de contenu commun aux circuits, expériences et articles (fond crème uni, sans motif) :
+  - **Onglets 中文 / FR / EN** : un seul onglet à la fois, pleine largeur, avec une pastille « complet / incomplet » par langue (tous les champs traduisibles, jours et images d’un circuit compris).
+  - **Brouillon ou publié** : un brouillon peut être incomplet (seuls le slug et le titre FR sont obligatoires) ; la publication est refusée tant qu’une langue ou la photo est vide (même règle côté serveur, `lib/admin-validators.ts`).
+  - **Photo** : bouton « Choisir une photo » (galerie de la photothèque avec vignettes, recherche par lieu en 3 langues, photos déjà utilisées ailleurs grisées avec le nom de l’élément) ; crédit et texte alternatif remplis automatiquement. Pas de téléversement pour l’instant (il demande une modification du schéma).
+  - **Texte** : éditeur simple (titres, gras, italique, listes, liens) avec aperçu, stocké en markdown restreint (`lib/markdown.ts`, rendu par `components/ui/RichText.tsx`, jamais de HTML ; les anciens textes en paragraphes restent valides). Utilisé pour le texte des articles et les descriptions des circuits et des expériences.
+  - **Slug** généré depuis le titre FR (modifiable, vérification d’unicité en direct) ; **auteur** choisi dans une liste (administrateurs et auteurs existants).
+  - **Barre d’actions collante** en haut du formulaire (elle ne recouvre pas le contenu) : statut, « Modifications non enregistrées », Aperçu, Enregistrer (Ctrl+S), Supprimer avec confirmation ; avertissement en quittant la page ou en cliquant un lien interne avec des modifications non enregistrées.
+- Circuits : jours du programme avec coordonnées, galerie, mise en avant. Un circuit qui a des réservations ne peut pas être supprimé : on le repasse en brouillon.
 - Réservations : recherche, filtres (statut, circuit, dates), changement de statut, export CSV (UTF-8 avec BOM pour Excel) avec les mêmes filtres.
 - Demandes sur-mesure et messages : traité / non traité, réponse enregistrée et envoyée par email.
 - Utilisateurs : changement de rôle. On ne peut pas retirer son propre rôle d’administrateur.
@@ -177,6 +183,7 @@ messages/              chaînes d’interface zh / fr / en
   demo-mode.ts         DEMO_MODE
 prisma/                schéma, migrations/ ; seed.ts (aiguillage), seed-content.ts, seed-demo.ts, seed-data/
 docker-compose.yml     PostgreSQL 18 local (port 5433) ; docker/postgres-init crée jasmin_test
+tests/                 tests unitaires (vitest, `npm test`)
 scripts/               create-admin.ts (npm run admin:create), test-db.ts (npm run db:test:reset), load-env.ts
 instrumentation.ts     contrôle de la configuration au démarrage du serveur
 middleware.ts          langues + protection /compte, /reservation et /admin
@@ -215,6 +222,7 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 - Parcours complet de réservation testé dans un navigateur réel (Edge piloté par Playwright) : prix identique entre le widget et le serveur, retour au récapitulatif après connexion, CGV obligatoires, paiement simulé, confirmation, email Ethereal.
 - 42 scénarios fonctionnels : inscription et validation, favoris, profil, sur-mesure en 5 étapes, contact, règles d’annulation, refus d’accès admin et CSV pour un client, pages admin, filtres et export CSV, changement de statut, édition et dépublication d’un circuit, protection contre la suppression, réponses aux messages.
 - Connexion, inscription, mot de passe oublié et nouveau mot de passe à 375, 1024 et 1920 px, en français, chinois et anglais : 18 vérifications (ordre de tabulation, focus visible, œil, erreurs sous les champs, bouton de démonstration, robustesse, CGV, inscription, envoi du lien, email Ethereal, nouveau mot de passe, lien refusé à la deuxième utilisation, même réponse pour une adresse inconnue).
+- Éditeur du back-office (`npm test`, 17 tests : markdown, slug, complétude des langues, recherche de photos, règles brouillon / publication) et 14 vérifications dans Edge sur le port 3001 : slug généré et vérifié, onglets et pastilles, galerie (photos utilisées grisées), barre collante après défilement, Ctrl+S, création puis redirection, publication bloquée avec une langue vide, aperçu, rendu public du markdown, avertissement en quittant, suppression avec confirmation, ouverture d’un circuit et d’une expérience.
 - Audit des photos (une photo, un seul endroit) : 27 pages (le sitemap plus la connexion et l’inscription, qui n’ont plus de photo), 127 photos, aucune répétition.
 - Toutes les pages publiques dans les 3 langues à 375, 768, 1280 et 1920 px : code HTTP, absence de défilement horizontal, `alt` sur toutes les images, aucune image cassée, un seul `h1` par page, aucune erreur console.
 
@@ -225,6 +233,7 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 - Les tests (scénarios fonctionnels, captures, mesures de performance, audit des photos) ont été lancés avec des scripts Playwright qui ne sont pas versionnés dans le dépôt.
 - Prisma refuse `prisma migrate reset` lancé par un assistant IA ; pour repartir d’une base vide en local, le lancer soi-même ou `docker compose down -v` puis `npm run db:up`.
 - L’interface d’administration n’existe qu’en français.
+- Éditeur : l’avertissement « modifications non enregistrées » couvre la fermeture de l’onglet, le rechargement et les liens internes ; le bouton Précédent du navigateur n’est pas intercepté. Pas de téléversement de photos (photothèque seulement).
 - La promotion d’un utilisateur au rôle administrateur prend effet à sa prochaine connexion (le retrait est immédiat).
 - Les tuiles OpenStreetMap affichent les noms de lieux dans leur langue locale.
 - L’expiration à 12 heures d’une session sans « Se souvenir de moi » est vérifiée par le code, pas par un test (il faudrait attendre 12 heures).

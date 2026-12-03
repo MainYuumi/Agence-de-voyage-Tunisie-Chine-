@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Photo } from "@/components/ui/Photo";
-import { formatDate, splitParagraphs } from "@/lib/format";
+import { formatDate } from "@/lib/format";
+import { RichText } from "@/components/ui/RichText";
 import { photoSrc, resolvePhoto } from "@/lib/images";
 import { pick, tr } from "@/lib/localized";
 import { prisma } from "@/lib/prisma";
@@ -89,9 +90,7 @@ export default async function ArticlePage({ params }: Props) {
       <div className="container-x mt-16 grid gap-10 md:grid-cols-12">
         <p className="lead md:col-span-3">{tr(article, "excerpt", locale)}</p>
         <div className="prose-editorial max-w-[38rem] text-lg leading-[1.8] md:col-span-7 md:col-start-5">
-          {splitParagraphs(body).map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
+          <RichText text={body} />
         </div>
       </div>
 

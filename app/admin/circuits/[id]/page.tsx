@@ -6,6 +6,7 @@ import { requireAdminPage } from "@/lib/admin";
 import { TourForm } from "@/components/admin/TourForm";
 import type { TourFormInput } from "@/lib/admin-validators";
 import type { Theme, TourRegion } from "@/lib/constants";
+import { getPhotoUsage } from "@/lib/photo-usage";
 
 export const metadata: Metadata = { title: "Modifier un circuit" };
 
@@ -18,6 +19,7 @@ export default async function EditTourPage({ params }: { params: Promise<{ id: s
   });
   if (!tour) notFound();
 
+  const usage = await getPhotoUsage();
   const initial: TourFormInput = {
     slug: tour.slug,
     titleZh: tour.titleZh,
@@ -84,7 +86,7 @@ export default async function EditTourPage({ params }: { params: Promise<{ id: s
           Voir sur le site
         </Link>
       </header>
-      <TourForm initial={initial} id={tour.id} />
+      <TourForm initial={initial} id={tour.id} usage={usage} />
     </div>
   );
 }
