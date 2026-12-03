@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdminPage } from "@/lib/admin";
 import { findBookings, parseBookingFilters } from "@/lib/admin-bookings";
 import { BookingStatusSelect } from "@/components/admin/StatusSelect";
-import { formatDate, formatEur } from "@/lib/format";
+import { formatDate, formatEur, formatTnd } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Réservations" };
 
@@ -129,10 +129,14 @@ export default async function AdminBookingsPage({ searchParams }: { searchParams
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">{formatDate(b.startDate, "fr", "short")}</td>
                   <td className="px-4 py-3 text-right">{b.travelers}</td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">{formatEur(b.totalEur, "fr")}</td>
+                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                    {formatEur(b.totalEur, "fr")}
+                    <span className="block text-xs text-muted">{formatTnd(b.totalTnd, "fr")}</span>
+                  </td>
                   <td className="px-4 py-3 text-xs">
-                    {b.payment?.method ? PAY_FR[b.payment.method] : "—"}
+                    {b.payment?.provider === "KONNECT" ? "Konnect" : b.payment?.method ? `${PAY_FR[b.payment.method]} (simulé)` : "—"}
                     <span className="block text-muted">{b.payment?.status}</span>
+                    {b.payment?.provider === "KONNECT" && b.payment.providerRef ? <span className="block font-mono text-muted">{b.payment.providerRef}</span> : null}
                   </td>
                   <td className="px-4 py-3">
                     <BookingStatusSelect id={b.id} status={b.status} reference={b.reference} />

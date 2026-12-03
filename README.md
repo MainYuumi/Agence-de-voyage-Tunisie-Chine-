@@ -1,6 +1,6 @@
 # Jasmin Secret · 茉莉秘境
 
-Site d’une agence de voyage privée conçu pour une clientèle chinoise, autour du concept « Trois Tunisie, un seul voyage » : le Nord (forêts de Kroumirie, Aïn Draham, Tabarka, Dougga, Bulla Regia, El Kef), le Sahel (Monastir, Sousse, Mahdia, El Jem) et le Sud (Douz, Tozeur, Chebika, Tataouine, Matmata, Djerba), avec 10 circuits. Chinois par défaut, français et anglais, guide mandarinophone et cuisine chinoise en option, paiement WeChat Pay / Alipay / UnionPay / carte (simulé), contact WeChat.
+Site d’une agence de voyage privée conçu pour une clientèle chinoise, autour du concept « Trois Tunisie, un seul voyage » : le Nord (forêts de Kroumirie, Aïn Draham, Tabarka, Dougga, Bulla Regia, El Kef), le Sahel (Monastir, Sousse, Mahdia, El Jem) et le Sud (Douz, Tozeur, Chebika, Tataouine, Matmata, Djerba), avec 10 circuits. Chinois par défaut, français et anglais, guide mandarinophone et cuisine chinoise en option, paiement en ligne par Konnect (carte bancaire, e-DINAR, portefeuille Konnect ; sandbox) ou, en mode démo sans clés, paiement simulé WeChat Pay / Alipay / UnionPay / carte, contact WeChat.
 
 **Projet universitaire.** L’agence Jasmin Secret, fondée par Yasmine Dhaou et basée avenue Habib Bourguiba à Monastir, est en cours d’immatriculation : aucune réservation ni aucun paiement réel n’est effectué. Le site ne montre aucun faux avis ni aucun faux numéro de licence. En mode démo (`DEMO_MODE`, voir [Modes et configuration](#modes-et-configuration)), il affiche un bandeau discret « Projet universitaire – aucune réservation réelle ».
 
@@ -57,13 +57,14 @@ Le client de démonstration a déjà trois réservations (dont une à moins de 3
 | Bandeau « Projet universitaire – aucune réservation réelle » | affiché | absent |
 | Bouton « Remplir avec le compte de démonstration » | affiché | absent |
 | `npx prisma db seed` | base vidée, puis contenus + comptes, réservations et messages de démo | contenus seulement, rien n’est supprimé |
-| Paiement simulé | disponible | disponible tant que Konnect n’est pas branché (phase 5) |
+| Clés Konnect vides | paiement simulé (WeChat Pay, Alipay, UnionPay, carte) | refusé : `KONNECT_API_KEY` et `KONNECT_WALLET_ID` obligatoires |
+| Clés Konnect renseignées | paiement Konnect (le paiement simulé disparaît) | paiement Konnect |
 | Emails sans `SMTP_USER` | compte de test Ethereal (aperçu dans la console) | refusé : SMTP obligatoire |
 | Clés Turnstile vides | clés de test Cloudflare (toujours valides) | refusé en production : vraies clés obligatoires |
 | `TOTP_ENCRYPTION_KEY` vide | clé dérivée de `AUTH_SECRET` | refusé en production |
 | Configuration de production | souple | stricte (voir ci-dessous) |
 
-**Validation des variables d’environnement** (`lib/env.ts`, zod). Elle tourne au `next build` (dans `next.config.ts`) et au démarrage du serveur (`instrumentation.ts`, qui affiche `[env] OK · production · mode démo coupé`). En production, `AUTH_SECRET` doit faire 32 caractères au moins et ne pas être `change-me` ; hors mode démo, `NEXT_PUBLIC_SITE_URL` doit être une adresse publique en `https://`, `DATABASE_URL` / `DIRECT_URL` ne peuvent pas désigner une base sur `localhost`, et `TOTP_ENCRYPTION_KEY` (32 octets aléatoires en base 64, générés comme `AUTH_SECRET`) est obligatoire. Partout, ces deux URL doivent être des URL PostgreSQL (`postgresql://…`). Sinon, le build échoue et le serveur répond 500 sur toutes les pages, avec la liste de tous les problèmes dans les journaux :
+**Validation des variables d’environnement** (`lib/env.ts`, zod). Elle tourne au `next build` (dans `next.config.ts`) et au démarrage du serveur (`instrumentation.ts`, qui affiche `[env] OK · production · mode démo coupé`). En production, `AUTH_SECRET` doit faire 32 caractères au moins et ne pas être `change-me` ; hors mode démo, `NEXT_PUBLIC_SITE_URL` doit être une adresse publique en `https://`, `DATABASE_URL` / `DIRECT_URL` ne peuvent pas désigner une base sur `localhost`, et `TOTP_ENCRYPTION_KEY` (32 octets aléatoires en base 64, générés comme `AUTH_SECRET`), `KONNECT_API_KEY` et `KONNECT_WALLET_ID` sont obligatoires. Partout, les deux clés Konnect vont ensemble et `KONNECT_MODE` vaut `sandbox` (défaut) ou `production`. Partout, ces deux URL doivent être des URL PostgreSQL (`postgresql://…`). Sinon, le build échoue et le serveur répond 500 sur toutes les pages, avec la liste de tous les problèmes dans les journaux :
 
 ```
 Configuration invalide, l'application ne démarre pas :
@@ -145,11 +146,28 @@ Inscription : 5 par IP et par heure, Turnstile. Mot de passe oublié et renvoi d
 
 **Dépendances.** `npm audit` : 0 vulnérabilité. Pour y arriver : Auth.js `5.0.0-beta.32`, Nodemailer 10, zod 4, et des `overrides` dans `package.json` pour les dépendances internes (`nodemailer` aligné sur la version du projet pour Auth.js, `deepmerge-ts` et `effect` pour Prisma, `postcss` pour Next.js).
 
+## Paiement (Konnect)
+
+**Prix en dinars.** Les prix restent affichés en euros, avec la conversion indicative en yuans. Chaque circuit a aussi son prix et son supplément single en **dinars tunisiens, stockés en millimes** (`priceTnd`, `singleSupplementTnd`, 1 TND = 1000 millimes) : c’est le montant débité par Konnect. Le seed les calcule au taux fixe de `lib/pricing.ts` (`TND_PER_EUR = 3,4`, arrondi au dinar) ; l’administration peut les modifier (champs « Prix par personne (TND) » et « Supplément single (TND) », avec le montant au taux fixe en aide). Les options (guide mandarinophone, transfert, cuisine chinoise) suivent le même taux. À la création d’une réservation, le serveur calcule les deux décomptes avec les mêmes règles (`computePrice` / `computePriceTnd`) et enregistre les montants en euros **et** en millimes (réservation, lignes d’options, paiement) : un changement de prix ou de taux ne modifie pas une réservation existante. La migration `konnect_tnd` a converti les données existantes au même taux.
+
+**Parcours** (`lib/konnect.ts`, `lib/payments.ts`, `app/api/konnect/webhook`) :
+1. Sur la page de paiement, le client voit le montant en euros et le **montant débité en dinars**, puis clique « Payer … sur Konnect ».
+2. Le serveur (action `startKonnectPayment`) crée le paiement chez Konnect : `POST /payments/init-payment` avec la clé `x-api-key`, le wallet, le montant en millimes stocké avec la réservation, `token: "TND"`, la référence `JS-…` en `orderId`, une durée de validité de 30 minutes et l’adresse du webhook. Il enregistre le `paymentRef` et l’adresse de la page Konnect, puis le navigateur y est envoyé. Un lien encore valide est réutilisé ; un lien expiré est d’abord revérifié (il a pu être payé à la dernière minute) puis remplacé.
+3. Konnect appelle le **webhook** `GET /api/konnect/webhook/<langue>?payment_ref=…` à chaque changement de statut, et y renvoie aussi le navigateur du client après la page de paiement. Le webhook n’est pas signé : il ne fait confiance à rien dans la requête. Il cherche le `paymentRef` parmi ceux que le site a créés (une référence inconnue est ignorée sans appeler Konnect), puis **redemande le statut à Konnect** (`GET /payments/:paymentRef`). La réservation n’est confirmée que si Konnect répond `completed`, en `TND`, pour le montant attendu et la bonne référence ; sinon, rien ne change (`konnect.mismatch` dans les journaux si le montant, la devise ou la référence diffèrent).
+4. **Idempotent** : la confirmation est une mise à jour conditionnelle (`PENDING` → `CONFIRMED`) ; un webhook livré deux fois, ou en même temps que le retour du navigateur, ne confirme qu’une fois et n’envoie qu’un seul jeu d’emails (notification à l’agence et confirmation au client, dans la langue de la page de paiement, avec le montant débité en dinars). Un webhook rejoué plus tard répond `paid` sans rien modifier.
+5. Le navigateur arrive sur la page de paiement avec `?retour=1` : « Nous vérifions votre paiement auprès de Konnect ». Cette page redemande elle aussi le statut **à Konnect** (jamais sur la seule foi de l’adresse de retour) et se met à jour toutes les 4 secondes pendant une demi-minute ; si le webhook n’est jamais arrivé, c’est ce contrôle qui confirme. Sans paiement, elle propose de réessayer.
+
+Si Konnect est injoignable, le client voit « Le paiement en ligne est momentanément indisponible » et la réservation reste en attente (`konnect.init.error` dans les journaux). Un paiement reçu pour une réservation annulée entre-temps est enregistré (`SUCCEEDED`) sans réactiver la réservation, et signalé (`konnect.paid_after_cancelled`) : l’agence le rembourse depuis le tableau de bord Konnect. L’administration affiche pour chaque réservation le moyen (« Konnect » ou « … (simulé) »), le montant en dinars et le `paymentRef` ; l’export CSV ajoute `total_tnd`, `statut_paiement` et `ref_konnect`.
+
+**Configuration** : `KONNECT_API_KEY` (profil de l’organisation dans le tableau de bord Konnect, affichée une seule fois), `KONNECT_WALLET_ID` (tableau de bord), `KONNECT_MODE=sandbox` (API `https://api.sandbox.konnect.network/api/v2`) ou `production` (`https://api.konnect.network/api/v2`). Rien à déclarer chez Konnect pour le webhook : son adresse est envoyée avec chaque paiement, à partir de `NEXT_PUBLIC_SITE_URL`. En local, Konnect ne peut pas joindre `localhost` : le retour sur la page de paiement suffit à confirmer (contrôle auprès de Konnect). Cartes de test de la sandbox (documentation Konnect) : Visa `4509 2111 1111 1119`, 12/26, CVC 748 ; Mastercard `5440 2127 1111 1110`, 12/26, CVC 665.
+
+**Sans clés, en mode démo**, le paiement simulé reste : WeChat Pay, Alipay, UnionPay ou carte, rien n’est débité, et l’email de confirmation le dit. Dès que les clés sont renseignées, il disparaît, et l’action qui le validait refuse de confirmer une réservation : seul Konnect peut le faire.
+
 ## Parcours à tester
 
 1. Ouvrir un circuit, choisir une date, le nombre de voyageurs et des options : le prix se met à jour en direct.
 2. « Continuer » : connexion (ou création de compte), puis retour automatique au récapitulatif avec la sélection conservée.
-3. Accepter les CGV, choisir WeChat Pay, Alipay, UnionPay ou carte : QR code factice ou formulaire de carte, vérification simulée de 2 secondes.
+3. Accepter les CGV. Avec Konnect (sandbox) : « Payer … sur Konnect », puis une carte de test sur la page Konnect (voir [Paiement (Konnect)](#paiement-konnect)). Sans clés, en mode démo : WeChat Pay, Alipay, UnionPay ou carte, QR code factice ou formulaire de carte, vérification simulée de 2 secondes.
 4. Page de confirmation avec la référence (`JS-2026-XXXXXX`). La réservation passe de `PENDING` à `CONFIRMED`.
 5. L’email de confirmation part au client et une notification à l’agence (voir [Emails et anti-spam](#emails-et-anti-spam)) ; sans SMTP configuré, en mode démo, ils passent par Ethereal et leur lien d’aperçu s’affiche dans la console du serveur.
 
@@ -165,7 +183,7 @@ Inscription : 5 par IP et par heure, Turnstile. Mot de passe oublié et renvoi d
 - Circuits : filtres région, durée, budget et thème, tri, état vide. Les filtres fonctionnent aussi sans JavaScript (formulaire GET).
 - Détail circuit : programme jour par jour en accordéon, carte Leaflet de l’itinéraire, galerie, inclus / non inclus, hébergements, bloc vertical « Pourquoi les voyageurs l’adorent » pensé pour Xiaohongshu, formulaire de réservation latéral collant (et barre de réservation fixe sur mobile), favoris.
 - Expériences, sur-mesure (formulaire en 5 étapes, enregistré en base), journal (articles en base), agence, FAQ, contact (formulaire, WeChat, carte), mentions légales, CGV, confidentialité, pages 404 et erreur.
-- Prix en euros avec conversion indicative en yuans (1 € = 7,8 ¥). Les tarifs évitent le chiffre 4 et privilégient le 8.
+- Prix en euros avec conversion indicative en yuans (1 € = 7,8 ¥) ; prix en dinars stockés pour le paiement Konnect, affichés sur la page de paiement. Les tarifs en euros évitent le chiffre 4 et privilégient le 8.
 - Connexion, inscription, mot de passe oublié et nouveau mot de passe, dans le même style : une carte blanche centrée (440 px au plus) dont le sommet est une arche de porte de Sidi Bou Saïd, fin contour bleu profond et ombre très douce, sur le fond crème du site avec la ferronnerie à très faible opacité ; en haut de la carte, la fleur de jasmin du favicon, le titre et un sous-titre d’une ligne ; une fine frise de céramique bleue sous la carte. Pas de photo. Œil pour afficher le mot de passe, « Se souvenir de moi », « Mot de passe oublié ? », bouton de chargement ; à l’inscription, indicateur de robustesse et case CGV + confidentialité obligatoire, puis lien de confirmation envoyé par email (voir [Sécurité](#sécurité)).
 - Mot de passe oublié (`/mot-de-passe-oublie`) : la page explique la démarche en trois étapes, puis envoie un lien par email (SMTP, ou Ethereal en mode démo), valable une heure et utilisable une seule fois ; il mène à `/mot-de-passe-oublie/nouveau`, puis retour à la connexion avec un message de confirmation. La réponse est la même qu’un compte existe ou non.
 
@@ -173,7 +191,7 @@ Inscription : 5 par IP et par heure, Turnstile. Mot de passe oublié et renvoi d
 
 **Administration** `/admin` (rôle `ADMIN`, interface en français)
 - Tableau de bord : chiffre d’affaires confirmé, réservations, taux de conversion, panier moyen, CA par mois et circuits les plus vendus (Recharts), avec les données en tableau.
-- CRUD circuits (textes en 3 langues, jours du programme avec coordonnées, galerie, publié / brouillon, mise en avant). Un circuit qui a des réservations ne peut pas être supprimé : on le repasse en brouillon.
+- CRUD circuits (prix en euros et en dinars, textes en 3 langues, jours du programme avec coordonnées, galerie, publié / brouillon, mise en avant). Un circuit qui a des réservations ne peut pas être supprimé : on le repasse en brouillon.
 - CRUD expériences et articles.
 - Réservations : recherche, filtres (statut, circuit, dates), changement de statut, export CSV (UTF-8 avec BOM pour Excel) avec les mêmes filtres.
 - Demandes sur-mesure et messages : traité / non traité, réponse enregistrée et envoyée par email.
@@ -194,13 +212,15 @@ app/
     (espace)/          pages protégées par le second facteur, dont securite/ et audit/
   api/auth/            route Auth.js
   api/admin/reservations/  export CSV
+  api/konnect/webhook/     webhook Konnect (revérifie le statut auprès de Konnect)
   sitemap.ts, robots.ts, icon.svg
 components/            layout, ui, tours, booking, forms, account, admin, map, legal
 lib/
   actions/             Server Actions (auth, réservation, compte, formulaires, admin)
   content/             FAQ et pages légales (3 langues)
   validators.ts        schémas zod partagés client / serveur
-  pricing.ts           calcul du prix (aperçu client et montant serveur)
+  pricing.ts           calcul du prix en euros et en millimes (aperçu client et montant serveur)
+  konnect.ts, payments.ts   API Konnect ; mode de paiement, confirmation idempotente, revérification
   images.ts            photothèque vérifiée
   mail.ts, emails.ts   envoi (SMTP ou Ethereal) et modèles d’emails
   notifications.ts     notification à l’agence + accusé de réception au client
@@ -219,7 +239,7 @@ middleware.ts          langues, CSP avec nonce, protection /compte, /reservation
 
 ## Choix techniques
 
-- **Prix calculé côté serveur.** Le widget affiche un aperçu avec la même fonction (`lib/pricing.ts`), mais le montant enregistré est toujours recalculé à partir de la base.
+- **Prix calculé côté serveur.** Le widget affiche un aperçu avec la même fonction (`lib/pricing.ts`), mais le montant enregistré est toujours recalculé à partir de la base, en euros et en millimes ; le montant envoyé à Konnect est celui enregistré avec la réservation, jamais une valeur venue du navigateur.
 - **Sécurité.** Toutes les entrées passent par zod. Les routes `/admin` sont protégées par le middleware (JWT) **et** chaque page, action et l’export CSV revérifient le rôle et la double authentification en base : un retrait du rôle administrateur est immédiat. Les URL de retour après connexion sont limitées aux chemins relatifs du site. Détails : [Sécurité](#sécurité) et [Emails et anti-spam](#emails-et-anti-spam).
 - **Langues.** Chinois sans préfixe d’URL, `/fr` et `/en` sinon ; pas de redirection automatique selon le navigateur, le sélecteur 中文 / FR / EN garde la page courante. Champs traduisibles en base : `titleZh`, `titleFr`, `titleEn`, etc. Métadonnées, `hreflang`, Open Graph et sitemap par langue ; JSON-LD pour les circuits, les articles et la FAQ.
 - **Images.** `next/image` avec un loader personnalisé (`lib/image-loader.ts`) : pour Unsplash, il demande au CDN la largeur exacte (format AVIF/WebP automatique) ; pour les photos locales de `public/photos`, il choisit la variante 640, 1080 ou 1800 px. Aucun original de plusieurs mégaoctets n’est téléchargé côté serveur.
@@ -227,7 +247,7 @@ middleware.ts          langues, CSP avec nonce, protection /compte, /reservation
 - **Réinitialisation du mot de passe sans table** (`lib/password-reset.ts`) : le lien contient l’identifiant du compte et une expiration, signés (HMAC-SHA256) avec `AUTH_SECRET` et l’empreinte actuelle du mot de passe. Dès que le mot de passe change, l’empreinte change et tous les liens émis avant cessent de fonctionner.
 - **Polices** via `next/font` : Instrument Serif et Manrope pour le latin, Noto Serif SC et Noto Sans SC pour le chinois (découpées par plages Unicode, non préchargées).
 - **Rendu dynamique** pour les pages publiques : contenu modifiable dans l’administration et en-tête dépendant de la session.
-- **Enums** PostgreSQL natifs pour le rôle (`Role`), les statuts de réservation, de paiement (`PENDING`, `SUCCEEDED`, `FAILED`, `REFUNDED` pour une réservation confirmée puis annulée en ligne) et de demande, et le moyen de paiement. `lib/constants.ts` garde les mêmes listes pour zod et l’interface ; une vérification de types (`ENUMS_MATCH_SCHEMA`) échoue si elles divergent du schéma. La région et le thème restent des chaînes validées par zod.
+- **Enums** PostgreSQL natifs pour le rôle (`Role`), les statuts de réservation, de paiement (`PENDING`, `SUCCEEDED`, `FAILED`, `REFUNDED` pour une réservation confirmée puis annulée en ligne) et de demande, le moyen de paiement et le prestataire (`PaymentProvider` : `SIMULATED`, `KONNECT`). `lib/constants.ts` garde les mêmes listes pour zod et l’interface ; une vérification de types (`ENUMS_MATCH_SCHEMA`) échoue si elles divergent du schéma. La région et le thème restent des chaînes validées par zod.
 - **Recherche** : PostgreSQL compare en respectant la casse ; la recherche des réservations de l’administration utilise `mode: "insensitive"`.
 
 ## Photographies
@@ -247,6 +267,7 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 - PostgreSQL (phase 2) : migration initiale (5 enums, 12 tables) appliquée à `jasmin_dev` et `jasmin_test`, seed de démo sur les deux ; `next start` sur PostgreSQL, 21 vérifications dans Edge : pages publiques dans les 3 langues, filtre par région, détail d’un circuit, vraie 404, bandeau, connexion admin, recherche sans tenir compte de la casse (`8kq2ma`, `CLIENT@DEMO`, `张伟`), tableau de bord, pages admin, export CSV filtré, changement de statut d’une réservation (enum écrit puis relu) ; avec `DEMO_MODE=false` et une configuration de production, ni bandeau ni bouton, ni identifiants de démo dans la page.
 - Emails et anti-spam (phase 3), avec Ethereal et les clés de test Turnstile, dans Edge : 3 messages de contact acceptés puis le 4e refusé dans l’heure, demande sur-mesure en 5 étapes (en anglais), paiement simulé d’une réservation (en chinois), mot de passe oublié ; 11 emails lus sur Ethereal avec le bon destinataire, la bonne langue et le bon `Reply-To` (le client pour les 5 notifications à l’agence, `AGENCY_INBOX` pour les 6 emails aux clients) ; rendu des emails vérifié. Turnstile refusé côté serveur (clé secrète de test qui échoue toujours) et jeton absent (Cloudflare bloqué) : message d’erreur, rien d’enregistré. SMTP injoignable : message enregistré, confirmation affichée, deux erreurs `mail.failed` journalisées. Validation de la configuration sur 6 cas (SMTP, `AGENCY_INBOX`, clés Turnstile de test refusées hors mode démo).
 - Les vrais envois par Gmail restent à tester par l’agence (identifiants SMTP non disponibles ici).
+- Paiement Konnect (phase 5), `next start` avec un simulateur local de l’API Konnect (mêmes routes, en-tête `x-api-key`, webhook en GET) dans Edge, 29 vérifications : montants en millimes enregistrés avec la réservation (base = prix TND × voyageurs, options = somme des lignes), page de paiement (montant débité en dinars, mention sandbox, pas de paiement simulé), lien créé côté serveur (montant, `TND`, `orderId`, webhook dans la langue de la page), échec puis retour par le webhook sur la page en français, « nous vérifions », réessai avec le même lien, succès, `CONFIRMED` / `SUCCEEDED` / `KONNECT`, deux webhooks simultanés plus le retour du navigateur pour un seul jeu d’emails, webhook rejoué sans effet, email client avec le montant en dinars et sans mention de simulation, références inconnues ignorées, montant ou devise différents refusés, statut `pending` sans effet, confirmation par la page de retour quand le webhook manque, Konnect en panne. Validation de la configuration sur 6 cas. Sans clés, en mode démo : paiement simulé toujours fonctionnel. Page de paiement à 1280 et 375 px en français et en chinois, sans défilement horizontal. Champs en dinars de l’administration : enregistrement en millimes et entrée au journal d’audit. Corrigé au passage : un circuit dont la galerie contient des photos du site (`/photos/….webp`, les circuits du Nord et du Sahel) ne pouvait plus être enregistré dans l’administration (le validateur n’acceptait que les clés de la photothèque et Unsplash).
 - Sécurité (phase 4), `next start` en mode démo dans Edge, 41 vérifications : CSP avec nonce et `strict-dynamic`, script de l’intro qui porte le nonce, autres en-têtes, pas de `X-Powered-By`, carte Leaflet chargée et aucune violation CSP sur 5 pages ; inscription, connexion refusée avant confirmation, renvoi du lien, lien modifié refusé, confirmation puis connexion ; cookie `httpOnly` et `SameSite=Lax` ; 4 échecs puis blocage au 5e, bon mot de passe refusé pendant le blocage, adresse sans compte bloquée de la même façon ; appel direct de `/api/auth/callback/credentials` sans Turnstile refusé ; administrateur : renvoi vers `/admin/2fa`, pages et export CSV refusés sans second facteur, mise à jour de session falsifiée ignorée, mauvais code refusé, 10 codes de secours, code TOTP accepté, même code rejoué refusé, code de secours accepté (en minuscules) puis refusé à la deuxième utilisation, 6 types d’entrées dans le journal d’audit, page Sécurité (8 codes restants) ; client renvoyé depuis `/admin/2fa`. Limite de 20 tentatives par IP atteinte en relançant le scénario. TOTP vérifié avec les vecteurs de la RFC 6238. Non-régression des formulaires (phase 3) avec zod 4 et Nodemailer 10. `npm audit` : 0 vulnérabilité.
 - Parcours complet de réservation testé dans un navigateur réel (Edge piloté par Playwright) : prix identique entre le widget et le serveur, retour au récapitulatif après connexion, CGV obligatoires, paiement simulé, confirmation, email Ethereal.
 - 42 scénarios fonctionnels : inscription et validation, favoris, profil, sur-mesure en 5 étapes, contact, règles d’annulation, refus d’accès admin et CSV pour un client, pages admin, filtres et export CSV, changement de statut, édition et dépublication d’un circuit, protection contre la suppression, réponses aux messages.
@@ -257,7 +278,10 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 ## Limites connues
 
 - L’agence est un projet : elle est en cours d’immatriculation et n’a ni licence ni avis de voyageurs ; les coordonnées (adresse, téléphone, email, WeChat) servent à la démonstration.
-- Le paiement est une simulation : aucune passerelle n’est appelée et les QR codes ne sont pas scannables.
+- Konnect n’a été testé que contre un simulateur local de son API (le compte sandbox est à créer par l’agence) ; la documentation ne précise pas ce que reçoivent `successUrl` / `failUrl` (dépréciées), d’où le retour par le webhook. Les champs lus dans la réponse de Konnect (`status`, `amount`, `token`, `orderId`) sont ceux de la documentation : à vérifier au premier paiement sandbox.
+- Konnect ne propose ni WeChat Pay ni Alipay : ces moyens n’existent que dans le paiement simulé du mode démo, dont les QR codes ne sont pas scannables.
+- Les remboursements (annulation en ligne d’une réservation payée, statut `REFUNDED`) se font à la main depuis le tableau de bord Konnect.
+- Le taux euro → dinar est fixe (3,4) : il sert à proposer les prix en dinars, pas à suivre le cours.
 - Les tests (scénarios fonctionnels, captures, mesures de performance, audit des photos) ont été lancés avec des scripts Playwright qui ne sont pas versionnés dans le dépôt.
 - Prisma refuse `prisma migrate reset` lancé par un assistant IA ; pour repartir d’une base vide en local, le lancer soi-même ou `docker compose down -v` puis `npm run db:up`.
 - L’interface d’administration n’existe qu’en français.

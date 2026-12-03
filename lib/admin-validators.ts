@@ -7,8 +7,8 @@ export const imageRef = z
   .string()
   .trim()
   .min(1, "Image obligatoire")
-  .refine((v) => isPhotoKey(v) || /^https:\/\/images\.unsplash\.com\/[\w\-./?=&%]+$/.test(v), {
-    message: "Clé de la photothèque ou URL https://images.unsplash.com/…",
+  .refine((v) => isPhotoKey(v) || /^https:\/\/images\.unsplash\.com\/[\w\-./?=&%]+$/.test(v) || /^\/photos\/[a-z0-9-]+\.webp$/.test(v), {
+    message: "Clé de la photothèque, photo du site (/photos/….webp) ou URL https://images.unsplash.com/…",
   });
 
 const req = (max: number) => z.string().trim().min(1, "Obligatoire").max(max, `${max} caractères maximum`);
@@ -54,6 +54,9 @@ export const tourSchema = z.object({
   theme: z.enum(THEMES),
   priceEur: z.coerce.number().int().min(100, "Prix trop bas").max(100000),
   singleSupplementEur: z.coerce.number().int().min(0).max(20000),
+  // In dinars in the form; stored in millimes (saveTour). The amount charged through Konnect.
+  priceTnd: z.coerce.number().int().min(300, "Prix trop bas").max(400000),
+  singleSupplementTnd: z.coerce.number().int().min(0).max(80000),
   heroImage: imageRef,
   published: z.boolean(),
   featured: z.boolean(),

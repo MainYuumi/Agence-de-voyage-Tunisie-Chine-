@@ -18,6 +18,10 @@ export type RequestStatus = (typeof REQUEST_STATUSES)[number];
 export const PAYMENT_STATUSES = ["PENDING", "SUCCEEDED", "FAILED", "REFUNDED"] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
+/** SIMULATED: demo checkout; KONNECT: real gateway (lib/payments.ts). */
+export const PAYMENT_PROVIDERS = ["SIMULATED", "KONNECT"] as const;
+export type PaymentProvider = (typeof PAYMENT_PROVIDERS)[number];
+
 /** These lists must match the enums of prisma/schema.prisma exactly: a difference fails type checking. */
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
 export const ENUMS_MATCH_SCHEMA: [
@@ -26,7 +30,8 @@ export const ENUMS_MATCH_SCHEMA: [
   Same<PaymentMethod, Db.PaymentMethod>,
   Same<RequestStatus, Db.RequestStatus>,
   Same<PaymentStatus, Db.PaymentStatus>,
-] = [true, true, true, true, true];
+  Same<PaymentProvider, Db.PaymentProvider>,
+] = [true, true, true, true, true, true];
 
 /** The three Tunisias: the filter on /circuits, and the region of each experience. */
 export const REGIONS = ["NORD", "SAHEL", "SUD"] as const;

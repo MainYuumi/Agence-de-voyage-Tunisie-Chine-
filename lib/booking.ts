@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "./prisma";
-import { computePrice, type PriceBreakdown } from "./pricing";
+import { computePrice, computePriceTnd, type PriceBreakdown, type PriceBreakdownTnd } from "./pricing";
 import { MIN_LEAD_DAYS } from "./constants";
 import { addDays, todayUtc } from "./format";
 import type { BookingRequest } from "./validators";
@@ -11,6 +11,7 @@ export type ResolvedBooking = {
   endDate: Date;
   request: BookingRequest;
   price: PriceBreakdown;
+  priceTnd: PriceBreakdownTnd;
 };
 
 function findTour(slug: string) {
@@ -31,16 +32,16 @@ export async function resolveBooking(request: BookingRequest): Promise<ResolvedB
   if (startDate > addDays(todayUtc(), 730)) return null;
 
   const singles = Math.min(request.singles ?? 0, request.travelers);
-  const price = computePrice({
-    priceEur: tour.priceEur,
-    singleSupplementEur: tour.singleSupplementEur,
+  const choices = {
     durationDays: tour.durationDays,
     travelers: request.travelers,
     mandarinGuide: request.guide,
     singleRooms: singles,
     airportTransfer: request.transfer,
     chineseCuisine: request.cuisine,
-  });
+  };
+  const price = computePrice({ ...choices, priceEur: tour.priceEur, singleSupplementEur: tour.singleSupplementEur });
+  const priceTnd = computePriceTnd({ ...choices, priceTnd: tour.priceTnd, singleSupplementTnd: tour.singleSupplementTnd });
 
   return {
     tour,
@@ -48,5 +49,6 @@ export async function resolveBooking(request: BookingRequest): Promise<ResolvedB
     endDate: addDays(startDate, tour.durationDays - 1),
     request: { ...request, singles },
     price,
+    priceTnd,
   };
 }

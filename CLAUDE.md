@@ -49,12 +49,12 @@ Commandes à garder fonctionnelles : `npm run dev`, `npm run build`, `npx prisma
 Une phase = un commit, build et tests verts avant la suivante, README et CLAUDE.md à jour à chaque phase.
 1. Modes et configuration (fait). 2. PostgreSQL (Neon), enums Prisma, `prisma migrate` (fait). 3. Emails réels (SMTP Gmail,
 `AGENCY_INBOX`), Turnstile et 3 envois par heure sur les formulaires publics (fait). 4. Sécurité (limites d'essais, Turnstile, vérification d'email, TOTP admin, audit, en-têtes) (fait).
-5. Paiement Konnect (sandbox, webhook re-vérifié, idempotent). 6. Tests versionnés, GitHub Actions, Sentry, pages
+5. Paiement Konnect (sandbox, webhook re-vérifié, idempotent) (fait). 6. Tests versionnés, GitHub Actions, Sentry, pages
 légales (loi 2004-63, INPDP), guide de déploiement.
 
 ## Modes et configuration
 - `DEMO_MODE` (`lib/demo-mode.ts`, `true` / `false`, vide = actif seulement pour `localhost`) : bandeau « Projet
-  universitaire », bouton du compte de démonstration, seed de démo, paiement simulé. Lu côté serveur seulement
+  universitaire », bouton du compte de démonstration, seed de démo, paiement simulé (sans clés Konnect). Lu côté serveur seulement
   (`DEMO_MODE` dans `lib/site.ts`).
 - Variables validées par zod (`lib/env.ts`) au `next build` (`next.config.ts`) et au démarrage (`instrumentation.ts`).
   En production : `AUTH_SECRET` de 32 caractères ; hors mode démo : URL `https://` publique, base hors `localhost`.
@@ -102,6 +102,18 @@ légales (loi 2004-63, INPDP), guide de déploiement.
 - Tests navigateur : Playwright traverse le shadow DOM, et l'annonceur de route de Next a `role="alert"` : utiliser
   `allTextContents()` (pas `textContent()`, qui échoue en mode strict). Après connexion, quitter la page avant `clearCookies()`
   (les requêtes en cours remettent le cookie de session).
+
+## Paiement Konnect (phase 5)
+- Prix : euros affichés (+ yuans indicatifs) ; dinars stockés en millimes (`Tour.priceTnd`, `singleSupplementTnd`,
+  `Booking.*Tnd`, `BookingOption.*Tnd`, `Payment.amountTnd`). `computePrice` (EUR) et `computePriceTnd` partagent les mêmes
+  règles (`lib/pricing.ts`) ; options en TND au taux fixe `TND_PER_EUR` (`eurToMillimes`, même formule que la migration).
+- Mode (`paymentMode()`, `lib/payments.ts`) : `konnect` si `KONNECT_API_KEY` + `KONNECT_WALLET_ID`, sinon `simulated` en mode
+  démo, sinon `unavailable` (refusé par `lib/env.ts`). `confirmPayment` (simulé) refuse hors mode `simulated`.
+- Konnect (`lib/konnect.ts`) : `x-api-key`, `POST /payments/init-payment` (millimes, `token: "TND"`, `orderId` = référence,
+  webhook `/api/konnect/webhook/<langue>`), `GET /payments/:ref`. Webhook non signé : ne confirmer que via
+  `reconcileKonnectPayment` (référence connue → statut redemandé à Konnect → `completed` + montant + devise + orderId).
+  Confirmation unique : `markBookingPaid` (updateMany conditionnel `PENDING` → `CONFIRMED`, emails seulement si gagné).
+  La page `paiement?retour=1` revérifie aussi auprès de Konnect. `KONNECT_API_URL` : tests seulement (simulateur local).
 
 ## Direction artistique — Sidi Bou Saïd
 
@@ -205,7 +217,8 @@ puis faire un commit après chaque page.
 ## Spécificités clientèle chinoise
 - Chinois en langue par défaut, sélecteur 中文 / FR / EN dans l’en-tête
 - Guide francophone + guide mandarinophone en option, cuisine chinoise en option
-- Paiement affiché : WeChat Pay, Alipay, UnionPay, carte (paiement simulé)
+- Paiement : Konnect (carte, e-DINAR, wallet, débité en TND) dès que les clés sont là ; sinon, en mode démo seulement,
+  paiement simulé WeChat Pay, Alipay, UnionPay, carte
 - Contact WeChat (QR code factice) en plus du formulaire
 - Prix en EUR avec conversion indicative en CNY
 - Tarifs évitant le chiffre 4 et privilégiant le 8 (ex. 8 880 €)

@@ -45,6 +45,8 @@ export default async function EditTourPage({ params }: { params: Promise<{ id: s
     theme: tour.theme as Theme,
     priceEur: tour.priceEur,
     singleSupplementEur: tour.singleSupplementEur,
+    priceTnd: tour.priceTnd / 1000,
+    singleSupplementTnd: tour.singleSupplementTnd / 1000,
     heroImage: tour.heroImage,
     published: tour.published,
     featured: tour.featured,

@@ -1,6 +1,6 @@
 import "server-only";
 import type { MailInput } from "./mail";
-import { formatCny, formatDate, formatEur } from "./format";
+import { formatCny, formatDate, formatEur, formatTnd } from "./format";
 import type { Locale } from "./constants";
 import { CONTACT } from "./site";
 import fr from "@/messages/fr.json";
@@ -51,6 +51,7 @@ const COPY = {
   method: { zh: "付款方式", fr: "Paiement", en: "Payment" },
   total: { zh: "总价", fr: "Total", en: "Total" },
   approx: { zh: "约", fr: "soit env.", en: "approx." },
+  charged: { zh: "实际扣款", fr: "Montant débité", en: "Amount charged" },
   demo: {
     zh: "演示项目：此付款为模拟付款，未产生任何实际扣款。",
     fr: "Projet de démonstration : ce paiement est simulé, aucun montant n’a été prélevé.",
@@ -63,6 +64,7 @@ const METHOD: Record<string, Record<L, string>> = {
   ALIPAY: { zh: "支付宝", fr: "Alipay", en: "Alipay" },
   UNIONPAY: { zh: "银联", fr: "UnionPay", en: "UnionPay" },
   CARD: { zh: "银行卡", fr: "Carte bancaire", en: "Card" },
+  KONNECT: { zh: "Konnect 在线支付", fr: "Paiement en ligne Konnect", en: "Konnect online payment" },
 };
 
 export function bookingConfirmationEmail(input: {
@@ -75,6 +77,10 @@ export function bookingConfirmationEmail(input: {
   travelers: number;
   totalEur: number;
   method: string;
+  /** Konnect payments: the amount charged in dinars (millimes). */
+  totalTnd?: number;
+  /** Simulated checkout (demo mode): the email says nothing was charged. */
+  simulated: boolean;
 }): MailInput {
   const l = input.locale;
   const title = pickL(COPY.title, l);
@@ -86,12 +92,13 @@ export function bookingConfirmationEmail(input: {
     row(pickL(COPY.travelers, l), String(input.travelers)),
     row(pickL(COPY.method, l), pickL(METHOD[input.method] ?? METHOD.CARD, l)),
     row(pickL(COPY.total, l), total),
+    input.totalTnd ? row(pickL(COPY.charged, l), formatTnd(input.totalTnd, l)) : "",
   ].join("");
   const intro = pickL(COPY.intro, l)(input.name);
   const html = layout(
     l,
     title,
-    `${paragraph(intro)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table><p style="font-size:12px;color:#4B6584;margin:24px 0 0">${escape(pickL(COPY.demo, l))}</p>`,
+    `${paragraph(intro)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>${input.simulated ? `<p style="font-size:12px;color:#4B6584;margin:24px 0 0">${escape(pickL(COPY.demo, l))}</p>` : ""}`,
   );
   const text = [
     title,
@@ -103,8 +110,8 @@ export function bookingConfirmationEmail(input: {
     `${pickL(COPY.departure, l)}: ${formatDate(input.startDate, l)}`,
     `${pickL(COPY.travelers, l)}: ${input.travelers}`,
     `${pickL(COPY.total, l)}: ${total}`,
-    "",
-    pickL(COPY.demo, l),
+    ...(input.totalTnd ? [`${pickL(COPY.charged, l)}: ${formatTnd(input.totalTnd, l)}`] : []),
+    ...(input.simulated ? ["", pickL(COPY.demo, l)] : []),
   ].join("\n");
   return { to: input.to, subject: `${pickL(COPY.subject, l)} ${input.reference} · Jasmin Secret`, html, text };
 }
@@ -371,6 +378,7 @@ export function agencyBookingEmail(input: {
   travelers: number;
   options: string[];
   totalEur: number;
+  totalTnd?: number;
   method: string;
   notes?: string | null;
   locale: string;
@@ -389,6 +397,7 @@ export function agencyBookingEmail(input: {
       ["Voyageurs", input.travelers],
       ["Options", input.options.join(", ")],
       ["Total", formatEur(input.totalEur, "fr")],
+      ["Débité via Konnect", input.totalTnd ? formatTnd(input.totalTnd, "fr") : null],
       ["Paiement", pickL(METHOD[input.method] ?? METHOD.CARD, "fr")],
       ["Client", input.name],
       ["Email", input.email],

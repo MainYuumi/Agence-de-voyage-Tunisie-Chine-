@@ -61,7 +61,9 @@ export async function notifyBookingConfirmed(bookingId: string, locale: string):
   const b = await prisma.booking.findUnique({ where: { id: bookingId }, include: { tour: true, user: true, payment: true, options: true } });
   if (!b || b.status !== "CONFIRMED") return;
   const loc = asLocale(locale);
-  const method = b.payment?.method ?? "CARD";
+  const konnect = b.payment?.provider === "KONNECT";
+  const method = konnect ? "KONNECT" : (b.payment?.method ?? "CARD");
+  const totalTnd = konnect ? b.payment?.amountTnd : undefined;
   const { agencyInbox } = mailSettings();
   const optionNames = fr.options as Record<string, string>;
   await sendBoth("booking", b.id, [
@@ -78,6 +80,7 @@ export async function notifyBookingConfirmed(bookingId: string, locale: string):
       travelers: b.travelers,
       options: b.options.map((o) => `${optionNames[o.code] ?? o.code}${o.quantity > 1 ? ` × ${o.quantity}` : ""}`),
       totalEur: b.totalEur,
+      totalTnd,
       method,
       notes: b.notes,
       locale: loc,
@@ -91,7 +94,9 @@ export async function notifyBookingConfirmed(bookingId: string, locale: string):
       startDate: b.startDate,
       travelers: b.travelers,
       totalEur: b.totalEur,
+      totalTnd,
       method,
+      simulated: !konnect,
     }),
   ]);
 }

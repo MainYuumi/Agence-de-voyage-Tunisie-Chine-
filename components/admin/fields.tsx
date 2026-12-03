@@ -123,7 +123,7 @@ export function ImageRefInput<T extends FieldValues>({
       <div className="relative aspect-square overflow-hidden border border-rule bg-rule/30">
         {src ? <Image src={src} alt="" fill sizes="80px" className="object-cover" /> : null}
       </div>
-      <AdminField id={id} label={label} error={error} hint="Clé de la photothèque (liste) ou URL images.unsplash.com">
+      <AdminField id={id} label={label} error={error} hint="Clé de la photothèque (liste), photo du site (/photos/….webp) ou URL images.unsplash.com">
         <input id={id} list="photo-keys" className="field" autoComplete="off" aria-invalid={error ? true : undefined} {...register(name)} />
       </AdminField>
     </div>

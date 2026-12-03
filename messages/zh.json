@@ -293,7 +293,18 @@
     "nextStep2": "出发前三周，您将收到完整的旅行手册。",
     "nextStep3": "司机会在机场举着写有您中法文名字的牌子等候。",
     "viewBookings": "查看我的预订",
-    "backHome": "返回首页"
+    "backHome": "返回首页",
+    "paymentLeadKonnect": "付款在突尼斯支付服务商 Konnect 的安全页面完成，金额以突尼斯第纳尔扣款。",
+    "paymentOffline": "在线支付尚未开通，我们的团队会与您联系完成付款。",
+    "konnectChargedLabel": "第纳尔扣款金额",
+    "konnectMethods": "银行卡（Visa、Mastercard）、e-DINAR 或 Konnect 钱包。您的银行可能按其汇率结算。",
+    "konnectSandbox": "Konnect 测试环境：请使用测试卡，不会产生实际扣款。",
+    "konnectPay": "前往 Konnect 支付 {amount}",
+    "konnectRedirecting": "正在打开 Konnect 页面…",
+    "konnectRetry": "重新支付",
+    "konnectVerifying": "我们正在向 Konnect 核实您的付款，本页面会自动更新。",
+    "konnectNotPaidYet": "Konnect 尚未确认这笔付款。如果付款失败或中断，您可以重新支付；如果已经扣款，确认邮件将在几分钟内发送给您。",
+    "konnectUnavailable": "在线支付暂时不可用，请几分钟后再试，或通过微信联系我们。"
   },
   "auth": {
     "signInTitle": "登录",

@@ -9,6 +9,7 @@ import { tourSchema, type TourFormInput, type TourFormOutput } from "@/lib/admin
 import { saveTour } from "@/lib/actions/admin";
 import { REGION_FR, THEMES, TOUR_REGIONS } from "@/lib/constants";
 import { PHOTOS, isPhotoKey } from "@/lib/images";
+import { TND_PER_EUR, eurToMillimes } from "@/lib/pricing";
 import { AdminField, ImageRefInput, PhotoKeysDatalist, TrFields, errorAt } from "./fields";
 
 const THEME_FR: Record<string, string> = {
@@ -101,6 +102,22 @@ export function TourForm({ initial, id }: { initial: TourFormInput; id?: string 
           </AdminField>
           <AdminField id="singleSupplementEur" label="Supplément single (€)" error={errors.singleSupplementEur?.message}>
             <input id="singleSupplementEur" type="number" min={0} className="field" {...register("singleSupplementEur", { valueAsNumber: true })} />
+          </AdminField>
+          <AdminField
+            id="priceTnd"
+            label="Prix par personne (TND)"
+            error={errors.priceTnd?.message}
+            hint={`Montant débité via Konnect. Au taux fixe (1 € = ${String(TND_PER_EUR).replace(".", ",")} TND) : ${eurToMillimes(Number(watch("priceEur")) || 0) / 1000} TND`}
+          >
+            <input id="priceTnd" type="number" min={0} className="field" {...register("priceTnd", { valueAsNumber: true })} />
+          </AdminField>
+          <AdminField
+            id="singleSupplementTnd"
+            label="Supplément single (TND)"
+            error={errors.singleSupplementTnd?.message}
+            hint={`Au taux fixe : ${eurToMillimes(Number(watch("singleSupplementEur")) || 0) / 1000} TND`}
+          >
+            <input id="singleSupplementTnd" type="number" min={0} className="field" {...register("singleSupplementTnd", { valueAsNumber: true })} />
           </AdminField>
           <AdminField id="sortOrder" label="Ordre d’affichage" error={errors.sortOrder?.message}>
             <input id="sortOrder" type="number" min={0} className="field" {...register("sortOrder", { valueAsNumber: true })} />

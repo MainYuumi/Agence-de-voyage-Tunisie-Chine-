@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireAdminPage } from "@/lib/admin";
 import { TourForm } from "@/components/admin/TourForm";
 import type { TourFormInput } from "@/lib/admin-validators";
+import { eurToMillimes } from "@/lib/pricing";
 
 export const metadata: Metadata = { title: "Nouveau circuit" };
 
@@ -33,6 +34,8 @@ const EMPTY: TourFormInput = {
   theme: "desert",
   priceEur: 3880,
   singleSupplementEur: 580,
+  priceTnd: eurToMillimes(3880) / 1000,
+  singleSupplementTnd: eurToMillimes(580) / 1000,
   heroImage: "",
   published: false,
   featured: false,

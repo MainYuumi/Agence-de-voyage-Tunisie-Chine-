@@ -48,6 +48,12 @@ const baseSchema = z.object({
       .refine((v) => Buffer.from(v, "base64").length === 32, "32 octets en base64 attendus (voir .env.example)")
       .optional(),
   ),
+  // Konnect payment gateway (lib/konnect.ts). Both empty: simulated payment, in demo mode only.
+  KONNECT_API_KEY: optional,
+  KONNECT_WALLET_ID: optional,
+  KONNECT_MODE: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["sandbox", "production"], { message: "doit valoir sandbox ou production" }).default("sandbox")),
+  // Tests only: another API address (a local stand-in for Konnect). Refused in production outside demo mode.
+  KONNECT_API_URL: optional.pipe(z.string().url("URL attendue").optional()),
 });
 
 export type Env = z.infer<typeof baseSchema> & { demoMode: boolean; production: boolean };
@@ -96,6 +102,15 @@ export function checkEnv(source: NodeJS.ProcessEnv = process.env): { env?: Env; 
     problems.push({ name: "SMTP_PASS", message: "obligatoire quand SMTP_USER est renseigné" });
   }
 
+  // Payments: Konnect outside demo mode; the simulated checkout only exists in demo mode.
+  if (Boolean(data.KONNECT_API_KEY) !== Boolean(data.KONNECT_WALLET_ID)) {
+    const name = data.KONNECT_API_KEY ? "KONNECT_WALLET_ID" : "KONNECT_API_KEY";
+    problems.push({ name, message: "KONNECT_API_KEY et KONNECT_WALLET_ID vont ensemble" });
+  } else if (!demoMode && !data.KONNECT_API_KEY) {
+    for (const name of ["KONNECT_API_KEY", "KONNECT_WALLET_ID"] as const) problems.push({ name, message: "obligatoire hors mode démo (paiement Konnect)" });
+  }
+  if (production && !demoMode && data.KONNECT_API_URL) problems.push({ name: "KONNECT_API_URL", message: "réservée aux tests, à laisser vide hors mode démo" });
+
   return { env: { ...data, demoMode, production }, problems };
 }
 
@@ -115,6 +130,21 @@ export function turnstileKeys(source: NodeJS.ProcessEnv = process.env) {
     siteKey: source.TURNSTILE_SITE_KEY?.trim() || "1x00000000000000000000AA",
     secretKey: source.TURNSTILE_SECRET_KEY?.trim() || "1x0000000000000000000000000000000AA",
   };
+}
+
+/**
+ * Konnect settings, or null when the keys are absent (simulated payment in demo mode).
+ * API addresses from docs.konnect.network (Environments).
+ */
+export function konnectSettings(source: NodeJS.ProcessEnv = process.env) {
+  const apiKey = source.KONNECT_API_KEY?.trim();
+  const walletId = source.KONNECT_WALLET_ID?.trim();
+  if (!apiKey || !walletId) return null;
+  const mode = source.KONNECT_MODE?.trim() === "production" ? "production" : "sandbox";
+  const apiUrl = (
+    source.KONNECT_API_URL?.trim() || (mode === "production" ? "https://api.konnect.network/api/v2" : "https://api.sandbox.konnect.network/api/v2")
+  ).replace(/\/$/, "");
+  return { apiKey, walletId, mode, apiUrl } as const;
 }
 
 /** Mail settings with their defaults (Gmail over SSL). `smtp` is null when Ethereal stands in. */

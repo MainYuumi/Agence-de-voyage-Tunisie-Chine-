@@ -15,6 +15,17 @@ export function formatEur(amount: number, locale: string): string {
 }
 
 /** Indicative CNY amount, rounded to the nearest 10 yuan. */
+/** Millimes → dinars (the amount charged through Konnect), e.g. 41 751 TND. */
+export function formatTnd(millimes: number, locale: string): string {
+  return new Intl.NumberFormat(toIntlLocale(locale), {
+    style: "currency",
+    currency: "TND",
+    currencyDisplay: "code",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 3,
+  }).format(millimes / 1000);
+}
+
 export function formatCny(amountEur: number, locale: string): string {
   const cny = Math.round((amountEur * EUR_TO_CNY) / 10) * 10;
   return new Intl.NumberFormat(toIntlLocale(locale), {

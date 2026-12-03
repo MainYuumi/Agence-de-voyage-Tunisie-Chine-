@@ -52,7 +52,8 @@ export async function saveTour(input: TourFormInput, id?: string): Promise<Actio
   const actor = await adminActor();
   const parsed = tourSchema.safeParse(input);
   if (!parsed.success) return fail(parsed.error);
-  const { days, images, ...data } = parsed.data;
+  const { days, images, priceTnd, singleSupplementTnd, ...rest } = parsed.data;
+  const data = { ...rest, priceTnd: priceTnd * 1000, singleSupplementTnd: singleSupplementTnd * 1000 };
   const isNew = !id;
   if (await slugTaken("tour", data.slug, id)) return { ok: false, error: "Ce slug est déjà utilisé.", fieldErrors: { slug: "Déjà utilisé" } };
 

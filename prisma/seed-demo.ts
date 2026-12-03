@@ -1,6 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import { computePrice } from "../lib/pricing";
+import { computePrice, computePriceTnd } from "../lib/pricing";
 import { daysFromNow, seedAllContent } from "./seed-content";
 
 /**
@@ -88,7 +88,7 @@ const DEMO_BOOKINGS: DemoBooking[] = [
 ];
 
 async function seedBookings(users: Awaited<ReturnType<typeof seedUsers>>) {
-  const tours = await prisma.tour.findMany({ select: { id: true, slug: true, priceEur: true, singleSupplementEur: true, durationDays: true } });
+  const tours = await prisma.tour.findMany({ select: { id: true, slug: true, priceEur: true, singleSupplementEur: true, priceTnd: true, singleSupplementTnd: true, durationDays: true } });
   const bySlug = new Map(tours.map((t) => [t.slug, t]));
   const codes = ["8KQ2MA", "W3RT8N", "P8XH2C", "D8MZ6Q", "T6Y8RB", "H8NC2V", "G2W8XL", "Q8RT6M", "M6PZ8D", "S8VN2K"];
 
@@ -96,16 +96,16 @@ async function seedBookings(users: Awaited<ReturnType<typeof seedUsers>>) {
     const tour = bySlug.get(b.slug);
     if (!tour) throw new Error(`Unknown tour ${b.slug}`);
     const user = b.userKey === "client" ? users.client : users.others[b.userKey];
-    const price = computePrice({
-      priceEur: tour.priceEur,
-      singleSupplementEur: tour.singleSupplementEur,
+    const choices = {
       durationDays: tour.durationDays,
       travelers: b.travelers,
       mandarinGuide: Boolean(b.guide),
       singleRooms: b.singles ?? 0,
       airportTransfer: Boolean(b.transfer),
       chineseCuisine: Boolean(b.cuisine),
-    });
+    };
+    const price = computePrice({ ...choices, priceEur: tour.priceEur, singleSupplementEur: tour.singleSupplementEur });
+    const tnd = computePriceTnd({ ...choices, priceTnd: tour.priceTnd, singleSupplementTnd: tour.singleSupplementTnd });
     const createdAt = daysFromNow(-b.createdDaysAgo);
     const paid = b.status === "CONFIRMED";
 
@@ -120,11 +120,25 @@ async function seedBookings(users: Awaited<ReturnType<typeof seedUsers>>) {
         baseEur: price.baseEur,
         optionsEur: price.optionsEur,
         totalEur: price.totalEur,
+        baseTnd: tnd.baseTnd,
+        optionsTnd: tnd.optionsTnd,
+        totalTnd: tnd.totalTnd,
         createdAt,
-        options: { create: price.lines.map((l) => ({ code: l.code, quantity: l.quantity, unitEur: l.unitEur, totalEur: l.totalEur })) },
+        options: {
+          create: price.lines.map((l, j) => ({
+            code: l.code,
+            quantity: l.quantity,
+            unitEur: l.unitEur,
+            totalEur: l.totalEur,
+            unitTnd: tnd.lines[j].unitTnd,
+            totalTnd: tnd.lines[j].totalTnd,
+          })),
+        },
         payment: {
           create: {
             amountEur: price.totalEur,
+            amountTnd: tnd.totalTnd,
+            provider: paid ? "SIMULATED" : null,
             method: paid ? b.method : null,
             status: paid ? "SUCCEEDED" : b.status === "CANCELLED" ? "FAILED" : "PENDING",
             transactionId: paid ? `SIM-${codes[i]}` : null,

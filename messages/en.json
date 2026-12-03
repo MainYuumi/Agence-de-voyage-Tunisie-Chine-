@@ -293,7 +293,18 @@
     "nextStep2": "You receive the full travel book three weeks before departure.",
     "nextStep3": "Your driver meets you at the airport with your name in Chinese and French.",
     "viewBookings": "View my bookings",
-    "backHome": "Back to home"
+    "backHome": "Back to home",
+    "paymentLeadKonnect": "Payment takes place on the secure page of Konnect, a Tunisian payment provider. The amount is charged in Tunisian dinars.",
+    "paymentOffline": "Online payment is not open yet: our team will contact you to settle your journey.",
+    "konnectChargedLabel": "Amount charged in dinars",
+    "konnectMethods": "Bank card (Visa, Mastercard), e-DINAR or Konnect wallet. Your bank may apply its own exchange rate.",
+    "konnectSandbox": "Konnect test environment: use a test card, no real money is charged.",
+    "konnectPay": "Pay {amount} on Konnect",
+    "konnectRedirecting": "Opening the Konnect page…",
+    "konnectRetry": "Try the payment again",
+    "konnectVerifying": "We are checking your payment with Konnect. This page updates by itself.",
+    "konnectNotPaidYet": "Konnect has not confirmed this payment yet. If it failed or was interrupted, you can try again. If your account was charged, the confirmation will reach you by email within a few minutes.",
+    "konnectUnavailable": "Online payment is temporarily unavailable. Please try again in a few minutes or write to us on WeChat."
   },
   "auth": {
     "signInTitle": "Sign in",

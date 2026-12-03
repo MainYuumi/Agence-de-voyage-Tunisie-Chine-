@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
   // Personal data leaves the site: traced.
   await audit({ id: session.user.id, email: session.user.email }, "booking.export", null, { rows: rows.length, filters: JSON.parse(JSON.stringify(filters)) });
 
-  const header = ["reference", "statut", "circuit", "client", "email", "depart", "voyageurs", "options", "total_eur", "paiement", "paye_le", "cree_le"];
+  const header = ["reference", "statut", "circuit", "client", "email", "depart", "voyageurs", "options", "total_eur", "total_tnd", "paiement", "statut_paiement", "ref_konnect", "paye_le", "cree_le"];
   const lines = rows.map((b) =>
     [
       b.reference,
@@ -35,7 +35,10 @@ export async function GET(req: NextRequest) {
       b.travelers,
       b.options.map((o) => `${o.code}x${o.quantity}`).join(" "),
       b.totalEur,
-      b.payment?.method ?? "",
+      (b.totalTnd / 1000).toFixed(3),
+      b.payment?.provider === "KONNECT" ? "KONNECT" : (b.payment?.method ?? ""),
+      b.payment?.status ?? "",
+      b.payment?.providerRef ?? "",
       b.payment?.paidAt?.toISOString() ?? "",
       b.createdAt.toISOString(),
     ]

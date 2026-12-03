@@ -40,6 +40,12 @@ enum PaymentMethod {
   CARD
 }
 
+/// Who took the payment: the simulated checkout (demo mode only) or Konnect.
+enum PaymentProvider {
+  SIMULATED
+  KONNECT
+}
+
 /// Tailor-made requests and contact messages.
 enum RequestStatus {
   NEW
@@ -127,6 +133,9 @@ model Tour {
   durationDays        Int
   priceEur            Int // per traveller, shared room
   singleSupplementEur Int
+  /// Same prices in Tunisian dinars, in millimes (1 TND = 1000): the amount charged through Konnect.
+  priceTnd            Int
+  singleSupplementTnd Int
   heroImage           String
   heroAlt             String      @default("")
   published           Boolean     @default(false)
@@ -208,6 +217,10 @@ model Booking {
   baseEur    Int
   optionsEur Int
   totalEur   Int
+  /// Millimes, computed with the tour's TND prices when the booking is created.
+  baseTnd    Int
+  optionsTnd Int
+  totalTnd   Int
   notes      String?
   createdAt  DateTime        @default(now())
   updatedAt  DateTime        @updatedAt
@@ -228,21 +241,32 @@ model BookingOption {
   quantity  Int
   unitEur   Int
   totalEur  Int
+  unitTnd   Int
+  totalTnd  Int
   booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 
   @@index([bookingId])
 }
 
 model Payment {
-  id            String         @id @default(cuid())
-  bookingId     String         @unique
-  method        PaymentMethod?
-  amountEur     Int
-  status        PaymentStatus  @default(PENDING)
-  transactionId String?
-  paidAt        DateTime?
-  createdAt     DateTime       @default(now())
-  booking       Booking        @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  id                String           @id @default(cuid())
+  bookingId         String           @unique
+  provider          PaymentProvider?
+  method            PaymentMethod?
+  amountEur         Int
+  /// Millimes: the amount Konnect charges.
+  amountTnd         Int
+  status            PaymentStatus    @default(PENDING)
+  /// Konnect paymentRef of the current payment link (lib/konnect.ts); the webhook looks it up.
+  providerRef       String?          @unique
+  /// Konnect payment page, reused until providerExpiresAt.
+  payUrl            String?
+  providerExpiresAt DateTime?
+  transactionId     String?
+  paidAt            DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  booking           Booking          @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 }
 
 model CustomRequest {

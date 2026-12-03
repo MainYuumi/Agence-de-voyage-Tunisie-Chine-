@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { PHOTOS } from "../lib/images";
+import { eurToMillimes } from "../lib/pricing";
 import { ARTICLES, EXPERIENCES } from "./seed-data/content";
 import { TOURS as TOURS_SUD } from "./seed-data/tours";
 import { TOURS_NORD_SAHEL } from "./seed-data/tours-nord-sahel";
@@ -67,6 +68,9 @@ function tourFields(t: Tour, sortOrder: number) {
     durationDays: t.durationDays,
     priceEur: t.priceEur,
     singleSupplementEur: t.singleSupplementEur,
+    // Dinar prices (millimes) at the fixed rate; the admin can change them afterwards.
+    priceTnd: eurToMillimes(t.priceEur),
+    singleSupplementTnd: eurToMillimes(t.singleSupplementEur),
     heroImage: t.hero,
     heroAlt: PHOTOS[t.hero].alt.fr,
     published: true,

@@ -293,7 +293,18 @@
     "nextStep2": "Vous recevez le carnet de voyage complet trois semaines avant le départ.",
     "nextStep3": "Votre chauffeur vous attend à l’aéroport avec votre nom en chinois et en français.",
     "viewBookings": "Voir mes réservations",
-    "backHome": "Retour à l’accueil"
+    "backHome": "Retour à l’accueil",
+    "paymentLeadKonnect": "Le paiement se fait sur la page sécurisée de Konnect, prestataire de paiement tunisien. Le montant est débité en dinars tunisiens.",
+    "paymentOffline": "Le paiement en ligne n’est pas encore ouvert : notre équipe vous contactera pour régler votre voyage.",
+    "konnectChargedLabel": "Montant débité en dinars",
+    "konnectMethods": "Carte bancaire (Visa, Mastercard), e-DINAR ou portefeuille Konnect. Votre banque peut appliquer son propre taux de change.",
+    "konnectSandbox": "Environnement de test Konnect : utilisez une carte de test, aucun montant réel n’est débité.",
+    "konnectPay": "Payer {amount} sur Konnect",
+    "konnectRedirecting": "Ouverture de la page Konnect…",
+    "konnectRetry": "Réessayer le paiement",
+    "konnectVerifying": "Nous vérifions votre paiement auprès de Konnect. Cette page se met à jour d’elle-même.",
+    "konnectNotPaidYet": "Konnect n’a pas encore confirmé ce paiement. S’il a échoué ou a été interrompu, vous pouvez réessayer. Si votre compte a été débité, la confirmation vous parviendra par email dans quelques minutes.",
+    "konnectUnavailable": "Le paiement en ligne est momentanément indisponible. Réessayez dans quelques minutes ou écrivez-nous sur WeChat."
   },
   "auth": {
     "signInTitle": "Connexion",

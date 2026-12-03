@@ -70,7 +70,7 @@ export const LEGAL: Docs = {
             "La conversion en yuans est donnée à titre indicatif (1 € = 7,8 ¥) ; seul le montant en euros fait foi.",
           ],
         },
-        { h: "Paiement", p: ["Le paiement est accepté par WeChat Pay, Alipay, UnionPay ou carte bancaire. Sur ce site de démonstration, le paiement est simulé."] },
+        { h: "Paiement", p: ["Le paiement en ligne passe par Konnect, prestataire de paiement tunisien : carte bancaire, e-DINAR ou portefeuille Konnect, débité en dinars tunisiens au montant indiqué avant le paiement. La réservation est confirmée quand Konnect nous confirme le paiement. WeChat Pay, Alipay et UnionPay ne sont proposés que sur la version de démonstration du site, où le paiement est simulé."] },
         {
           h: "Annulation par le voyageur",
           p: [
@@ -89,7 +89,7 @@ export const LEGAL: Docs = {
         { h: "适用范围", p: ["本条款适用于茉莉秘境在本网站销售的旅行产品。", DEMO_ZH] },
         { h: "预订", p: ["注册账户、确认订单并同意本条款后，预订即被记录；收到付款后预订确认，系统将发送订单号与确认邮件。", "出发日期须在预订日起 14 天之后。每团不超过 12 人。"] },
         { h: "价格", p: ["价格以欧元计，为双人间每人价格，包含各线路“费用包含”所列服务。可选服务（普通话导游、单人房、机场接送、中餐）另行收费。", "人民币金额按 1 欧元 = 7.8 元估算，仅供参考，以欧元金额为准。"] },
-        { h: "付款", p: ["支持微信支付、支付宝、银联和银行卡。本演示网站的付款为模拟付款。"] },
+        { h: "付款", p: ["在线付款通过突尼斯支付服务商 Konnect 完成：银行卡、e-DINAR 或 Konnect 钱包，按付款前显示的金额以突尼斯第纳尔扣款。Konnect 向我们确认付款后，预订即被确认。微信支付、支付宝和银联仅在本网站的演示版本中提供，付款为模拟付款。"] },
         { h: "旅客取消", p: ["出发前 31 天及以上，可在会员中心在线取消并全额退款。", "出发前 30 天以内，请书面联系旅行社取消。取消费用：出发前 30 至 15 天收取 30%，14 至 7 天收取 60%，不足 7 天收取 100%。"] },
         { h: "行程变更", p: ["如遇不可抗力（天气、景点关闭、安全原因），我们可调整行程并提供同等服务，或退还未完成部分的费用。"] },
         { h: "保险", p: ["强烈建议购买涵盖取消、救援与送返的旅行保险，费用不包含在报价中。"] },
@@ -102,7 +102,7 @@ export const LEGAL: Docs = {
         { h: "Scope", p: ["These terms govern the sale of the journeys offered by Jasmin Secret on this site.", DEMO_EN] },
         { h: "Booking", p: ["A booking is recorded once you have an account, have checked the summary and accepted these terms. It is confirmed when payment is received; a reference number and a confirmation email are then sent.", "Departure must be at least 14 days after booking. Groups are limited to 12 travellers."] },
         { h: "Prices", p: ["Prices are in euros, per person sharing a double room, and include the services listed under “Included” for each journey. Options (Mandarin-speaking guide, single room, airport transfer, Chinese cuisine) are charged on top.", "The yuan conversion is indicative (€1 = ¥7.8); only the euro amount is binding."] },
-        { h: "Payment", p: ["WeChat Pay, Alipay, UnionPay and cards are accepted. On this demonstration site, payment is simulated."] },
+        { h: "Payment", p: ["Online payment goes through Konnect, a Tunisian payment provider: bank card, e-DINAR or Konnect wallet, charged in Tunisian dinars at the amount shown before payment. The booking is confirmed once Konnect confirms the payment to us. WeChat Pay, Alipay and UnionPay are only offered on the demonstration version of the site, where payment is simulated."] },
         { h: "Cancellation by the traveller", p: ["You can cancel online from your client area up to 31 days before departure, with a full refund.", "At 30 days or less, cancellation must be made in writing to the agency. Fees: 30% of the price between 30 and 15 days, 60% between 14 and 7 days, 100% under 7 days."] },
         { h: "Changes by the agency", p: ["If events beyond our control occur (weather, a site closing, safety), we may change the itinerary and offer an equivalent service, or refund the part not provided."] },
         { h: "Insurance", p: ["Travel insurance covering cancellation, assistance and repatriation is strongly recommended; it is not included in our prices."] },
