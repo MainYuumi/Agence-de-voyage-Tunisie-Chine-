@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
  */
 export default function AdminRootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr" className={fontVariablesFor("fr")} data-scroll-behavior="smooth">
+    <html lang="fr" className={`${fontVariablesFor("fr")} admin-root scroll-pt-44`} data-scroll-behavior="smooth">
       <body className="min-h-screen bg-sand text-ink">{children}</body>
     </html>
   );

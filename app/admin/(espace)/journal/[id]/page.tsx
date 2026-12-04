@@ -6,16 +6,20 @@ import { requireAdminPage } from "@/lib/admin";
 import { ArticleForm } from "@/components/admin/ContentForms";
 import type { ArticleFormInput } from "@/lib/admin-validators";
 import { toDateInput } from "@/lib/format";
+import { getAuthorNames, getPhotoUsage } from "@/lib/photo-usage";
 
 export const metadata: Metadata = { title: "Article" };
 
 /** Handles both /admin/journal/nouveau and /admin/journal/[id]. */
 export default async function ArticleEditPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdminPage();
+  const session = await requireAdminPage();
   const { id } = await params;
   const isNew = id === "nouveau";
   const row = isNew ? null : await prisma.article.findUnique({ where: { id } });
   if (!isNew && !row) notFound();
+
+  const [usage, authors] = await Promise.all([getPhotoUsage(), getAuthorNames()]);
+  const me = session.user.name ?? "";
 
   const initial: ArticleFormInput = row
     ? {
@@ -48,8 +52,8 @@ export default async function ArticleEditPage({ params }: { params: Promise<{ id
         bodyEn: "",
         coverImage: "",
         coverCredit: "",
-        author: "",
-        published: true,
+        author: authors.includes(me) ? me : "",
+        published: false,
         publishedAt: toDateInput(new Date()),
       };
 
@@ -61,7 +65,7 @@ export default async function ArticleEditPage({ params }: { params: Promise<{ id
         </Link>
         <h1 className="display-md mt-3">{row ? row.titleFr : "Nouvel article"}</h1>
       </header>
-      <ArticleForm initial={initial} id={row?.id} />
+      <ArticleForm initial={initial} id={row?.id} usage={usage} authors={authors} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { requireAdminPage } from "@/lib/admin";
 import { TourForm } from "@/components/admin/TourForm";
 import type { TourFormInput } from "@/lib/admin-validators";
 import { eurToMillimes } from "@/lib/pricing";
+import { getPhotoUsage } from "@/lib/photo-usage";
 
 export const metadata: Metadata = { title: "Nouveau circuit" };
 
@@ -46,6 +47,7 @@ const EMPTY: TourFormInput = {
 
 export default async function NewTourPage() {
   await requireAdminPage();
+  const usage = await getPhotoUsage();
   return (
     <div className="space-y-10">
       <header>
@@ -53,9 +55,9 @@ export default async function NewTourPage() {
           Circuits
         </Link>
         <h1 className="display-md mt-3">Nouveau circuit</h1>
-        <p className="mt-2 text-sm text-muted">Le circuit est créé en brouillon tant que « Publié » n’est pas coché.</p>
+        <p className="mt-2 text-sm text-muted">Le circuit reste en brouillon tant que son statut n’est pas « Publié ».</p>
       </header>
-      <TourForm initial={EMPTY} />
+      <TourForm initial={EMPTY} usage={usage} />
     </div>
   );
 }

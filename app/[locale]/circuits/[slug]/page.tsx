@@ -11,7 +11,8 @@ import { RouteMap } from "@/components/map/RouteMap";
 import { Photo } from "@/components/ui/Photo";
 import { Price } from "@/components/ui/Price";
 import { MIN_LEAD_DAYS } from "@/lib/constants";
-import { addDays, formatEur, pad2, splitLines, splitParagraphs, toDateInput, todayUtc } from "@/lib/format";
+import { RichText } from "@/components/ui/RichText";
+import { addDays, formatEur, pad2, splitLines, toDateInput, todayUtc } from "@/lib/format";
 import { photoSrc, pickUnused, resolvePhoto } from "@/lib/images";
 import { pick, tr } from "@/lib/localized";
 import { getOtherTours, getTourBySlug, isInWishlist } from "@/lib/queries";
@@ -136,9 +137,7 @@ export default async function TourPage({ params }: Props) {
               <span id="overview-title">{t("overview")}</span>
             </p>
             <div className="prose-editorial reveal mt-8 text-lg leading-relaxed">
-              {splitParagraphs(tr(tour, "description", locale)).map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
+              <RichText text={tr(tour, "description", locale)} />
             </div>
           </section>
 

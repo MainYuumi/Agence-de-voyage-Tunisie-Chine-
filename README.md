@@ -175,13 +175,14 @@ npm run test:e2e              # parcours dans un navigateur (Playwright), enviro
 npm run build                 # ensuite, rebuild normal avant npm start
 ```
 
-**Tests unitaires** (`tests/unit`, Vitest, 57 tests) : calcul des prix en euros et en millimes (options, supplément single, taux fixe, arrondi, euros et dinars identiques à la migration) ; règles de réservation (`lib/booking-rules.ts` : départ entre demain et 730 jours, annulation en ligne jusqu’à 31 jours avant le départ) ; expiration des sessions (12 heures, 30 jours avec « Se souvenir de moi », 4 heures pour un administrateur, preuve du second facteur valable une minute) et des liens (jetons signés, réinitialisation du mot de passe en 1 heure et invalidée par un changement de mot de passe, confirmation d’email en 24 heures), avec une **fausse horloge** (`vi.useFakeTimers`) : on avance le temps au lieu de l’attendre ; TOTP (vecteurs de la RFC 6238, fenêtre de ±30 secondes, code rejoué refusé, chiffrement du secret, codes de secours) ; validation des variables d’environnement ; confirmation Konnect idempotente (API Konnect et base simulées).
+**Tests unitaires** (`tests/unit`, Vitest, 74 tests) : calcul des prix en euros et en millimes (options, supplément single, taux fixe, arrondi, euros et dinars identiques à la migration) ; éditeur du back-office (markdown restreint et sa sécurité, barre d’outils, slug, complétude des langues, recherche de photos, règles brouillon / publication) ; règles de réservation (`lib/booking-rules.ts` : départ entre demain et 730 jours, annulation en ligne jusqu’à 31 jours avant le départ) ; expiration des sessions (12 heures, 30 jours avec « Se souvenir de moi », 4 heures pour un administrateur, preuve du second facteur valable une minute) et des liens (jetons signés, réinitialisation du mot de passe en 1 heure et invalidée par un changement de mot de passe, confirmation d’email en 24 heures), avec une **fausse horloge** (`vi.useFakeTimers`) : on avance le temps au lieu de l’attendre ; TOTP (vecteurs de la RFC 6238, fenêtre de ±30 secondes, code rejoué refusé, chiffrement du secret, codes de secours) ; validation des variables d’environnement ; confirmation Konnect idempotente (API Konnect et base simulées).
 
-**Parcours** (`tests/e2e`, Playwright, 13 tests) sur le build de production, contre la base `jasmin_test` remise à zéro au début (`npm run db:test:reset` : migrations + données de démo) :
+**Parcours** (`tests/e2e`, Playwright, 16 tests) sur le build de production, contre la base `jasmin_test` remise à zéro au début (`npm run db:test:reset` : migrations + données de démo) :
 - connexion du client de démonstration (cookie `httpOnly`, `SameSite=Lax`) ; inscription, connexion refusée avant confirmation, lien modifié refusé, lien de l’email, connexion ; blocage après 5 mots de passe faux, même pour une adresse sans compte ; un client n’entre pas dans l’administration ;
 - contact : message enregistré, notification à l’agence (`Reply-To` = client, lien vers la fiche) et accusé de réception ; champs obligatoires ;
 - réservation : CGV obligatoires, montants en millimes enregistrés, paiement simulé par carte, confirmation, emails ; dates hors limites refusées ; renvoi vers la connexion ;
 - administration : configuration du second facteur (mauvais code refusé, 10 codes de secours), nouvelle connexion avec un code TOTP, changement de statut d’une réservation, export CSV (`total_tnd`), journal d’audit ;
+- éditeur du back-office (`editor.spec.ts`) : un article, une expérience et un circuit créés dans les trois langues avec une photo de la galerie, enregistrés (Ctrl+S), publiés, modifiés puis supprimés ; publication refusée tant qu’une langue est vide ;
 - Konnect, contre un simulateur local de son API (`tests/support/konnect-mock.ts`) : échec puis succès, lien réutilisé, une seule confirmation et un seul jeu d’emails malgré les webhooks répétés, références inconnues, montant ou devise différents, paiement en attente, confirmation par la page de retour sans webhook, Konnect en panne.
 
 Deux serveurs tournent sur le même build : `localhost:3100` (paiement simulé) et `localhost:3101` (Konnect branché sur le simulateur, port 3199). `npm run build:e2e` construit le site avec l’adresse `http://localhost:3101` (l’adresse du webhook envoyée à Konnect est inscrite au build). Les emails ne partent pas : avec `MAIL_OUTBOX` (accepté en mode démo seulement), chaque email est écrit en JSON dans `test-results/outbox`, où les tests le lisent. Turnstile utilise les clés de test de Cloudflare, et `prefers-reduced-motion` est activé (pas d’intro de la porte). En local, `PW_CHANNEL=msedge` (ou `chrome`) utilise un navigateur déjà installé au lieu de télécharger Chromium (`npx playwright install chromium`).
@@ -287,8 +288,14 @@ Remove-Item Env:ADMIN_PASSWORD
 
 **Administration** `/admin` (rôle `ADMIN`, interface en français)
 - Tableau de bord : chiffre d’affaires confirmé, réservations, taux de conversion, panier moyen, CA par mois et circuits les plus vendus (Recharts), avec les données en tableau.
-- CRUD circuits (prix en euros et en dinars, textes en 3 langues, jours du programme avec coordonnées, galerie, publié / brouillon, mise en avant). Un circuit qui a des réservations ne peut pas être supprimé : on le repasse en brouillon.
-- CRUD expériences et articles.
+- Éditeur de contenu commun aux circuits, expériences et articles (fond crème uni, sans motif) :
+  - **Onglets 中文 / FR / EN** : un seul onglet à la fois, pleine largeur, avec une pastille « complet / incomplet » par langue (tous les champs traduisibles, jours et images d’un circuit compris).
+  - **Brouillon ou publié** : un brouillon peut être incomplet (seuls le slug et le titre FR sont obligatoires) ; la publication est refusée tant qu’une langue ou la photo est vide (même règle côté serveur, `lib/admin-validators.ts`).
+  - **Photo** : bouton « Choisir une photo » (galerie de la photothèque avec vignettes, recherche par lieu en 3 langues, photos déjà utilisées ailleurs grisées avec le nom de l’élément) ; crédit et texte alternatif remplis automatiquement. Pas de téléversement pour l’instant (il demande une modification du schéma).
+  - **Texte** : éditeur simple (titres, gras, italique, listes, liens) avec aperçu, stocké en markdown restreint (`lib/markdown.ts`, rendu par `components/ui/RichText.tsx`, jamais de HTML ; les anciens textes en paragraphes restent valides). Utilisé pour le texte des articles et les descriptions des circuits et des expériences.
+  - **Slug** généré depuis le titre FR (modifiable, vérification d’unicité en direct) ; **auteur** choisi dans une liste (administrateurs et auteurs existants).
+  - **Barre d’actions collante** en haut du formulaire (elle ne recouvre pas le contenu) : statut, « Modifications non enregistrées », Aperçu, Enregistrer (Ctrl+S), Supprimer avec confirmation ; avertissement en quittant la page ou en cliquant un lien interne avec des modifications non enregistrées.
+- Circuits (prix en euros et en dinars, textes en 3 langues, jours du programme avec coordonnées, galerie, publié / brouillon, mise en avant). Un circuit qui a des réservations ne peut pas être supprimé : on le repasse en brouillon.
 - Réservations : recherche, filtres (statut, circuit, dates), changement de statut, export CSV (UTF-8 avec BOM pour Excel) avec les mêmes filtres.
 - Demandes sur-mesure et messages : traité / non traité, réponse enregistrée et envoyée par email.
 - Utilisateurs : changement de rôle. On ne peut pas retirer son propre rôle d’administrateur.
@@ -329,7 +336,7 @@ messages/              chaînes d’interface zh / fr / en
 prisma/                schéma, migrations/ ; seed.ts (aiguillage), seed-content.ts, seed-demo.ts, seed-data/
 docker-compose.yml     PostgreSQL 18 local (port 5433) ; docker/postgres-init crée jasmin_test
 scripts/               create-admin.ts (npm run admin:create), test-db.ts (npm run db:test:reset), build-e2e.ts, load-env.ts
-tests/                 unit/ (Vitest), e2e/ (Playwright), support/ (simulateur Konnect, aides)
+tests/                 unit/ (Vitest, dont l’éditeur du back-office), e2e/ (Playwright), support/ (simulateur Konnect, aides)
 .github/workflows/     ci.yml (lint, types, tests, build, parcours)
 instrumentation.ts     contrôle de la configuration au démarrage du serveur ; Sentry côté serveur (si SENTRY_DSN)
 instrumentation-client.ts  Sentry dans le navigateur (si SENTRY_DSN)
@@ -372,6 +379,7 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 - Parcours complet de réservation testé dans un navigateur réel (Edge piloté par Playwright) : prix identique entre le widget et le serveur, retour au récapitulatif après connexion, CGV obligatoires, paiement simulé, confirmation, email Ethereal.
 - 42 scénarios fonctionnels : inscription et validation, favoris, profil, sur-mesure en 5 étapes, contact, règles d’annulation, refus d’accès admin et CSV pour un client, pages admin, filtres et export CSV, changement de statut, édition et dépublication d’un circuit, protection contre la suppression, réponses aux messages.
 - Connexion, inscription, mot de passe oublié et nouveau mot de passe à 375, 1024 et 1920 px, en français, chinois et anglais : 18 vérifications (ordre de tabulation, focus visible, œil, erreurs sous les champs, bouton de démonstration, robustesse, CGV, inscription, envoi du lien, email Ethereal, nouveau mot de passe, lien refusé à la deuxième utilisation, même réponse pour une adresse inconnue).
+- Éditeur du back-office, après fusion avec la sécurité (double authentification, audit) : `npm run build`, 74 tests unitaires et 16 parcours Playwright (Edge) au vert. Trois parcours de sauvegarde complets (`tests/e2e/editor.spec.ts`) : article (brouillon à Ctrl+S, badges de langue, publication refusée tant qu’une langue est vide, photo choisie dans la galerie, rendu public du markdown, langue vidée = enregistrement bloqué, garde de sortie, suppression), expérience (création publiée, modification, suppression), circuit (textes en 3 langues, jour du programme, photo, prix en dinars, modification, suppression).
 - Audit des photos (une photo, un seul endroit) : 27 pages (le sitemap plus la connexion et l’inscription, qui n’ont plus de photo), 127 photos, aucune répétition.
 - Toutes les pages publiques dans les 3 langues à 375, 768, 1280 et 1920 px : code HTTP, absence de défilement horizontal, `alt` sur toutes les images, aucune image cassée, un seul `h1` par page, aucune erreur console.
 
@@ -386,6 +394,7 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 - La CI GitHub Actions n’a pas encore tourné sur GitHub (dépôt pas encore poussé) : ses commandes ont été lancées en local et le YAML validé.
 - Prisma refuse `prisma migrate reset` lancé par un assistant IA ; pour repartir d’une base vide en local, le lancer soi-même ou `docker compose down -v` puis `npm run db:up`.
 - L’interface d’administration n’existe qu’en français.
+- Éditeur : l’avertissement « modifications non enregistrées » couvre la fermeture de l’onglet, le rechargement et les liens internes ; le bouton Précédent du navigateur n’est pas intercepté. Pas de téléversement de photos (photothèque seulement).
 - La promotion d’un utilisateur au rôle administrateur prend effet à sa prochaine connexion (le retrait est immédiat).
 - Les tuiles OpenStreetMap affichent les noms de lieux dans leur langue locale.
 - L’expiration des sessions (12 heures, 4 heures pour un administrateur) est vérifiée par des tests unitaires avec une fausse horloge, pas dans un navigateur.

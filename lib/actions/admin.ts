@@ -46,6 +46,13 @@ async function slugTaken(model: "tour" | "experience" | "article", slug: string,
   return Boolean(found);
 }
 
+/** Live uniqueness check for the slug field (debounced on the client; the save action checks again). */
+export async function isSlugAvailable(model: "tour" | "experience" | "article", slug: string, id?: string): Promise<{ available: boolean }> {
+  await requireAdminAction();
+  if (!["tour", "experience", "article"].includes(model) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return { available: false };
+  return { available: !(await slugTaken(model, slug, id)) };
+}
+
 /* ---------- Tours ---------- */
 
 export async function saveTour(input: TourFormInput, id?: string): Promise<ActionResult> {

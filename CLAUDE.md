@@ -263,6 +263,13 @@ Champs `.field-soft` (blanc, bordure `#8F8170`, 48 px, focus bordure + halo bleu
 Jeton de réinitialisation signé sans table (`lib/password-reset.ts`), envoyé par `sendMail`. « Se souvenir de moi » : 30 jours,
 sinon 12 h (callback `jwt`). Ces pages sont hors sitemap (noindex).
 
+## Éditeur du back-office
+Circuits, expériences et articles partagent `components/admin/editor/` : onglets de langue (`lang.tsx`, un seul onglet,
+panneaux `hidden` et non démontés), `ImageField` (galerie de la photothèque, photos utilisées grisées via `lib/photo-usage.ts`),
+`RichTextEditor` (markdown restreint, `lib/markdown.ts`), `SlugField`, `EditorBar` (barre collante en haut, Ctrl+S, garde de sortie).
+Un brouillon peut être incomplet ; `published: true` exige toutes les langues (`draftable` dans `lib/admin-validators.ts`, client et
+serveur). Fond `/admin` : `html.admin-root` (crème uni, sans motif). Tests : `npm test` (vitest, fichiers sans JSX seulement).
+
 ## Qualité
 - Responsive : 375, 768, 1280, 1920 px
 - Accessibilité : contrastes AA, focus visible, alt sur toutes les images, navigation au clavier

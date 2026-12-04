@@ -398,6 +398,30 @@
     padding: 0.08em 0.1em 0 0;
     color: var(--color-earth);
   }
+  .prose-editorial h2 {
+    margin-top: 2em;
+    margin-bottom: 0.6em;
+    font-size: 1.75rem;
+  }
+  .prose-editorial h3 {
+    margin-top: 1.6em;
+    margin-bottom: 0.5em;
+    font-size: 1.4rem;
+  }
+  .prose-editorial ul,
+  .prose-editorial ol {
+    margin-top: 1.25em;
+    padding-left: 1.4em;
+  }
+  .prose-editorial ul {
+    list-style: disc;
+  }
+  .prose-editorial ol {
+    list-style: decimal;
+  }
+  .prose-editorial li + li {
+    margin-top: 0.4em;
+  }
   :lang(zh) .prose-editorial p:first-of-type::first-letter {
     font-size: 1em;
     float: none;
@@ -888,4 +912,14 @@ body {
     font-size: 4rem;
     word-break: keep-all;
   }
+}
+
+/* ---------- Back-office: one plain cream ground, no pattern ---------- */
+html.admin-root {
+  --color-sand: #faf5ea;
+}
+html.admin-root,
+html.admin-root body {
+  background: var(--color-sand);
+  background-image: none;
 }
