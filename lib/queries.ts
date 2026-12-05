@@ -1,47 +1,48 @@
 import "server-only";
 import { cache } from "react";
-import type { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 
-export type TourFilters = {
-  region?: string;
-  theme?: string;
-  duration?: string; // short | medium | long
-  budget?: string; // low | mid | high
-  sort?: string; // featured | price-asc | price-desc | duration
-};
+/** Columns a tour card needs (the long texts stay in the database). */
+const TOUR_CARD = {
+  id: true,
+  slug: true,
+  region: true,
+  theme: true,
+  durationDays: true,
+  priceEur: true,
+  featured: true,
+  sortOrder: true,
+  heroImage: true,
+  titleZh: true,
+  titleFr: true,
+  titleEn: true,
+  subtitleZh: true,
+  subtitleFr: true,
+  subtitleEn: true,
+} as const;
+
+const FIRST_IMAGES = { orderBy: { sortOrder: "asc" }, select: { url: true } } as const;
 
 export function getFeaturedTours() {
   return prisma.tour.findMany({
     where: { published: true, featured: true },
     orderBy: { sortOrder: "asc" },
-    include: { images: { orderBy: { sortOrder: "asc" }, select: { url: true } } },
+    select: { ...TOUR_CARD, images: FIRST_IMAGES },
     take: 3,
   });
 }
 
-export function getTours(filters: TourFilters) {
-  const where: Prisma.TourWhereInput = { published: true };
-  // A region also lists the grand tour that crosses all three.
-  if (filters.region) where.region = { in: [filters.region, "TROIS"] };
-  if (filters.theme) where.theme = filters.theme;
-  if (filters.duration === "short") where.durationDays = { lte: 6 };
-  if (filters.duration === "medium") where.durationDays = { gte: 7, lte: 8 };
-  if (filters.duration === "long") where.durationDays = { gte: 9 };
-  if (filters.budget === "low") where.priceEur = { lt: 3500 };
-  if (filters.budget === "mid") where.priceEur = { gte: 3500, lte: 6000 };
-  if (filters.budget === "high") where.priceEur = { gt: 6000 };
+/** Every published tour, for the catalogue (filtering and sorting happen in the browser). */
+export function getCatalogueTours() {
+  return prisma.tour.findMany({ where: { published: true }, orderBy: [{ featured: "desc" }, { sortOrder: "asc" }], select: TOUR_CARD });
+}
 
-  const orderBy: Prisma.TourOrderByWithRelationInput[] =
-    filters.sort === "price-asc"
-      ? [{ priceEur: "asc" }]
-      : filters.sort === "price-desc"
-        ? [{ priceEur: "desc" }]
-        : filters.sort === "duration"
-          ? [{ durationDays: "asc" }]
-          : [{ featured: "desc" }, { sortOrder: "asc" }];
+export async function getPublishedTourSlugs() {
+  return (await prisma.tour.findMany({ where: { published: true }, select: { slug: true } })).map((t) => t.slug);
+}
 
-  return prisma.tour.findMany({ where, orderBy });
+export async function getPublishedArticleSlugs() {
+  return (await prisma.article.findMany({ where: { published: true }, select: { slug: true } })).map((a) => a.slug);
 }
 
 /** Cached per request: generateMetadata and the page share one query. */
@@ -64,7 +65,7 @@ export async function getOtherTours(current: { id: string; region: string; sortO
   const all = await prisma.tour.findMany({
     where: { published: true, id: { not: current.id } },
     orderBy: { sortOrder: "asc" },
-    include: { images: { orderBy: { sortOrder: "asc" }, select: { url: true } } },
+    select: { ...TOUR_CARD, images: FIRST_IMAGES },
   });
   const near = (r: string) => r === current.region || r === "TROIS" || current.region === "TROIS";
   const after = (o: number) => (o - current.sortOrder + all.length + 1) % (all.length + 1);
@@ -75,14 +76,25 @@ export function getExperiences(region?: string) {
   return prisma.experience.findMany({ where: { published: true, ...(region ? { region } : {}) }, orderBy: { sortOrder: "asc" } });
 }
 
+/** The journal list shows titles, excerpts and covers: the articles' bodies are not loaded. */
 export function getArticles() {
-  return prisma.article.findMany({ where: { published: true }, orderBy: { publishedAt: "desc" } });
+  return prisma.article.findMany({
+    where: { published: true },
+    orderBy: { publishedAt: "desc" },
+    select: {
+      id: true,
+      slug: true,
+      author: true,
+      publishedAt: true,
+      coverImage: true,
+      titleZh: true,
+      titleFr: true,
+      titleEn: true,
+      excerptZh: true,
+      excerptFr: true,
+      excerptEn: true,
+    },
+  });
 }
 
 export const getArticleBySlug = cache((slug: string) => prisma.article.findFirst({ where: { slug, published: true } }));
-
-export async function isInWishlist(userId: string | undefined, tourId: string) {
-  if (!userId) return false;
-  const row = await prisma.wishlist.findUnique({ where: { userId_tourId: { userId, tourId } } });
-  return Boolean(row);
-}

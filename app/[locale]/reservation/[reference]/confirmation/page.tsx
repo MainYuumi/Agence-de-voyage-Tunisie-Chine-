@@ -10,6 +10,9 @@ import { addDays, formatCny, formatDate, formatEur, pad2 } from "@/lib/format";
 import { tr } from "@/lib/localized";
 import { buildMetadata } from "@/lib/site";
 
+// Personal page: depends on the visitor's session, so never built ahead or cached.
+export const dynamic = "force-dynamic";
+
 type Props = { params: Promise<{ locale: string; reference: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

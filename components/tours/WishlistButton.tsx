@@ -1,16 +1,29 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Heart } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter, usePathname } from "@/i18n/navigation";
+import { useVisitor } from "@/components/layout/VisitorProvider";
+import { getWishlistState } from "@/lib/actions/prefill";
 import { toggleWishlist } from "@/lib/actions/wishlist";
 
-export function WishlistButton({ tourId, initial, signedIn }: { tourId: string; initial: boolean; signedIn: boolean }) {
+export function WishlistButton({ tourId }: { tourId: string }) {
   const t = useTranslations("tour");
   const router = useRouter();
   const pathname = usePathname();
-  const [saved, setSaved] = useState(initial);
+  const visitor = useVisitor();
+  const signedIn = Boolean(visitor);
+  const [saved, setSaved] = useState(false);
+  // The tour page is cached for everyone: whether this visitor saved it is read once the session is known.
+  useEffect(() => {
+    if (!visitor) return setSaved(false);
+    let live = true;
+    getWishlistState(tourId).then((s) => live && setSaved(s));
+    return () => {
+      live = false;
+    };
+  }, [visitor?.id, tourId]); // eslint-disable-line react-hooks/exhaustive-deps
   const [pending, startTransition] = useTransition();
 
   const onClick = () => {

@@ -11,6 +11,9 @@ import { tr } from "@/lib/localized";
 import { buildMetadata, localePath } from "@/lib/site";
 import { bookingRequestSchema } from "@/lib/validators";
 
+// Personal page: depends on the visitor's session, so never built ahead or cached.
+export const dynamic = "force-dynamic";
+
 type Props = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;

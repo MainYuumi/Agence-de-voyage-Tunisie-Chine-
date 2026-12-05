@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowDown, Check, Minus } from "lucide-react";
-import { auth } from "@/auth";
 import { Link } from "@/i18n/navigation";
 import { BookingWidget } from "@/components/tours/BookingWidget";
 import { ProgrammeAccordion } from "@/components/tours/ProgrammeAccordion";
@@ -15,10 +14,20 @@ import { RichText } from "@/components/ui/RichText";
 import { addDays, formatEur, pad2, splitLines, toDateInput, todayUtc } from "@/lib/format";
 import { photoSrc, pickUnused, resolvePhoto } from "@/lib/images";
 import { pick, tr } from "@/lib/localized";
-import { getOtherTours, getTourBySlug, isInWishlist } from "@/lib/queries";
+import { getOtherTours, getPublishedTourSlugs, getTourBySlug } from "@/lib/queries";
+import { routing } from "@/i18n/routing";
 import { SITE_URL, buildMetadata, localePath, jsonLdString } from "@/lib/site";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
+
+/** The earliest bookable date moves with the calendar: rebuilt at least once an hour (and when the admin saves). */
+export const revalidate = 3600;
+
+/** Every published tour in every language is built ahead; a tour published later is built on its first visit. */
+export async function generateStaticParams() {
+  const slugs = await getPublishedTourSlugs();
+  return routing.locales.flatMap((locale) => slugs.map((slug) => ({ locale, slug })));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -35,16 +44,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function TourPage({ params }: Props) {
   const { locale, slug } = await params;
+  setRequestLocale(locale);
   const tour = await getTourBySlug(slug);
   if (!tour) notFound();
 
-  const session = await auth();
-  const [t, c, regions, themes, saved, others] = await Promise.all([
+  const [t, c, regions, themes, others] = await Promise.all([
     getTranslations({ locale, namespace: "tour" }),
     getTranslations({ locale, namespace: "common" }),
     getTranslations({ locale, namespace: "regions" }),
     getTranslations({ locale, namespace: "themes" }),
-    isInWishlist(session?.user?.id, tour.id),
     getOtherTours(tour),
   ]);
 
@@ -109,7 +117,7 @@ export default async function TourPage({ params }: Props) {
             </div>
             <div className="col-span-2 flex items-end justify-between gap-4">
               <Price amount={tour.priceEur} locale={locale} />
-              <WishlistButton tourId={tour.id} initial={saved} signedIn={Boolean(session?.user)} />
+              <WishlistButton tourId={tour.id} />
             </div>
           </dl>
         </div>

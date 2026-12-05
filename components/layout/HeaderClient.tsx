@@ -6,15 +6,16 @@ import { Menu, X } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Decor } from "@/components/sbs/JasminePhotos";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { useVisitor } from "./VisitorProvider";
 
 type Props = {
   locale: string;
   links: { href: string; label: string }[];
-  user: { name: string; isAdmin: boolean } | null;
   labels: Record<"account" | "signIn" | "admin" | "menu" | "close" | "language" | "primary", string>;
 };
 
-export function HeaderClient({ locale, links, user, labels }: Props) {
+export function HeaderClient({ locale, links, labels }: Props) {
+  const user = useVisitor() ?? null;
   const zh = locale === "zh";
   const pathname = usePathname();
   const [open, setOpen] = useState(false);

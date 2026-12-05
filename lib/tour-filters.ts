@@ -1,0 +1,65 @@
+import { REGIONS, THEMES } from "./constants";
+
+export type TourFilterValues = {
+  region?: string;
+  theme?: string;
+  duration?: string; // short | medium | long
+  budget?: string; // low | mid | high
+  sort?: string; // featured | price-asc | price-desc | duration
+};
+
+/** What the filters need to know about a tour (plain data: safe to send to the browser). */
+export type TourFacts = {
+  region: string;
+  theme: string;
+  durationDays: number;
+  priceEur: number;
+  featured: boolean;
+  sortOrder: number;
+};
+
+const DURATIONS = ["short", "medium", "long"];
+const BUDGETS = ["low", "mid", "high"];
+const SORTS = ["featured", "price-asc", "price-desc", "duration"];
+
+/** Query-string values that are not in the known lists are ignored. */
+export function parseTourFilters(params: URLSearchParams): TourFilterValues {
+  const one = (name: string, allowed: readonly string[]) => {
+    const v = params.get(name);
+    return v && allowed.includes(v) ? v : undefined;
+  };
+  return {
+    region: one("region", REGIONS),
+    theme: one("theme", THEMES),
+    duration: one("duration", DURATIONS),
+    budget: one("budget", BUDGETS),
+    sort: one("sort", SORTS),
+  };
+}
+
+function matches(t: TourFacts, f: TourFilterValues): boolean {
+  // A region also lists the grand tour that crosses all three.
+  if (f.region && t.region !== f.region && t.region !== "TROIS") return false;
+  if (f.theme && t.theme !== f.theme) return false;
+  if (f.duration === "short" && t.durationDays > 6) return false;
+  if (f.duration === "medium" && (t.durationDays < 7 || t.durationDays > 8)) return false;
+  if (f.duration === "long" && t.durationDays < 9) return false;
+  if (f.budget === "low" && t.priceEur >= 3500) return false;
+  if (f.budget === "mid" && (t.priceEur < 3500 || t.priceEur > 6000)) return false;
+  if (f.budget === "high" && t.priceEur <= 6000) return false;
+  return true;
+}
+
+/** Filtered then sorted copy of the list (same rules the catalogue always had). */
+export function filterTours<T extends TourFacts>(tours: readonly T[], f: TourFilterValues): T[] {
+  const byCatalogue = (a: T, b: T) => Number(b.featured) - Number(a.featured) || a.sortOrder - b.sortOrder;
+  const compare =
+    f.sort === "price-asc"
+      ? (a: T, b: T) => a.priceEur - b.priceEur
+      : f.sort === "price-desc"
+        ? (a: T, b: T) => b.priceEur - a.priceEur
+        : f.sort === "duration"
+          ? (a: T, b: T) => a.durationDays - b.durationDays
+          : byCatalogue;
+  return tours.filter((t) => matches(t, f)).sort(compare);
+}

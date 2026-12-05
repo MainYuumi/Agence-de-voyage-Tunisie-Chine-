@@ -54,6 +54,21 @@ Commandes à garder fonctionnelles : `npm run dev`, `npm run build`, `npx prisma
 `npm run admin:create`, `npm run lint`, `npm run typecheck`, `npm run db:up`, `npm run db:down`, `npm run db:migrate`,
 `npm run db:deploy`, `npm run db:test:reset`, `npm run test:unit`, `npm run build:e2e`, `npm run test:e2e`.
 
+## Pages publiques statiques (performance)
+- Le layout `[locale]` n'est plus `force-dynamic` : accueil, circuits (+ fiches), expériences, journal (+ articles), à propos, FAQ, contact, sur-mesure,
+  pages légales sont construites au build (`generateStaticParams` : langues, slugs publiés) et mises en cache. `revalidateSite()` (`revalidatePath("/", "layout")`)
+  dans chaque action admin les reconstruit ; `revalidate = 3600` (layout) est le filet. **Le build lit la base** : migrations et seed avant `next build`.
+- Aucune page publique ne doit appeler `auth()`, `cookies()`, `headers()` ni lire `searchParams` : elle redeviendrait dynamique (vérifier la colonne ● / ƒ de `next build`).
+  Ce qui dépend du visiteur passe par `useVisitor()` (`components/layout/VisitorProvider.tsx`, lit `/api/auth/session` dans le navigateur) et les actions
+  `getProfilePrefill` / `getWishlistState` (`lib/actions/prefill.ts`). Chaque page publique appelle `setRequestLocale(locale)`.
+- Pages personnelles (`/compte`, `/reservation`, connexion, inscription, mots de passe, vérification d'email) : `export const dynamic = "force-dynamic"` obligatoire
+  (sans lui, elles seraient prérendues avec `generateStaticParams` du layout). Un `loading.tsx` seulement sous `/compte` (jamais plus haut : 404 → 200).
+- Catalogue : toute la liste est rendue côté serveur (`getCatalogueTours`), `TourCatalogue` filtre / trie / numérote dans le navigateur avec `lib/tour-filters.ts`
+  (mêmes règles que l'ancienne requête ; test `tests/unit/tour-filters.test.ts`). Filtre = `window.history.replaceState`, pas de `searchParams`.
+- Hero sans Framer Motion (`HeroLayers`, rAF) ; lianes de la porte (`DoorVines`, ~570 images) montées après `load` par `DoorIntro`. `.reveal` n'est masqué qu'une fois
+  `html.reveal-armed` posé par `RevealProvider`, et jamais pour le premier écran. Mesures et limites : README, « Performance ».
+- Requêtes de listes : `select` des colonnes utiles seulement (`TOUR_CARD`, `getArticles`) ; index `published` + tri sur `Tour`, `Experience`, `Article`.
+
 ## Mise en production (Vercel + Neon), par phases
 Une phase = un commit, build et tests verts avant la suivante, README et CLAUDE.md à jour à chaque phase.
 1. Modes et configuration (fait). 2. PostgreSQL (Neon), enums Prisma, `prisma migrate` (fait). 3. Emails réels (SMTP Gmail,
@@ -107,7 +122,9 @@ légales (loi 2004-63, INPDP), guide de déploiement (fait).
   envoyé directement sur `/admin/2fa` (la redirection d'une action est rendue sans passer par le middleware).
 - Audit : `audit(actor, action, target?, details?)` (`lib/audit.ts`, ne lève jamais) sur toute action admin ; libellés dans
   `app/admin/(espace)/audit/page.tsx` (`ACTIONS`). Toute nouvelle action admin s'y ajoute.
-- CSP : `lib/csp.ts`, nonce par requête dans `middleware.ts` (en-tête `x-nonce` lu par le layout `[locale]` pour ses `<script>`).
+- CSP : `lib/csp.ts`, deux versions choisies par `middleware.ts`. `/admin` (rendu à chaque requête) : nonce par requête + `strict-dynamic` (Next.js lit le nonce dans l'en-tête CSP de la requête et le pose sur ses scripts).
+  Pages publiques (statiques, donc sans nonce possible) : `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com`. Ne pas remettre `headers()` / `x-nonce` dans le layout `[locale]` : ce serait
+  repasser tout le site en rendu dynamique. Le middleware ne lit la session que pour `/admin`, `/compte`, `/reservation` (`needsSession`).
   Tout nouveau domaine externe (script, image, iframe, fetch) s'ajoute à la CSP. JSON-LD : toujours `jsonLdString`.
   Autres en-têtes dans `next.config.ts`.
 - `npm audit` à 0 : `overrides` dans `package.json` (nodemailer, deepmerge-ts, effect, postcss) ; à revoir à chaque mise à jour.
@@ -185,8 +202,8 @@ Végétal : jasmin tunisien en vraies photos détourées (`public/decor/*.webp`,
 Sources Wikimedia Commons, licences et retouches dans `docs/credits.md`
 (attribution publique dans les mentions légales). Couronne dense autour de
 l'arche du hero (`JasmineWreath`, placements calculés une fois avec une graine
-fixe et arrondis, unités `cqw`), grand machmoum au pied de la fenêtre, petit
-machmoum près des boutons, `MachmoumDivider` entre deux sections et dans le pied
+fixe et arrondis, unités `cqw`), pas de machmoum dans le hero (retirés à la demande de
+l'utilisatrice), `MachmoumDivider` entre deux sections et dans le pied
 de page, `JasmineSpray` dans les coins et l'intro, une seule fleur en accent
 au bout du titre. Logo : « Jasmin Secret ✿ 茉莉秘境 » (fleur à liseré bleu ;
 à 375 px seul le nom dans l'écriture de la page reste).
@@ -316,7 +333,7 @@ serveur). Fond `/admin` : `html.admin-root` (crème uni, sans motif). Tests : `n
   (sinon les deux serveurs s’écrasent mutuellement les fichiers et le site perd ses styles).
 - Ne pas mettre de `backdrop-filter`, `filter` ou `transform` sur l’en-tête : il deviendrait
   le bloc conteneur du menu mobile fixe, qui s’écraserait à la hauteur de l’en-tête.
-- Pas de `loading.tsx` à la racine de `[locale]` : le streaming transforme les vraies 404 en 200.
+- Pas de `loading.tsx` à la racine de `[locale]` (ni sous `/reservation`, dont les pages font `notFound()`) : le streaming transforme les vraies 404 en 200. Seul `compte/loading.tsx` existe.
   Le retour visuel de navigation passe par `components/layout/NavigationProgress.tsx`.
 - Polices CJK : seul Noto Serif SC (titres, poids 400) est chargé, et seulement sur les pages
   chinoises ; le texte courant chinois utilise les polices système (une webfont coûtait 1,7 Mo par page).

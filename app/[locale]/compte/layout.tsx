@@ -5,6 +5,9 @@ import { redirect } from "@/i18n/navigation";
 import { AccountNav } from "@/components/account/AccountNav";
 import { signOutAction } from "@/lib/actions/auth";
 
+// Personal page: depends on the visitor's session, so never built ahead or cached.
+export const dynamic = "force-dynamic";
+
 type Props = { children: ReactNode; params: Promise<{ locale: string }> };
 
 export default async function AccountLayout({ children, params }: Props) {

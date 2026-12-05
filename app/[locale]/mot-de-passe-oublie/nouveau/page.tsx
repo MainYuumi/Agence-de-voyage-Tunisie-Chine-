@@ -4,6 +4,9 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { ResetPasswordForm } from "@/components/auth/AuthForm";
 import { buildMetadata } from "@/lib/site";
 
+// Personal page: depends on the visitor's session, so never built ahead or cached.
+export const dynamic = "force-dynamic";
+
 type Props = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ token?: string }>;

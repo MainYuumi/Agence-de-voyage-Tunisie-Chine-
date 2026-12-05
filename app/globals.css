@@ -361,20 +361,22 @@
     box-shadow: 0 0 0 3px rgb(163 36 59 / 0.25);
   }
 
-  /* Scroll reveal: fade + small slide, 400 ms ease-out. */
-  .reveal {
+  /* Scroll reveal: fade + small slide, 400 ms ease-out. Only armed once the script has run (RevealProvider),
+     and then only for what is still below the screen: text and images in the first screen are visible from
+     the first paint, not after the JavaScript (that delayed the largest paint by seconds on a phone). */
+  html.reveal-armed .reveal {
     opacity: 0;
     transform: translateY(14px);
     transition:
       opacity 400ms var(--ease-soft),
       transform 400ms var(--ease-soft);
   }
-  .reveal.is-visible {
+  html.reveal-armed .reveal.is-visible {
     opacity: 1;
     transform: none;
   }
   @media (prefers-reduced-motion: reduce) {
-    .reveal {
+    html.reveal-armed .reveal {
       opacity: 1;
       transform: none;
     }
@@ -514,7 +516,10 @@ html[data-intro] body {
 /* Whitewash: fine grain, uneven patches of plaster, soft shading towards the edges.
    Cut out around the doorway (half-way into the frame's band, so no seam shows). */
 .door-wall {
-  inset: -100vmax;
+  /* The wall only has to reach past the screen's edges (half the screen from the door at most): a bigger
+     one is a huge masked layer to paint, for nothing. */
+  --bleed: 60vmax;
+  inset: calc(-1 * var(--bleed));
   background-color: #fbfcfd;
   background-image:
     radial-gradient(ellipse 70% 60% at 50% 46%, rgb(255 255 255 / 0) 42%, rgb(11 61 110 / 0.09) 100%),
@@ -524,8 +529,8 @@ html[data-intro] body {
     100% 100%,
     560px 560px,
     180px 180px;
-  --hole-x: calc(100vmax + var(--door-w) * 12 / 448);
-  --hole-y: calc(100vmax + var(--door-h) * 12 / 664);
+  --hole-x: calc(var(--bleed) + var(--door-w) * 12 / 448);
+  --hole-y: calc(var(--bleed) + var(--door-h) * 12 / 664);
   --hole-w: calc(var(--door-w) * 424 / 448);
   --hole-h: calc(var(--door-h) * 652 / 664);
   -webkit-mask-image:
@@ -554,9 +559,9 @@ html[data-intro] body {
 /* The terrace floor: whitewashed too, a shade darker, with the wall's foot in shadow. */
 .door-floor {
   top: 100%;
-  left: -100vmax;
-  right: -100vmax;
-  height: 100vmax;
+  left: -60vmax;
+  right: -60vmax;
+  height: 60vmax;
   background:
     linear-gradient(rgb(11 61 110 / 0.13), rgb(11 61 110 / 0) 1.2rem),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .3 0 0 0 0 .38 .5 0 0 0 -.19'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),

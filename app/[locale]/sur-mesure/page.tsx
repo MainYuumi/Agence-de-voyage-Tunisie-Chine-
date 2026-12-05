@@ -1,7 +1,7 @@
 import { turnstileKeys } from "@/lib/env";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import { auth } from "@/auth";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Suspense } from "react";
 import { BespokeForm } from "@/components/forms/BespokeForm";
 import { COMPANY } from "@/lib/company";
 import { Photo } from "@/components/ui/Photo";
@@ -11,10 +11,10 @@ import { PHOTOS } from "@/lib/images";
 import { tr } from "@/lib/localized";
 import { buildMetadata } from "@/lib/site";
 
-type Props = {
-  params: Promise<{ locale: string }>;
-  searchParams: Promise<{ experience?: string }>;
-};
+/** The earliest date offered moves with the calendar: rebuilt at least once an hour. */
+export const revalidate = 3600;
+
+type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -22,20 +22,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildMetadata({ locale, path: "/sur-mesure", title: t("metaTitle"), description: t("metaDescription"), image: PHOTOS.sousseMedina.src });
 }
 
-export default async function BespokePage({ params, searchParams }: Props) {
+export default async function BespokePage({ params }: Props) {
   const { locale } = await params;
-  const { experience } = await searchParams;
-  const [t, home, session] = await Promise.all([
+  setRequestLocale(locale);
+  const [t, home, experiences] = await Promise.all([
     getTranslations({ locale, namespace: "bespoke" }),
     getTranslations({ locale, namespace: "home" }),
-    auth(),
+    prisma.experience.findMany({ where: { published: true }, select: { slug: true, titleZh: true, titleFr: true, titleEn: true, placeZh: true, placeFr: true, placeEn: true } }),
   ]);
-
-  const exp =
-    typeof experience === "string" && experience.length < 80
-      ? await prisma.experience.findFirst({ where: { slug: experience, published: true } })
-      : null;
-  const user = session?.user ? await prisma.user.findUnique({ where: { id: session.user.id } }) : null;
+  const labels = Object.fromEntries(experiences.map((e) => [e.slug, `${tr(e, "title", locale)} · ${tr(e, "place", locale)}`]));
 
   return (
     <div className="container-x grid gap-14 py-16 md:py-24 lg:grid-cols-12">
@@ -55,19 +50,9 @@ export default async function BespokePage({ params, searchParams }: Props) {
         ) : null}
       </div>
       <div className="lg:col-span-7 lg:col-start-6">
-        <BespokeForm
-          turnstileSiteKey={turnstileKeys().siteKey}
-          minDate={toDateInput(addDays(todayUtc(), 14))}
-          signedIn={Boolean(session?.user)}
-          defaults={{
-            name: user?.name ?? "",
-            email: user?.email ?? "",
-            phone: user?.phone ?? "",
-            wechatId: user?.wechatId ?? "",
-            guideLanguage: locale === "fr" ? "fr" : "zh",
-            message: exp ? `${tr(exp, "title", locale)} · ${tr(exp, "place", locale)}` : "",
-          }}
-        />
+        <Suspense fallback={null}>
+          <BespokeForm turnstileSiteKey={turnstileKeys().siteKey} minDate={toDateInput(addDays(todayUtc(), 14))} experiences={labels} />
+        </Suspense>
       </div>
     </div>
   );

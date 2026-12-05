@@ -1,15 +1,17 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocale, useTranslations } from "next-intl";
 import { FormField } from "@/components/ui/FormField";
 import { Turnstile, type TurnstileHandle } from "@/components/forms/Turnstile";
 import { submitContact } from "@/lib/actions/forms";
+import { useProfilePrefill } from "./useProfilePrefill";
 import { contactSchema, type ContactFormValues, type ContactInput } from "@/lib/validators";
 
-export function ContactForm({ defaults, turnstileSiteKey }: { defaults: Partial<ContactInput>; turnstileSiteKey: string }) {
+export function ContactForm({ turnstileSiteKey }: { turnstileSiteKey: string }) {
+  const profile = useProfilePrefill();
   const t = useTranslations("contact");
   const c = useTranslations("common");
   const locale = useLocale();
@@ -21,8 +23,16 @@ export function ContactForm({ defaults, turnstileSiteKey }: { defaults: Partial<
     register,
     handleSubmit,
     reset,
+    getValues,
+    setValue,
     formState: { errors },
-  } = useForm<ContactFormValues, unknown, ContactInput>({ resolver: zodResolver(contactSchema), defaultValues: defaults });
+  } = useForm<ContactFormValues, unknown, ContactInput>({ resolver: zodResolver(contactSchema), defaultValues: { name: "", email: "", wechatId: "" } });
+
+  // Signed-in visitors get their details filled in, unless they already typed something.
+  useEffect(() => {
+    if (!profile) return;
+    for (const k of ["name", "email", "wechatId"] as const) if (!getValues(k)) setValue(k, profile[k]);
+  }, [profile, getValues, setValue]);
 
   const onSubmit = (data: ContactInput) => {
     const website = (document.getElementById("contact-website") as HTMLInputElement | null)?.value ?? "";
@@ -33,7 +43,7 @@ export function ContactForm({ defaults, turnstileSiteKey }: { defaults: Partial<
       turnstile.current?.reset();
       if (res.ok) {
         setState("sent");
-        reset({ ...defaults, subject: "", message: "" });
+        reset({ name: profile?.name ?? "", email: profile?.email ?? "", wechatId: profile?.wechatId ?? "", subject: "", message: "" });
       } else setState(res.error === "captcha" || res.error === "rateLimited" ? res.error : "error");
     });
   };

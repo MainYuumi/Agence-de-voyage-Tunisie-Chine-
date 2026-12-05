@@ -1,11 +1,9 @@
 import { turnstileKeys } from "@/lib/env";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import { auth } from "@/auth";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { RouteMap } from "@/components/map/RouteMap";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { prisma } from "@/lib/prisma";
 import { COMPANY } from "@/lib/company";
 import { buildMetadata } from "@/lib/site";
 
@@ -19,11 +17,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ContactPage({ params }: Props) {
   const { locale } = await params;
-  const [t, session] = await Promise.all([
-    getTranslations({ locale, namespace: "contact" }),
-    auth(),
-  ]);
-  const user = session?.user ? await prisma.user.findUnique({ where: { id: session.user.id } }) : null;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "contact" });
 
   return (
     <>
@@ -72,7 +67,7 @@ export default async function ContactPage({ params }: Props) {
         </div>
 
         <div className="lg:col-span-6 lg:col-start-7 lg:pt-6">
-          <ContactForm turnstileSiteKey={turnstileKeys().siteKey} defaults={{ name: user?.name ?? "", email: user?.email ?? "", wechatId: user?.wechatId ?? "" }} />
+          <ContactForm turnstileSiteKey={turnstileKeys().siteKey} />
         </div>
       </div>
 

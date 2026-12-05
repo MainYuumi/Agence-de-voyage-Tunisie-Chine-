@@ -1,29 +1,33 @@
 "use client";
 
 import { useRef } from "react";
-import { useRouter, usePathname } from "@/i18n/navigation";
 
 type Option = { value: string; label: string };
 type Field = { name: string; label: string; options: Option[]; value: string };
 
 /**
- * Plain GET form: works without JavaScript (Apply button), and with JavaScript
- * each change updates the URL immediately.
+ * Plain GET form: the Apply button still works without JavaScript (the address then carries the
+ * choice), and with JavaScript each change filters the list at once (see TourCatalogue).
  */
-export function TourFilters({ fields, labels }: { fields: Field[]; labels: { apply: string; reset: string; filters: string } }) {
-  const router = useRouter();
-  const pathname = usePathname();
+export function TourFilters({
+  fields,
+  labels,
+  onChange,
+}: {
+  fields: Field[];
+  labels: { apply: string; reset: string; filters: string };
+  onChange: (values: Record<string, string>) => void;
+}) {
   const formRef = useRef<HTMLFormElement>(null);
 
   const update = () => {
     const form = formRef.current;
     if (!form) return;
-    const params = new URLSearchParams();
+    const values: Record<string, string> = {};
     new FormData(form).forEach((v, k) => {
-      if (typeof v === "string" && v) params.set(k, v);
+      if (typeof v === "string" && v) values[k] = v;
     });
-    const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    onChange(values);
   };
 
   const hasFilters = fields.some((f) => f.name !== "sort" && f.value);
@@ -35,7 +39,7 @@ export function TourFilters({ fields, labels }: { fields: Field[]; labels: { app
           <label htmlFor={`filter-${f.name}`} className="field-label">
             {f.label}
           </label>
-          <select id={`filter-${f.name}`} name={f.name} defaultValue={f.value} onChange={update} className="field">
+          <select id={`filter-${f.name}`} name={f.name} value={f.value} onChange={update} className="field">
             {f.options.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
@@ -55,9 +59,8 @@ export function TourFilters({ fields, labels }: { fields: Field[]; labels: { app
             type="button"
             className="link-line text-sm"
             onClick={() => {
-              formRef.current?.reset();
               formRef.current?.querySelectorAll("select").forEach((s) => (s.value = ""));
-              router.replace(pathname, { scroll: false });
+              onChange({});
             }}
           >
             {labels.reset}

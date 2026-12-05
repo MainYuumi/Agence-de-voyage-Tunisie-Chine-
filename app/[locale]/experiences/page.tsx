@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Photo } from "@/components/ui/Photo";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -20,6 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ExperiencesPage({ params }: Props) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const [t, c, items] = await Promise.all([
     getTranslations({ locale, namespace: "experiences" }),
     getTranslations({ locale, namespace: "common" }),

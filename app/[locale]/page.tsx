@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowRight, KeyRound, Languages, MapPin } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ArchCard } from "@/components/sbs/ArchPhoto";
-import { Decor, JasmineAccent, JasmineSpray, MachmoumDivider } from "@/components/sbs/JasminePhotos";
+import { JasmineAccent, JasmineSpray, MachmoumDivider } from "@/components/sbs/JasminePhotos";
 import { ExperienceStrip } from "@/components/sbs/ExperienceStrip";
 import { HeroLayers } from "@/components/sbs/HeroLayers";
 import { CornerSprig } from "@/components/sbs/Sprigs";
@@ -81,6 +81,7 @@ function WithAccent({ text }: { text: string }) {
 
 export default async function HomePage({ params }: Props) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const [t, c, regions, tours, experiences] = await Promise.all([
     getTranslations({ locale, namespace: "home" }),
     getTranslations({ locale, namespace: "common" }),
@@ -132,9 +133,6 @@ export default async function HomePage({ params }: Props) {
           <Link href="/sur-mesure" className="btn btn-outline">
             {t("heroCtaSecondary")}
           </Link>
-          <span aria-hidden className="decor-shadow relative ml-2 hidden h-20 w-16 sm:block">
-            <Decor name="machmoum-2" loading="eager" className="absolute left-1/2 top-1/2 w-full max-w-none -translate-x-1/2 -translate-y-1/2 rotate-[8deg]" />
-          </span>
         </div>
       </HeroLayers>
 

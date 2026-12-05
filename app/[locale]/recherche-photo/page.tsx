@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PhotoSearch } from "@/components/ai/PhotoSearch";
 import { aiEnabled } from "@/lib/ai/config";
 import { PHOTOS } from "@/lib/images";
@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PhotoSearchPage({ params }: Props) {
   const { locale } = await params;
+  setRequestLocale(locale);
   if (!aiEnabled()) notFound();
   const t = await getTranslations({ locale, namespace: "photoSearch" });
 

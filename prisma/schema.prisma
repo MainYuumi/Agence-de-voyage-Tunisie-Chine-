@@ -159,6 +159,8 @@ model Tour {
   images              TourImage[]
   bookings            Booking[]
   wishlist            Wishlist[]
+
+  @@index([published, sortOrder])
 }
 
 model TourDay {
@@ -216,6 +218,8 @@ model Experience {
   sortOrder     Int      @default(0)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+
+  @@index([published, sortOrder])
 }
 
 model Booking {
@@ -339,6 +343,8 @@ model Article {
   publishedAt DateTime @default(now())
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@index([published, publishedAt])
 }
 
 model Wishlist {

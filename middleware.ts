@@ -22,20 +22,25 @@ function withCsp(res: NextResponse, csp: string): NextResponse {
   return res;
 }
 
-export default auth((req) => {
+/** Pages that need the session at the door (redirects); everything else is public and cached. */
+function needsSession(pathname: string): boolean {
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return true;
+  const bare = pathname.replace(LOCALE_PREFIX, "") || "/";
+  return PROTECTED.some((re) => re.test(bare));
+}
+
+const guarded = auth((req) => {
   const { pathname, search } = req.nextUrl;
   const session = req.auth;
 
-  // Next.js reads the nonce from the request's CSP header and puts it on its own scripts;
-  // the layouts read x-nonce for theirs.
-  const nonce = makeNonce();
-  const csp = contentSecurityPolicy(nonce, DEV, HTTPS, SENTRY_ORIGIN);
-  const headers = new Headers(req.headers);
-  headers.set("x-nonce", nonce);
-  headers.set("Content-Security-Policy", csp);
-
-  // Back office: not localized, admins only, second factor required.
+  // Back office: not localized, admins only, second factor required. Rendered per request,
+  // so its scripts carry a nonce (the layout reads x-nonce; Next.js reads the CSP header).
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    const nonce = makeNonce();
+    const csp = contentSecurityPolicy(nonce, DEV, HTTPS, SENTRY_ORIGIN);
+    const headers = new Headers(req.headers);
+    headers.set("x-nonce", nonce);
+    headers.set("Content-Security-Policy", csp);
     if (!session?.user) {
       const url = new URL("/connexion", req.nextUrl);
       url.searchParams.set("callbackUrl", pathname + search);
@@ -51,19 +56,28 @@ export default auth((req) => {
     return withCsp(NextResponse.next({ request: { headers } }), csp);
   }
 
-  const localeMatch = pathname.match(LOCALE_PREFIX);
-  const prefix = localeMatch ? localeMatch[0] : "";
-  const bare = pathname.slice(prefix.length) || "/";
-
-  if (!session?.user && PROTECTED.some((re) => re.test(bare))) {
+  // Account and booking: signed-in visitors only.
+  if (!session?.user) {
+    const prefix = pathname.match(LOCALE_PREFIX)?.[0] ?? "";
     const url = new URL(`${prefix}/connexion`, req.nextUrl);
     url.searchParams.set("callbackUrl", pathname + search);
     return NextResponse.redirect(url);
   }
+  return publicResponse(req);
+});
 
+/** Language routing and the CSP, without reading the session: public pages are served from a cache. */
+function publicResponse(req: NextRequest): NextResponse {
+  const csp = contentSecurityPolicy(null, DEV, HTTPS, SENTRY_ORIGIN);
+  const headers = new Headers(req.headers);
+  headers.set("Content-Security-Policy", csp);
   // next-intl copies the request's headers into the request it forwards.
   return withCsp(intlMiddleware(new NextRequest(req, { headers })), csp);
-});
+}
+
+export default function middleware(req: NextRequest, event: Parameters<typeof guarded>[1]) {
+  return needsSession(req.nextUrl.pathname) ? guarded(req, event) : publicResponse(req);
+}
 
 export const config = {
   // Node.js runtime: Auth.js (jose) uses APIs that the Edge runtime lacks.

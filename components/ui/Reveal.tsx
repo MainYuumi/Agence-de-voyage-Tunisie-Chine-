@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 
 /**
  * One IntersectionObserver for every `.reveal` element on the page.
- * Elements fade and slide in once, when they first enter the viewport.
+ * Elements fade and slide in once, when they first enter the viewport (those of the first screen are
+ * never hidden: see `.reveal` in globals.css).
  */
 export function RevealProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -30,6 +31,14 @@ export function RevealProvider({ children }: { children: ReactNode }) {
         else observer.observe(el);
       });
     };
+    // First screen: already visible, it must not blink out and back in once the effect is armed.
+    const root = document.documentElement;
+    if (!root.classList.contains("reveal-armed")) {
+      document.querySelectorAll<HTMLElement>(".reveal").forEach((el) => {
+        if (el.getBoundingClientRect().top < window.innerHeight * 0.92) el.classList.add("is-visible");
+      });
+      root.classList.add("reveal-armed");
+    }
     scan();
 
     const mutations = new MutationObserver(scan);

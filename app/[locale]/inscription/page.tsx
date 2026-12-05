@@ -8,6 +8,9 @@ import { SignUpForm } from "@/components/auth/AuthForm";
 import { buildMetadata } from "@/lib/site";
 import { safeCallbackUrl } from "@/lib/validators";
 
+// Personal page: depends on the visitor's session, so never built ahead or cached.
+export const dynamic = "force-dynamic";
+
 type Props = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ callbackUrl?: string }>;

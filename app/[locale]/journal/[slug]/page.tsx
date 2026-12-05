@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Photo } from "@/components/ui/Photo";
 import { formatDate } from "@/lib/format";
@@ -8,10 +8,17 @@ import { RichText } from "@/components/ui/RichText";
 import { photoSrc, resolvePhoto } from "@/lib/images";
 import { pick, tr } from "@/lib/localized";
 import { prisma } from "@/lib/prisma";
-import { getArticleBySlug } from "@/lib/queries";
+import { routing } from "@/i18n/routing";
+import { getArticleBySlug, getPublishedArticleSlugs } from "@/lib/queries";
 import { SITE_URL, buildMetadata, localePath, jsonLdString } from "@/lib/site";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
+
+/** Every published article in every language is built ahead; a new one is built on its first visit. */
+export async function generateStaticParams() {
+  const slugs = await getPublishedArticleSlugs();
+  return routing.locales.flatMap((locale) => slugs.map((slug) => ({ locale, slug })));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -35,12 +42,16 @@ function readingMinutes(text: string, locale: string) {
 
 export default async function ArticlePage({ params }: Props) {
   const { locale, slug } = await params;
+  setRequestLocale(locale);
   const article = await getArticleBySlug(slug);
   if (!article) notFound();
 
   const [t, more] = await Promise.all([
     getTranslations({ locale, namespace: "journal" }),
-    prisma.article.findMany({ where: { published: true, id: { not: article.id } }, orderBy: { publishedAt: "desc" }, take: 2 }),
+    prisma.article.findMany({ where: { published: true, id: { not: article.id } }, orderBy: { publishedAt: "desc" },
+      take: 2,
+      select: { id: true, slug: true, coverImage: true, titleZh: true, titleFr: true, titleEn: true, excerptZh: true, excerptFr: true, excerptEn: true, publishedAt: true },
+    }),
   ]);
   const body = tr(article, "body", locale);
   const cover = resolvePhoto(article.coverImage);

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { TripComposer } from "@/components/ai/TripComposer";
 import { Link } from "@/i18n/navigation";
 import { aiEnabled } from "@/lib/ai/config";
@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ComposerPage({ params }: Props) {
   const { locale } = await params;
+  setRequestLocale(locale);
   // Without AI_API_KEY the feature does not exist.
   if (!aiEnabled()) notFound();
   const [t, catalogue] = await Promise.all([getTranslations({ locale, namespace: "composer" }), loadCatalogue(locale)]);

@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
@@ -13,6 +12,7 @@ import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { Footer } from "@/components/layout/Footer";
 import { DoorIntro, INTRO_BOOT_SCRIPT } from "@/components/sbs/DoorIntro";
 import { RevealProvider } from "@/components/ui/Reveal";
+import { VisitorProvider } from "@/components/layout/VisitorProvider";
 
 const CLIENT_NAMESPACES = [
   "common",
@@ -34,13 +34,20 @@ const CLIENT_NAMESPACES = [
   "regions",
   "composer",
   "photoSearch",
+  "tours",
 ] as const;
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> };
 
-// Content comes from the database (editable in the back office) and the header
-// depends on the session, so pages are rendered per request.
-export const dynamic = "force-dynamic";
+// Public pages are built once per language and cached; saving in the back office rebuilds them
+// (revalidateSite). The header reads the session in the browser (VisitorProvider).
+// Safety net: even without a save in the back office (a seed run by hand, a database edited directly),
+// a page is rebuilt from the database at most an hour after it was last built.
+export const revalidate = 3600;
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
 
 export const viewport: Viewport = {
   themeColor: "#FBFCFD",
@@ -59,8 +66,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function LocaleLayout({ children, params }: Props) {
-  // Content-Security-Policy nonce of this request (middleware.ts).
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
@@ -77,11 +82,12 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html lang={htmlLang(locale)} className={fontVariablesFor(locale)} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="min-h-screen bg-sand text-ink">
         {/* Decides before first paint whether the door intro plays (see DoorIntro). */}
-        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
         <noscript>
           <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
         </noscript>
         <NextIntlClientProvider messages={clientMessages}>
+          <VisitorProvider>
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink focus:px-4 focus:py-3 focus:text-surface"
@@ -107,6 +113,7 @@ export default async function LocaleLayout({ children, params }: Props) {
               brand: `${meta("siteName")} · ${meta("siteNameAlt")}`,
             }}
           />
+          </VisitorProvider>
         </NextIntlClientProvider>
       </body>
     </html>

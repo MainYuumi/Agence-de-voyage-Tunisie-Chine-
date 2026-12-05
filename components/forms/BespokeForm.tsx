@@ -4,7 +4,10 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useForm, type FieldErrors, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight, Minus, Plus } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { useVisitor } from "@/components/layout/VisitorProvider";
+import { useProfilePrefill } from "./useProfilePrefill";
 import { Link } from "@/i18n/navigation";
 import { FormField } from "@/components/ui/FormField";
 import { submitBespoke } from "@/lib/actions/forms";
@@ -22,16 +25,18 @@ const STEPS: { key: "stepDates" | "stepTravelers" | "stepInterests" | "stepBudge
 ];
 
 export function BespokeForm({
-  defaults,
   minDate,
-  signedIn,
+  experiences,
   turnstileSiteKey,
 }: {
-  defaults: Partial<BespokeInput>;
   minDate: string;
-  signedIn: boolean;
+  /** Slug → "title · place" of every published experience, for the `?experience=` link. */
+  experiences: Record<string, string>;
   turnstileSiteKey: string;
 }) {
+  const signedIn = Boolean(useVisitor());
+  const profile = useProfilePrefill();
+  const experience = useSearchParams().get("experience");
   const t = useTranslations("bespoke");
   const c = useTranslations("common");
   const ti = useTranslations("interests");
@@ -59,8 +64,20 @@ export function BespokeForm({
     formState: { errors },
   } = useForm<BespokeInput>({
     resolver: zodResolver(bespokeSchema),
-    defaultValues: { flexibleDates: false, adults: 2, children: 0, interests: [], guideLanguage: "zh", ...defaults },
+    defaultValues: { flexibleDates: false, adults: 2, children: 0, interests: [], guideLanguage: locale === "fr" ? "fr" : "zh" },
   });
+
+  // Signed-in visitors get their details filled in, unless they already typed something.
+  useEffect(() => {
+    if (!profile) return;
+    for (const k of ["name", "email", "phone", "wechatId"] as const) if (!getValues(k)) setValue(k, profile[k]);
+  }, [profile, getValues, setValue]);
+
+  // Arriving from an experience ("?experience=slug"): the request starts with its name.
+  useEffect(() => {
+    const label = experience ? experiences[experience] : undefined;
+    if (label && !getValues("message")) setValue("message", label);
+  }, [experience, experiences, getValues, setValue]);
 
   // Move focus to the step title when the step changes (keyboard and screen-reader users).
   useEffect(() => {
