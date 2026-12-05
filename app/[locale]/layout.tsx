@@ -31,6 +31,9 @@ const CLIENT_NAMESPACES = [
   "errors",
   "validation",
   "status",
+  "regions",
+  "composer",
+  "photoSearch",
 ] as const;
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> };

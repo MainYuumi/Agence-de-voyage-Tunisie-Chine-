@@ -4,8 +4,8 @@ import { after } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { notifyContactMessage, notifyCustomRequest } from "@/lib/notifications";
-import { clientIp, FORM_LIMIT, isRateLimited, recordHit } from "@/lib/rate-limit";
-import { verifyTurnstile } from "@/lib/turnstile";
+import { guard } from "@/lib/form-guard";
+import { recordHit } from "@/lib/rate-limit";
 import { LOCALES } from "@/lib/constants";
 import { bespokeSchema, contactSchema, type BespokeInput, type ContactInput } from "@/lib/validators";
 
@@ -16,14 +16,6 @@ type Result = { ok: boolean; error?: "invalid" | "captcha" | "rateLimited"; fiel
 type Guarded = { website?: string; turnstileToken?: string };
 
 const asLocale = (l: string) => ((LOCALES as readonly string[]).includes(l) ? l : "zh");
-
-/** Turnstile, then 3 messages per hour and per IP. Returns the IP to count the message against. */
-async function guard(scope: string, token: string | undefined): Promise<{ ip: string } | { error: "captcha" | "rateLimited" }> {
-  const ip = await clientIp();
-  if (!(await verifyTurnstile(token, ip))) return { error: "captcha" };
-  if (await isRateLimited({ scope, ...FORM_LIMIT }, ip)) return { error: "rateLimited" };
-  return { ip };
-}
 
 function invalid(issues: { path: PropertyKey[]; message: string }[]): Result {
   const fieldErrors: Record<string, string> = {};

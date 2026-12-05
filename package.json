@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",
+    "@pdf-lib/fontkit": "^1.1.1",
     "@prisma/client": "^6.19.3",
     "@sentry/nextjs": "^11.23.0",
     "bcryptjs": "^3.0.3",
@@ -38,6 +39,7 @@
     "next-auth": "5.0.0-beta.32",
     "next-intl": "^4.16.0",
     "nodemailer": "^10.6.3",
+    "pdf-lib": "^1.17.1",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -45,6 +47,7 @@
     "react-leaflet": "^5.0.0",
     "recharts": "^2.15.4",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

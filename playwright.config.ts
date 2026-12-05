@@ -30,6 +30,9 @@ const serverEnv = {
   SENTRY_DSN: "",
   KONNECT_API_KEY: "",
   KONNECT_WALLET_ID: "",
+  // Local stand-in for the AI provider (lib/ai/fake.ts). The Konnect server below has none: the features are hidden there.
+  AI_PROVIDER: "fake",
+  AI_API_KEY: "",
 };
 
 export default defineConfig({
@@ -68,6 +71,8 @@ export default defineConfig({
         KONNECT_WALLET_ID: "e2e-konnect-wallet",
         KONNECT_MODE: "sandbox",
         KONNECT_API_URL: `${MOCK_URL}/api/v2`,
+        // No AI there: composer and photo search must be hidden.
+        AI_PROVIDER: "",
       },
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

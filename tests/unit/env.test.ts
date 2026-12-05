@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { aiEnabled, aiSettings } from "@/lib/ai/config";
 import { checkEnv, konnectSettings } from "@/lib/env";
 
 /** A complete production configuration outside demo mode. */
@@ -62,5 +63,24 @@ describe("validation des variables d'environnement", () => {
     expect(konnectSettings(env({ KONNECT_API_KEY: "k", KONNECT_WALLET_ID: "w" }))?.apiUrl).toBe("https://api.sandbox.konnect.network/api/v2");
     expect(konnectSettings(env({ KONNECT_API_KEY: "k", KONNECT_WALLET_ID: "w", KONNECT_MODE: "production" }))?.apiUrl).toBe("https://api.konnect.network/api/v2");
     expect(konnectSettings(env({}))).toBeNull();
+  });
+});
+
+describe("IA générative (lib/ai)", () => {
+  it("facultative : sans AI_API_KEY, aucune erreur et les fonctions sont masquées", () => {
+    expect(names(prod)).toEqual([]);
+    expect(aiEnabled({} as unknown as NodeJS.ProcessEnv)).toBe(false);
+    expect(aiSettings({ AI_PROVIDER: "anthropic" } as unknown as NodeJS.ProcessEnv)).toBeNull();
+  });
+  it("fournisseur, modèle et adresse par défaut", () => {
+    expect(aiSettings({ AI_API_KEY: "k" } as unknown as NodeJS.ProcessEnv)).toEqual({ provider: "anthropic", apiKey: "k", model: "claude-sonnet-5-5", baseUrl: "https://api.anthropic.com" });
+    expect(aiSettings({ AI_PROVIDER: "openai", AI_API_KEY: "k", AI_BASE_URL: "https://llm.example/v1/" } as unknown as NodeJS.ProcessEnv)).toMatchObject({ provider: "openai", model: "gpt-4o-mini", baseUrl: "https://llm.example/v1" });
+    expect(aiEnabled({ AI_PROVIDER: "fake" } as unknown as NodeJS.ProcessEnv)).toBe(true);
+  });
+  it("valeurs refusées : fournisseur inconnu, faux fournisseur en production hors démo, adresse non https", () => {
+    expect(names({ ...prod, AI_PROVIDER: "gemini" })).toContain("AI_PROVIDER");
+    expect(names({ ...prod, AI_PROVIDER: "fake" })).toContain("AI_PROVIDER");
+    expect(names({ ...prod, AI_API_KEY: "k", AI_BASE_URL: "http://llm.example" })).toContain("AI_BASE_URL");
+    expect(names({ ...prod, AI_API_KEY: "k", AI_PROVIDER: "openai", AI_BASE_URL: "https://llm.example/v1" })).toEqual([]);
   });
 });

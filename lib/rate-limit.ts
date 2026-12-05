@@ -39,6 +39,9 @@ export const SIGNUP_LIMIT = { scope: "signup:ip", max: 5, windowMs: 60 * MIN } a
 /** Password-reset or verification emails: per IP and per address. */
 export const MAIL_IP_LIMIT = { scope: "account-mail:ip", max: 5, windowMs: 60 * MIN } as const;
 export const MAIL_ADDRESS_LIMIT = { scope: "account-mail:address", max: 3, windowMs: 60 * MIN } as const;
+/** AI features (trip composer, photo search): 10 calls to the provider per visitor (IP fingerprint) and per hour, each. */
+export const AI_COMPOSE_LIMIT = { scope: "ai:compose", max: 10, windowMs: 60 * MIN } as const;
+export const AI_PHOTO_LIMIT = { scope: "ai:photo", max: 10, windowMs: 60 * MIN } as const;
 /** Wrong second-factor codes per admin account. */
 export const MFA_FAIL_LIMIT = { scope: "mfa:fail", max: 5, windowMs: 15 * MIN } as const;
 

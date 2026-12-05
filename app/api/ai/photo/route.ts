@@ -1,0 +1,87 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { aiEnabled } from "@/lib/ai/config";
+import { MAX_PHOTO_BYTES, PHOTO_SYSTEM, matchTours, parsePhotoGuess, photoUserPrompt, prepareImage } from "@/lib/ai/photo";
+import { getProvider } from "@/lib/ai/provider";
+import { PHOTOS, photoSrc, resolvePhoto } from "@/lib/images";
+import { LOCALES } from "@/lib/constants";
+import { pick, tr } from "@/lib/localized";
+import { prisma } from "@/lib/prisma";
+import { AI_PHOTO_LIMIT, clientIp, isRateLimited, recordHit } from "@/lib/rate-limit";
+
+/**
+ * Search by photo. The upload is read into memory, checked, shrunk and sent to the provider; it is never written
+ * anywhere. Answers `{ ok: false, error }` with a short code the page translates.
+ */
+const fail = (error: string, status = 400) => NextResponse.json({ ok: false, error }, { status });
+
+export async function POST(req: NextRequest) {
+  const provider = aiEnabled() ? getProvider() : null;
+  if (!provider) return fail("unavailable", 404);
+
+  // Declared size first (the body is not read at all when it is far too big); the file itself is measured below.
+  const declared = Number(req.headers.get("content-length") ?? 0);
+  if (declared > MAX_PHOTO_BYTES + 64 * 1024) return fail("tooLarge", 413);
+
+  const ip = await clientIp();
+  if (await isRateLimited(AI_PHOTO_LIMIT, ip)) return fail("rateLimited", 429);
+
+  let form: FormData;
+  try {
+    form = await req.formData();
+  } catch {
+    return fail("type");
+  }
+  const file = form.get("photo");
+  if (!(file instanceof File) || file.size === 0) return fail("type");
+  if (file.size > MAX_PHOTO_BYTES) return fail("tooLarge", 413);
+  const rawLocale = String(form.get("locale") ?? "");
+  const locale = (LOCALES as readonly string[]).includes(rawLocale) ? rawLocale : "zh";
+
+  const image = await prepareImage(Buffer.from(await file.arrayBuffer()));
+  if (!image) return fail("type");
+
+  await recordHit(AI_PHOTO_LIMIT.scope, ip);
+  let guess;
+  try {
+    guess = parsePhotoGuess(await provider.complete({ system: PHOTO_SYSTEM, user: photoUserPrompt(), image }));
+  } catch (err) {
+    console.error(JSON.stringify({ event: "ai.photo.failed", message: err instanceof Error ? err.message : String(err) }));
+    return fail("unavailable", 502);
+  }
+  if (!guess) return fail("unclear", 502);
+
+  const tours = await prisma.tour.findMany({
+    where: { published: true },
+    orderBy: { sortOrder: "asc" },
+    include: { images: { select: { url: true } } },
+  });
+  const matched = matchTours(
+    guess,
+    tours.map((t) => ({ slug: t.slug, theme: t.theme, photoSrcs: [t.heroImage, ...t.images.map((i) => i.url)].map(photoSrc) })),
+  );
+  const bySlug = new Map(tours.map((t) => [t.slug, t]));
+
+  return NextResponse.json({
+    ok: true,
+    placeType: guess.placeType,
+    // Probable places: the library's own names, never a certainty.
+    places: [...new Map(guess.matches.map((m) => [PHOTOS[m.id].place.en, { name: pick(PHOTOS[m.id].place, locale), confidence: m.confidence }])).values()],
+    tours: matched.flatMap(({ slug, reason }) => {
+      const t = bySlug.get(slug);
+      if (!t) return [];
+      const known = resolvePhoto(t.heroImage);
+      return [
+        {
+          slug,
+          reason,
+          title: tr(t, "title", locale),
+          subtitle: tr(t, "subtitle", locale),
+          region: t.region,
+          days: t.durationDays,
+          priceEur: t.priceEur,
+          photo: { src: photoSrc(t.heroImage), alt: known ? pick(known.alt, locale) : tr(t, "title", locale) },
+        },
+      ];
+    }),
+  });
+}

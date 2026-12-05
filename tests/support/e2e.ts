@@ -43,7 +43,7 @@ export async function signIn(page: Page, email: string, password: string, path =
   return (await alert.allTextContents()).join(" ").trim();
 }
 
-export type OutboxMail = { to: string; subject: string; text: string; html: string; replyTo: string; from: string };
+export type OutboxMail = { to: string; subject: string; text: string; html: string; replyTo: string; from: string; attachments?: { filename: string; contentType: string; bytes: number }[] };
 
 /** Emails written by the servers (MAIL_OUTBOX) that match, oldest first; waits for at least `count`. */
 export async function mails(match: (m: OutboxMail) => boolean, count = 1): Promise<OutboxMail[]> {

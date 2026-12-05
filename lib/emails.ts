@@ -408,3 +408,28 @@ export function agencyBookingEmail(input: {
     message: input.notes,
   });
 }
+
+const CARNET_MAIL = {
+  subject: { zh: "您的旅行手册", fr: "Votre carnet de voyage", en: "Your travel notebook" },
+  body: {
+    zh: (name: string, tour: string) => `${name}，您好：随信附上「${tour}」的旅行手册（PDF），包含逐日行程与实用信息。如有任何问题，直接回复本邮件即可。`,
+    fr: (name: string, tour: string) => `Bonjour ${name}, vous trouverez en pièce jointe le carnet de voyage de « ${tour} » (PDF) : le programme jour par jour et les informations pratiques. Pour toute question, répondez simplement à cet email.`,
+    en: (name: string, tour: string) => `Hello ${name}, please find attached the travel notebook for “${tour}” (PDF): the day-by-day programme and practical information. For any question, simply reply to this email.`,
+  },
+} as const;
+
+/** The travel notebook, sent to the client once the administrator has read it (lib/actions/carnet.ts). */
+export function carnetEmail(input: { locale: string; to: string; name: string; tour: string; filename: string; pdf: Buffer }): MailInput {
+  const l = input.locale;
+  const subject = pickL(CARNET_MAIL.subject, l);
+  const body = pickL(CARNET_MAIL.body, l)(input.name, input.tour);
+  return {
+    to: input.to,
+    subject: `${subject} · ${input.tour}`,
+    text: `${subject}
+
+${body}`,
+    html: layout(l, subject, paragraph(body)),
+    attachments: [{ filename: input.filename, content: input.pdf, contentType: "application/pdf" }],
+  };
+}

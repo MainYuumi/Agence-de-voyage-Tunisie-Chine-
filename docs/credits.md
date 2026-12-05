@@ -111,3 +111,13 @@ Les autres photos du Sud sont celles d'Unsplash (licence Unsplash, crédit sous 
 Règle du site : une photo n'illustre qu'une seule chose. Elle appartient soit à un circuit (couverture
 ou galerie), soit à une expérience, soit à un article, soit à une seule section de page (accueil, agence,
 sur-mesure, page 404…). Elle ne réapparaît qu'en vignette de ce même circuit, expérience ou article.
+
+## Police du carnet de voyage (`assets/fonts/`)
+
+`NotoSansSC-Regular-subset.ttf` sert à écrire les carnets de voyage en PDF (`lib/carnet.ts`) dans les trois langues avec une seule police.
+Source : Noto Sans SC (variable, [google/fonts](https://github.com/google/fonts/tree/main/ofl/notosanssc)), © 2014-2021 Adobe, SIL Open Font
+License 1.1. Fichier modifié : instance du poids 400, réduite au latin, à la ponctuation et aux 6 763 caractères de la norme GB 2312, sans les
+tables de substitution et de positionnement (GSUB, GPOS : avec elles, la bibliothèque de mise en page remplaçait les chiffres par des chiffres
+pleine chasse dans un texte latin). Le fichier reste sous SIL OFL 1.1 ; il n'est pas vendu seul. Réalisé avec fontTools (`fontTools.varLib.instancer`
+puis `fontTools.subset`).
+

@@ -39,6 +39,7 @@ installation, contenus vérifiés, limites). Aucune modification n'est terminée
 - Recharts (graphiques du tableau de bord admin)
 - Framer Motion (animations de la direction artistique Sidi Bou Saïd)
 - Emails : Nodemailer, SMTP Gmail (`SMTP_*`, `AGENCY_INBOX`) ; Ethereal seulement en mode démo sans `SMTP_USER`
+- IA générative (facultative) : fournisseur configurable (Anthropic par défaut, OpenAI), `AI_API_KEY` ; `pdf-lib` + `sharp`
 - Anti-spam : Cloudflare Turnstile (`TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`, clés de test si vides)
 
 Commandes à garder fonctionnelles : `npm run dev`, `npm run build`, `npx prisma db seed`, `npm run db:seed:prod`,
@@ -115,13 +116,33 @@ légales (loi 2004-63, INPDP), guide de déploiement (fait).
   Confirmation unique : `markBookingPaid` (updateMany conditionnel `PENDING` → `CONFIRMED`, emails seulement si gagné).
   La page `paiement?retour=1` revérifie aussi auprès de Konnect. `KONNECT_API_URL` : tests seulement (simulateur local).
 
+## IA générative (composeur, recherche par photo, carnet)
+Pas de chatbot. L'IA ne fait que **comprendre** (critères structurés, ou lieu probable d'une photo) : jamais de lieu ni de prix inventé.
+- Configuration : `lib/ai/config.ts` (`aiSettings()` / `aiEnabled()`), variables `AI_PROVIDER` (`anthropic` | `openai` | `fake`), `AI_API_KEY`,
+  `AI_MODEL`, `AI_BASE_URL` (validées dans `lib/env.ts`, documentées dans `.env.example`). **Sans `AI_API_KEY` tout est masqué** : lien d'en-tête,
+  section d'accueil, sitemap, `/composer`, `/recherche-photo` et `/api/ai/photo` en 404. `fake` (`lib/ai/fake.ts`) : tests et démo, refusé en
+  production hors mode démo. Fournisseurs : `lib/ai/provider.ts` (interface `AiProvider`, `getProvider()`), erreurs journalisées sans contenu.
+- Composeur : `understandWish` (`lib/actions/ai.ts`) → `sanitizeDescription` → fournisseur → `parseCriteria` (zod, `lib/ai/criteria.ts`) →
+  `paramsFromCriteria`. Assemblage dans `lib/ai/compose.ts` (`composeTrip`, **pur et déterministe**, importé aussi par le navigateur : les curseurs
+  recomposent sans rappeler l'IA ; prix par `computePrice` + `avoidFour`). Catalogue réel : `lib/ai/catalogue.ts`. « Recevoir ce voyage » :
+  `submitComposedTrip` **recompose côté serveur** (jamais le plan du navigateur), honeypot + Turnstile + limite `form:bespoke` partagée.
+- Sécurité : 10 compositions / visiteur / heure (`AI_COMPOSE_LIMIT`, comptée avant l'appel) et 10 recherches par photo (`AI_PHOTO_LIMIT`) ;
+  **aucune donnée personnelle envoyée** (phrase nettoyée, jamais de nom, email, IP, compte ; image réduite sans métadonnées) ; **toute sortie de l'IA
+  validée** (enums, bornes, identifiants de photo contre la photothèque) ; **injection de prompt** : phrase entre `<wish>`, déclarée donnée, réponse JSON
+  fermée. Toute nouvelle fonction d'IA suit ces quatre règles et ajoute ses cas au test avec faux fournisseur (`tests/unit/ai-*.test.ts`).
+- Photo : `POST /api/ai/photo` (`lib/ai/photo.ts`), 5 Mo, octets vérifiés (`sniffImage`), `sharp`, **jamais conservée** (ni disque ni base).
+- Carnet de voyage (admin, sans IA) : `lib/carnet.ts` (`pdf-lib`), `lib/actions/carnet.ts` (aperçu puis envoi : l'envoi exige la preuve signée de
+  l'aperçu, même contenu), page `/admin/reservations/[id]/carnet`. Police `assets/fonts/NotoSansSC-Regular-subset.ttf` **sans GSUB/GPOS et intégrée
+  entière** (`subset: false`) : le sous-ensemble de pdf-lib perd des glyphes et fontkit remplaçait les chiffres par des chiffres pleine chasse.
+- Vie privée : `privacy` (`lib/content/legal.ts`) décrit le fournisseur d'IA, ce qui lui est transmis et la dictée du navigateur ; à tenir à jour.
+
 ## Tests, CI et Sentry (phase 6)
 - Unitaires : `tests/unit` (Vitest, `vitest.config.ts` : alias `@/`, `server-only` neutralisé). Horloge : `vi.useFakeTimers()` +
   `vi.setSystemTime`, jamais d'attente réelle. Règles de réservation partagées dans `lib/booking-rules.ts` (`isBookableStart`,
   `canCancelOnline`), à réutiliser plutôt que de recopier les seuils.
 - Parcours : `tests/e2e` (Playwright, `playwright.config.ts`) sur le build de production : `npm run build:e2e` (adresse
   `http://localhost:3101` inscrite au build, pour le webhook Konnect) puis `npm run test:e2e` ; refaire `npm run build` ensuite.
-  Serveurs 3100 (paiement simulé) et 3101 (Konnect → simulateur `tests/support/konnect-mock.ts`, port 3199), base
+  Serveurs 3100 (paiement simulé, `AI_PROVIDER=fake`) et 3101 (Konnect → simulateur `tests/support/konnect-mock.ts`, port 3199, sans IA), base
   `DATABASE_URL_TEST` remise à zéro par `global-setup`. Emails : `MAIL_OUTBOX` (mode démo seulement) écrit un JSON par email dans
   `test-results/outbox` (`mails()` dans `tests/support/e2e.ts`). `resetLimits()` vide `RateLimitHit` avant chaque test
   (20 connexions / IP / 15 min). `reducedMotion: "reduce"` saute l'intro. En local : `PW_CHANNEL=msedge`.

@@ -140,6 +140,11 @@ export default async function AdminBookingsPage({ searchParams }: { searchParams
                   </td>
                   <td className="px-4 py-3">
                     <BookingStatusSelect id={b.id} status={b.status} reference={b.reference} />
+                    {b.status !== "CANCELLED" ? (
+                      <Link href={`/admin/reservations/${b.id}/carnet`} className="link-line mt-2 inline-block text-xs">
+                        Générer le carnet
+                      </Link>
+                    ) : null}
                   </td>
                 </tr>
               ))

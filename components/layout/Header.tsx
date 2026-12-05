@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
+import { aiEnabled } from "@/lib/ai/config";
 import { HeaderClient } from "./HeaderClient";
 
 export async function Header() {
@@ -9,6 +10,7 @@ export async function Header() {
     { href: "/circuits", label: t("tours") },
     { href: "/experiences", label: t("experiences") },
     { href: "/sur-mesure", label: t("bespoke") },
+    ...(aiEnabled() ? [{ href: "/composer", label: t("composer") }] : []),
     { href: "/journal", label: t("journal") },
     { href: "/a-propos", label: t("about") },
     { href: "/contact", label: t("contact") },

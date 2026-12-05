@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { DEMO_ADMIN, db, resetLimits, signIn, totp } from "../support/e2e";
+import { DEMO_ADMIN, db, mails, resetLimits, signIn, totp } from "../support/e2e";
 
 const step = () => Math.floor(Date.now() / 30_000);
 
@@ -63,4 +63,30 @@ test("administration : second facteur, réservations, changement de statut, expo
   await page.goto("/admin/audit", { waitUntil: "load" });
   const audit = await page.locator("tbody").innerText();
   for (const label of ["Double authentification activée", "Connexion : second facteur accepté", "Statut de réservation changé", "Export CSV des réservations"]) expect(audit).toContain(label);
+
+  // Travel notebook: generated, read, then sent; sending unlocks only after the preview and the confirmation.
+  const confirmed = await db.booking.findFirstOrThrow({ where: { status: "CONFIRMED" }, include: { user: true }, orderBy: { createdAt: "asc" } });
+  await page.goto(`/admin/reservations?q=${confirmed.reference}`, { waitUntil: "load" });
+  await page.getByRole("link", { name: "Générer le carnet" }).click();
+  await expect(page).toHaveURL(new RegExp(`/admin/reservations/${confirmed.id}/carnet$`));
+  await expect(page.getByRole("button", { name: /^Envoyer à/ })).toHaveCount(0);
+  await page.getByLabel("Langue du carnet").selectOption("fr");
+  await page.getByLabel(/Mot de bienvenue/).fill("Bienvenue, à très bientôt en Tunisie.");
+  await page.getByRole("button", { name: "Générer l’aperçu" }).click();
+  await expect(page.getByRole("link", { name: /Ouvrir l’aperçu/ })).toBeVisible();
+  const send = page.getByRole("button", { name: /^Envoyer à/ });
+  await expect(send).toBeDisabled();
+  // Changing the note makes the preview stale: nothing can be sent until it is generated again.
+  await page.getByLabel(/Mot de bienvenue/).fill("Bienvenue !");
+  await expect(send).toHaveCount(0);
+  await page.getByRole("button", { name: "Régénérer l’aperçu" }).click();
+  await page.getByLabel(/J’ai ouvert et relu/).check();
+  await send.click();
+  await expect(page.getByText(`Carnet envoyé à ${confirmed.user.email}`)).toBeVisible();
+  const [carnet] = await mails((m) => m.to === confirmed.user.email && m.subject.startsWith("Votre carnet de voyage"));
+  expect(carnet.attachments?.[0]).toMatchObject({ filename: `carnet-${confirmed.reference}-fr.pdf`, contentType: "application/pdf" });
+  expect(carnet.attachments?.[0].bytes).toBeGreaterThan(10_000);
+
+  await page.goto("/admin/audit", { waitUntil: "load" });
+  expect(await page.locator("tbody").innerText()).toContain("Carnet de voyage envoyé au client");
 });

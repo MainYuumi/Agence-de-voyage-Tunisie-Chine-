@@ -29,6 +29,8 @@ const ACTIONS: Record<string, string> = {
   "article.delete": "Article supprimé",
   "booking.status": "Statut de réservation changé",
   "booking.export": "Export CSV des réservations",
+  "booking.carnet.preview": "Carnet de voyage : aperçu généré",
+  "booking.carnet.send": "Carnet de voyage envoyé au client",
   "request.update": "Demande sur-mesure traitée",
   "message.update": "Message traité",
   "user.role": "Rôle d’un utilisateur changé",

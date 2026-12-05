@@ -50,12 +50,16 @@ function getTransport(): Promise<Transporter> {
   return globalForMail.mailer;
 }
 
-export type MailInput = { to: string; subject: string; text: string; html: string; replyTo?: string };
+export type MailAttachment = { filename: string; content: Buffer; contentType: string };
+export type MailInput = { to: string; subject: string; text: string; html: string; replyTo?: string; attachments?: MailAttachment[] };
 
 /** Test outbox (MAIL_OUTBOX, demo mode only): one JSON file per message. */
 async function writeToOutbox(dir: string, message: MailInput & { from: string; replyTo: string }) {
   await mkdir(dir, { recursive: true });
-  await writeFile(join(dir, `${Date.now()}-${randomBytes(4).toString("hex")}.json`), JSON.stringify(message, null, 2));
+  // Attachments are listed (name, type, size), not dumped as bytes.
+  const { attachments, ...rest } = message;
+  const listed = attachments?.map((a) => ({ filename: a.filename, contentType: a.contentType, bytes: a.content.length }));
+  await writeFile(join(dir, `${Date.now()}-${randomBytes(4).toString("hex")}.json`), JSON.stringify({ ...rest, attachments: listed }, null, 2));
   console.log(`[mail] "${message.subject}" -> ${message.to} (outbox)`);
 }
 

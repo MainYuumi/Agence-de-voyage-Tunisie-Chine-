@@ -57,6 +57,12 @@ const baseSchema = z.object({
   KONNECT_API_KEY: optional,
   KONNECT_WALLET_ID: optional,
   KONNECT_MODE: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["sandbox", "production"], { message: "doit valoir sandbox ou production" }).default("sandbox")),
+  // Generative AI (trip composer, photo search; lib/ai). No AI_API_KEY: those features are hidden. `fake`: local stand-in
+  // for tests and the demo, refused in production outside demo mode.
+  AI_PROVIDER: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["anthropic", "openai", "fake"], { message: "doit valoir anthropic, openai ou fake" }).optional()),
+  AI_API_KEY: optional,
+  AI_MODEL: optional,
+  AI_BASE_URL: optional.pipe(z.string().url("URL attendue (https://…)").optional()),
   // Tests only: another API address (a local stand-in for Konnect). Refused in production outside demo mode.
   KONNECT_API_URL: optional.pipe(z.string().url("URL attendue").optional()),
 });
@@ -114,6 +120,8 @@ export function checkEnv(source: NodeJS.ProcessEnv = process.env): { env?: Env; 
   } else if (!demoMode && !data.KONNECT_API_KEY) {
     for (const name of ["KONNECT_API_KEY", "KONNECT_WALLET_ID"] as const) problems.push({ name, message: "obligatoire hors mode démo (paiement Konnect)" });
   }
+  if (production && !demoMode && data.AI_PROVIDER === "fake") problems.push({ name: "AI_PROVIDER", message: "« fake » est réservé aux tests et au mode démo" });
+  if (data.AI_BASE_URL && production && !data.AI_BASE_URL.startsWith("https://")) problems.push({ name: "AI_BASE_URL", message: "adresse en https:// attendue en production" });
   if (!demoMode && data.MAIL_OUTBOX) problems.push({ name: "MAIL_OUTBOX", message: "réservée aux tests, à laisser vide hors mode démo" });
   if (production && !demoMode && data.KONNECT_API_URL) problems.push({ name: "KONNECT_API_URL", message: "réservée aux tests, à laisser vide hors mode démo" });
 

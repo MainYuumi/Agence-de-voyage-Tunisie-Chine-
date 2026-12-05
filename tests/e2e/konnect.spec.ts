@@ -100,3 +100,12 @@ test("Konnect indisponible : message d'erreur, la réservation reste en attente"
   await expect(page.locator("main [role='alert']").filter({ hasText: "indisponible" })).toBeVisible();
   expect(await status(reference)).toBe("PENDING");
 });
+
+test("sans clé d'IA : composeur et recherche par photo n'existent pas (404, ni lien, ni section d'accueil)", async ({ page }) => {
+  expect((await page.request.get("/fr/composer")).status()).toBe(404);
+  expect((await page.request.get("/fr/recherche-photo")).status()).toBe(404);
+  expect((await page.request.post("/api/ai/photo", { multipart: { locale: "fr" } })).status()).toBe(404);
+  await page.goto("/fr", { waitUntil: "load" });
+  await expect(page.locator("#home-wish")).toHaveCount(0);
+  await expect(page.locator('a[href="/fr/composer"]')).toHaveCount(0);
+});
