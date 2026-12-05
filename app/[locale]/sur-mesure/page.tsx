@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
 import { BespokeForm } from "@/components/forms/BespokeForm";
-import { FakeQr } from "@/components/ui/FakeQr";
+import { COMPANY } from "@/lib/company";
 import { Photo } from "@/components/ui/Photo";
 import { prisma } from "@/lib/prisma";
 import { addDays, toDateInput, todayUtc } from "@/lib/format";
@@ -46,10 +46,13 @@ export default async function BespokePage({ params, searchParams }: Props) {
         <div className="mt-12 hidden lg:block">
           <Photo src="sousseMedina" locale={locale} ratio="3/4" sizes="30vw" />
         </div>
-        <div className="mt-10 flex items-center gap-4 border-t border-rule pt-6">
-          <FakeQr seed="bespoke-wechat" label={home("contactWechat")} size={72} />
-          <p className="text-sm text-muted">{home("contactWechat")}</p>
-        </div>
+        {COMPANY.wechat ? (
+          <div className="mt-10 border-t border-rule pt-6">
+            <p className="text-sm text-muted">
+              {home("contactWechat")} · {COMPANY.wechat}
+            </p>
+          </div>
+        ) : null}
       </div>
       <div className="lg:col-span-7 lg:col-start-6">
         <BespokeForm

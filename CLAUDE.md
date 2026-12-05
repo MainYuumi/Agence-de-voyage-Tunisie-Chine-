@@ -15,14 +15,19 @@ Accueil : hero « Trois Tunisie », section `ThreeTunisias` juste après (trois 
 dont le survol met en avant le panneau). Photos du Nord et du Sahel : Wikimedia Commons, hébergées dans
 `public/photos` en 640 / 1080 / 1800 px (choisies par `lib/image-loader.ts`), crédits dans `docs/credits.md`.
 
-## Identité de l'agence (projet universitaire)
+## Identité de l'agence
 - Fondatrice : **Yasmine Dhaou** (雅斯敏·达乌 en chinois), seule fondatrice : directrice de la publication, autrice des
   articles du journal, nom du compte admin du seed. Pas d'autre personne nommée (la cuisinière reste « notre cuisinière »).
 - Siège : avenue Habib Bourguiba, 5000 Monastir, Tunisie (`CONTACT.office` : 35.7770, 10.8262 ; carte de la page
   Contact, lien OpenStreetMap dans le pied de page).
-- Statut : « Projet universitaire. Agence en cours d'immatriculation. » Aucun numéro de licence ni de RNE, aucune date
-  de création ni effectif inventés, aucun faux avis (pas de témoignages : section « Nos engagements » à la place).
-- Mode démo (`DEMO_MODE`) : bandeau discret « Projet universitaire – aucune réservation réelle » au-dessus de l'en-tête.
+- Le site public est un produit professionnel : AUCUNE mention de démo, « projet universitaire », prototype, simulation,
+  QR factice, Ethereal, test, ni nom de framework ou d'outil technique visible (hors sous-traitants exigés par la loi
+  2004-63 dans la confidentialité). `tests/e2e/public-site.spec.ts` le vérifie en 3 langues.
+- Identité légale : uniquement `lib/company.ts` (`COMPANY_NAME`, `COMPANY_ADDRESS`, `COMPANY_PHONE`, `RNE`, `MATRICULE_FISCAL`,
+  `LICENCE_ONTT`, `INPDP_DECLARATION` ; facultatifs `COMPANY_EMAIL`, `COMPANY_WECHAT`, `COMPANY_LAT`/`COMPANY_LNG`). Jamais de valeur
+  écrite dans le code ni inventée ; une obligatoire absente fait échouer le build de production. Pages légales :
+  `buildLegal(COMPANY)` (`lib/content/legal.ts`, jetons `{{name}}`…). Pas de faux QR WeChat : identifiant seulement si renseigné.
+- Aucun faux avis (pas de témoignages : section « Nos engagements » à la place).
 
 ## README
 Le README est toujours mis à jour dans le même commit que la modification qu'il décrit (fonctionnalités,
@@ -38,9 +43,12 @@ installation, contenus vérifiés, limites). Aucune modification n'est terminée
 - Leaflet + react-leaflet (carte des itinéraires, tuiles OpenStreetMap)
 - Recharts (graphiques du tableau de bord admin)
 - Framer Motion (animations de la direction artistique Sidi Bou Saïd)
-- Emails : Nodemailer, SMTP Gmail (`SMTP_*`, `AGENCY_INBOX`) ; Ethereal seulement en mode démo sans `SMTP_USER`
+- Emails : Nodemailer, SMTP Gmail (`SMTP_*`, `AGENCY_INBOX`) ; sans `SMTP_USER` hors production, les emails ne partent pas (échec journalisé)
 - IA générative (facultative) : fournisseur configurable (Anthropic par défaut, OpenAI), `AI_API_KEY` ; `pdf-lib` + `sharp`
 - Anti-spam : Cloudflare Turnstile (`TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`, clés de test si vides)
+
+Build local : `next build` applique les règles de production (SMTP, Konnect, `COMPANY_*`…) ; pour le vérifier sans les
+vraies valeurs, lancer `DEMO_MODE=true npm run build` (PowerShell : `$env:DEMO_MODE="true"`). `npm run lint` ne les exige pas.
 
 Commandes à garder fonctionnelles : `npm run dev`, `npm run build`, `npx prisma db seed`, `npm run db:seed:prod`,
 `npm run admin:create`, `npm run lint`, `npm run typecheck`, `npm run db:up`, `npm run db:down`, `npm run db:migrate`,
@@ -54,16 +62,16 @@ Une phase = un commit, build et tests verts avant la suivante, README et CLAUDE.
 légales (loi 2004-63, INPDP), guide de déploiement (fait).
 
 ## Modes et configuration
-- `DEMO_MODE` (`lib/demo-mode.ts`, `true` / `false`, vide = actif seulement pour `localhost`) : bandeau « Projet
-  universitaire », bouton du compte de démonstration, seed de démo, paiement simulé (sans clés Konnect). Lu côté serveur seulement
-  (`DEMO_MODE` dans `lib/site.ts`).
+- `DEMO_MODE` (`lib/demo-mode.ts`) : coupé par défaut PARTOUT, même sur `localhost` ; seule la valeur `true` l'active. Réservé aux
+  tests automatisés (CI, `scripts/test-db.ts`, `scripts/build-e2e.ts`, Vitest, Playwright) : seed de test, paiement de remplacement,
+  `MAIL_OUTBOX`. Rien de visible pour les visiteurs. Refusé sur `VERCEL_ENV=production`. Lu côté serveur seulement (`lib/site.ts`).
 - Variables validées par zod (`lib/env.ts`) au `next build` (`next.config.ts`) et au démarrage (`instrumentation.ts`).
-  En production : `AUTH_SECRET` de 32 caractères ; hors mode démo : URL `https://` publique, base hors `localhost`.
+  En production : `AUTH_SECRET` de 32 caractères ; en production (hors tests) : URL `https://` publique, base hors `localhost`, SMTP, Konnect, Turnstile, `COMPANY_*`.
   `DATABASE_URL` et `DIRECT_URL` (connexion directe Neon pour `migrate`) : URL `postgresql://` obligatoires.
   Toute nouvelle variable obligatoire s'ajoute là et dans `.env.example` (documenté).
 - Seeds : `prisma/seed.ts` aiguille selon `DEMO_MODE` (`--production` force). Contenus dans `prisma/seed-content.ts`
   (par slug, existants conservés, `--overwrite` pour réécrire) ; `prisma/seed-demo.ts` vide la base puis crée comptes,
-  réservations et messages, jamais hors mode démo. Aucun compte en production : `npm run admin:create` (ADMIN_EMAIL,
+  réservations et messages de test, seulement si `DEMO_MODE=true`. Aucun compte en production : `npm run admin:create` (ADMIN_EMAIL,
   ADMIN_PASSWORD 12+ caractères, ADMIN_NAME).
 - Scripts tsx hors Next : `import "./load-env"` (charge `.env` s'il existe, sans écraser l'environnement).
 
@@ -108,8 +116,8 @@ légales (loi 2004-63, INPDP), guide de déploiement (fait).
 - Prix : euros affichés (+ yuans indicatifs) ; dinars stockés en millimes (`Tour.priceTnd`, `singleSupplementTnd`,
   `Booking.*Tnd`, `BookingOption.*Tnd`, `Payment.amountTnd`). `computePrice` (EUR) et `computePriceTnd` partagent les mêmes
   règles (`lib/pricing.ts`) ; options en TND au taux fixe `TND_PER_EUR` (`eurToMillimes`, même formule que la migration).
-- Mode (`paymentMode()`, `lib/payments.ts`) : `konnect` si `KONNECT_API_KEY` + `KONNECT_WALLET_ID`, sinon `simulated` en mode
-  démo, sinon `unavailable` (refusé par `lib/env.ts`). `confirmPayment` (simulé) refuse hors mode `simulated`.
+- Mode (`paymentMode()`, `lib/payments.ts`) : `konnect` si `KONNECT_API_KEY` + `KONNECT_WALLET_ID`, sinon `simulated` seulement si
+  `DEMO_MODE=true` (tests), sinon `unavailable` (refusé en production par `lib/env.ts`). Konnect est le seul paiement en production. `confirmPayment` (simulé) refuse hors mode `simulated`.
 - Konnect (`lib/konnect.ts`) : `x-api-key`, `POST /payments/init-payment` (millimes, `token: "TND"`, `orderId` = référence,
   webhook `/api/konnect/webhook/<langue>`), `GET /payments/:ref`. Webhook non signé : ne confirmer que via
   `reconcileKonnectPayment` (référence connue → statut redemandé à Konnect → `completed` + montant + devise + orderId).
@@ -120,8 +128,8 @@ légales (loi 2004-63, INPDP), guide de déploiement (fait).
 Pas de chatbot. L'IA ne fait que **comprendre** (critères structurés, ou lieu probable d'une photo) : jamais de lieu ni de prix inventé.
 - Configuration : `lib/ai/config.ts` (`aiSettings()` / `aiEnabled()`), variables `AI_PROVIDER` (`anthropic` | `openai` | `fake`), `AI_API_KEY`,
   `AI_MODEL`, `AI_BASE_URL` (validées dans `lib/env.ts`, documentées dans `.env.example`). **Sans `AI_API_KEY` tout est masqué** : lien d'en-tête,
-  section d'accueil, sitemap, `/composer`, `/recherche-photo` et `/api/ai/photo` en 404. `fake` (`lib/ai/fake.ts`) : tests et démo, refusé en
-  production hors mode démo. Fournisseurs : `lib/ai/provider.ts` (interface `AiProvider`, `getProvider()`), erreurs journalisées sans contenu.
+  section d'accueil, sitemap, `/composer`, `/recherche-photo` et `/api/ai/photo` en 404. `fake` (`lib/ai/fake.ts`) : tests automatisés, refusé en
+  production. Fournisseurs : `lib/ai/provider.ts` (interface `AiProvider`, `getProvider()`), erreurs journalisées sans contenu.
 - Composeur : `understandWish` (`lib/actions/ai.ts`) → `sanitizeDescription` → fournisseur → `parseCriteria` (zod, `lib/ai/criteria.ts`) →
   `paramsFromCriteria`. Assemblage dans `lib/ai/compose.ts` (`composeTrip`, **pur et déterministe**, importé aussi par le navigateur : les curseurs
   recomposent sans rappeler l'IA ; prix par `computePrice` + `avoidFour`). Catalogue réel : `lib/ai/catalogue.ts`. « Recevoir ce voyage » :
@@ -143,11 +151,11 @@ Pas de chatbot. L'IA ne fait que **comprendre** (critères structurés, ou lieu 
 - Parcours : `tests/e2e` (Playwright, `playwright.config.ts`) sur le build de production : `npm run build:e2e` (adresse
   `http://localhost:3101` inscrite au build, pour le webhook Konnect) puis `npm run test:e2e` ; refaire `npm run build` ensuite.
   Serveurs 3100 (paiement simulé, `AI_PROVIDER=fake`) et 3101 (Konnect → simulateur `tests/support/konnect-mock.ts`, port 3199, sans IA), base
-  `DATABASE_URL_TEST` remise à zéro par `global-setup`. Emails : `MAIL_OUTBOX` (mode démo seulement) écrit un JSON par email dans
+  `DATABASE_URL_TEST` remise à zéro par `global-setup`. Emails : `MAIL_OUTBOX` (`DEMO_MODE=true` seulement) écrit un JSON par email dans
   `test-results/outbox` (`mails()` dans `tests/support/e2e.ts`). `resetLimits()` vide `RateLimitHit` avant chaque test
   (20 connexions / IP / 15 min). `reducedMotion: "reduce"` saute l'intro. En local : `PW_CHANNEL=msedge`.
   Tout nouveau parcours ou changement de comportement visible ajoute ou adapte un test.
-- CI : `.github/workflows/ci.yml` (Node 24, service PostgreSQL 18, bases `jasmin_ci` et `jasmin_test`, mode démo, aucun secret).
+- CI : `.github/workflows/ci.yml` (Node 24, service PostgreSQL 18, bases `jasmin_ci` et `jasmin_test`, `DEMO_MODE=true`, aucun secret).
 - Sentry : seulement si `SENTRY_DSN` (`instrumentation.ts` serveur + `onRequestError`, `instrumentation-client.ts` navigateur,
   DSN inscrit au build via `next.config.ts` → `NEXT_PUBLIC_SENTRY_DSN`), import dynamique (rien dans les pages sans DSN).
   `lib/sentry-options.ts` : pas de PII, pas de traces, cookies / en-têtes / corps / utilisateur / paramètres d'URL retirés.
@@ -259,9 +267,8 @@ puis faire un commit après chaque page.
 ## Spécificités clientèle chinoise
 - Chinois en langue par défaut, sélecteur 中文 / FR / EN dans l’en-tête
 - Guide francophone + guide mandarinophone en option, cuisine chinoise en option
-- Paiement : Konnect (carte, e-DINAR, wallet, débité en TND) dès que les clés sont là ; sinon, en mode démo seulement,
-  paiement simulé WeChat Pay, Alipay, UnionPay, carte
-- Contact WeChat (QR code factice) en plus du formulaire
+- Paiement : Konnect (carte, e-DINAR, wallet, débité en TND) dès que les clés sont là ; pas d'autre moyen en production
+- Contact WeChat : identifiant `COMPANY_WECHAT` seulement s'il est renseigné (pas de QR inventé), en plus du formulaire
 - Prix en EUR avec conversion indicative en CNY
 - Tarifs évitant le chiffre 4 et privilégiant le 8 (ex. 8 880 €)
 - Contenu formaté pour être partagé sur Xiaohongshu (bloc « Pourquoi les voyageurs l’adorent », visuels verticaux)
@@ -279,8 +286,7 @@ Fond `bg-peche` + ferronnerie à 60 % de son opacité habituelle (`.auth-arabesq
 sommet en arche (`.auth-card` : ellipse de 9rem), contour `#0B3D6E` 1 px, ombre très douce ; en haut la fleur du favicon
 (SVG en ligne), titre serif 2.25rem, sous-titre gris d'une ligne ; `TileBand` fine (12 px) et discrète sous la carte.
 Champs `.field-soft` (blanc, bordure `#8F8170`, 48 px, focus bordure + halo bleu), `PasswordInput` (œil),
-`PasswordStrength`, case CGV + confidentialité. Bouton « Remplir avec le compte de démonstration » seulement si
-`DEMO_MODE` (la page passe le compte en prop ; voir « Modes et configuration »).
+`PasswordStrength`, case CGV + confidentialité. Pas de bouton de compte de démonstration.
 Jeton de réinitialisation signé sans table (`lib/password-reset.ts`), envoyé par `sendMail`. « Se souvenir de moi » : 30 jours,
 sinon 12 h (callback `jwt`). Ces pages sont hors sitemap (noindex).
 
@@ -323,7 +329,7 @@ serveur). Fond `/admin` : `html.admin-root` (crème uni, sans motif). Tests : `n
 - `npm run build` ne lance pas `prisma generate` (verrou de la DLL Prisma sous Windows quand
   `npm run dev` tourne) ; le client est généré par `npm install` et `prisma migrate dev`.
 - Base locale : `npm run db:up` (Docker, port 5433, ne pas toucher au PostgreSQL de la machine sur 5432), bases
-  `jasmin_dev` et `jasmin_test` (`npm run db:test:reset` : `migrate deploy` + seed de démo). Changement de schéma :
+  `jasmin_dev` et `jasmin_test` (`npm run db:test:reset` : `migrate deploy` + seed de test, `DEMO_MODE=true` posé par le script). Changement de schéma :
   `npm run db:migrate -- --name <changement>`, migration commitée ; jamais `db push`. Prisma bloque
   `migrate reset` lancé par un agent IA : ne pas contourner, demander à l'utilisatrice.
 - Enums Prisma (`Role`, `BookingStatus`, `PaymentStatus` dont `REFUNDED`, `PaymentMethod`, `RequestStatus`) :

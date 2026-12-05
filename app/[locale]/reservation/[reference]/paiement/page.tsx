@@ -8,7 +8,6 @@ import { BookingSummary } from "@/components/booking/BookingSummary";
 import { PaymentPanel } from "@/components/booking/PaymentPanel";
 import { KonnectPanel } from "@/components/booking/KonnectPanel";
 import { prisma } from "@/lib/prisma";
-import { konnectSettings } from "@/lib/env";
 import { paymentMode, reconcileKonnectPayment } from "@/lib/payments";
 import { addDays, formatEur, formatTnd } from "@/lib/format";
 import type { Locale } from "@/lib/constants";
@@ -61,7 +60,6 @@ export default async function PaymentPage({ params, searchParams }: Props) {
                 reference={booking.reference}
                 amountLabel={formatEur(booking.totalEur, locale)}
                 chargedLabel={formatTnd(booking.totalTnd, locale)}
-                sandbox={konnectSettings()?.mode === "sandbox"}
                 verifying={returning}
               />
             ) : mode === "simulated" ? (

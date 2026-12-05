@@ -32,9 +32,9 @@ test("réservation avec paiement simulé : confirmée, montants en euros et en d
 
   await mails((m) => m.subject.startsWith(`[Jasmin Secret] Nouvelle réservation ${reference}`));
   const [client] = await mails((m) => m.to === DEMO_CLIENT.email && m.subject.includes(reference));
-  // Nothing was charged: no amount in dinars, the simulation is stated.
-  expect(client.text).toContain("ce paiement est simulé");
+  // Nothing in dinars, and no mention of a test or a simulation in the customer's email.
   expect(client.text).not.toContain("TND");
+  expect(client.text).not.toMatch(/simul|démo|test/i);
 });
 
 test("réservation : une date hors des limites est refusée", async ({ page }) => {

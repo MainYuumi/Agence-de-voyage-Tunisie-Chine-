@@ -96,7 +96,6 @@ export async function notifyBookingConfirmed(bookingId: string, locale: string):
       totalEur: b.totalEur,
       totalTnd,
       method,
-      simulated: !konnect,
     }),
   ]);
 }

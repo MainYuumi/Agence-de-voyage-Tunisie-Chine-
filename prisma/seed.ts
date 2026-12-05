@@ -6,8 +6,8 @@ import { seedDemo } from "./seed-demo";
 
 /**
  * `npx prisma db seed` (or `npm run db:seed`):
- * - demo mode (DEMO_MODE=true, or empty on localhost): the database is emptied and refilled
- *   with contents, demo accounts and bookings (prisma/seed-demo.ts);
+ * - test mode (DEMO_MODE=true, set only by the test scripts and the CI): the database is emptied and refilled
+ *   with contents, test accounts and bookings (prisma/seed-demo.ts);
  * - otherwise, or with --production (`npm run db:seed:prod`): contents only (circuits,
  *   experiences, articles), added when missing, no account, no booking, nothing deleted.
  *   `--overwrite` also rewrites the existing contents from the seed files.
@@ -15,7 +15,7 @@ import { seedDemo } from "./seed-demo";
  */
 
 const args = new Set(process.argv.slice(2));
-const demoMode = resolveDemoMode(process.env.DEMO_MODE, process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000");
+const demoMode = resolveDemoMode(process.env.DEMO_MODE);
 const production = args.has("--production") || !demoMode;
 const prisma = new PrismaClient();
 
@@ -24,7 +24,7 @@ async function main() {
     console.log("Seed de production : contenus seulement (aucun compte, aucune réservation).");
     await seedAllContent(prisma, { overwrite: args.has("--overwrite") });
   } else {
-    console.log("Seed de démonstration : la base est vidée puis recréée.");
+    console.log("Seed de test (DEMO_MODE=true) : la base est vidée puis recréée.");
     await seedDemo(prisma);
   }
 

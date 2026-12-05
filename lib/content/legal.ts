@@ -1,28 +1,31 @@
 import type { Locale } from "../constants";
+import type { Company } from "../company";
 
 export type LegalDoc = { updated: string; sections: { h: string; p: string[] }[] };
 type Docs = Record<"notice" | "terms" | "privacy", Record<Locale, LegalDoc>>;
 
 const UPDATED = "2026-11-24";
 const PRIVACY_UPDATED = "2026-12-05";
-const DEMO_FR = "Projet universitaire. Agence en cours d’immatriculation. Aucune réservation ni aucun paiement réel n’est effectué sur ce site.";
-const DEMO_ZH = "高校课程项目。旅行社正在办理注册。本网站不接受任何真实预订，也不会产生任何真实付款。";
-const DEMO_EN = "University project. Agency registration in progress. No real booking or payment is ever made on this site.";
 
-export const LEGAL: Docs = {
+/**
+ * The three legal documents. The company's identity comes from the environment (lib/company.ts), never from this file:
+ * `{{name}}`, `{{address}}`, `{{phone}}`, `{{email}}`, `{{rne}}`, `{{matriculeFiscal}}`, `{{licenceOntt}}` and `{{inpdp}}` are
+ * replaced at the end. A missing value leaves its sentence out of the page rather than writing a made-up one.
+ */
+const RAW: Docs = {
   notice: {
     fr: {
       updated: UPDATED,
       sections: [
-        { h: "Projet universitaire", p: [DEMO_FR] },
         {
           h: "Éditeur",
           p: [
-            "Jasmin Secret, agence de voyage en cours d’immatriculation, avenue Habib Bourguiba, 5000 Monastir, Tunisie. Contact : bonjour@jasminsecret.tn.",
+            "{{name}}, agence de voyage. Siège : {{address}}. Téléphone : {{phone}}. Email : {{email}}.",
+            "Registre national des entreprises (RNE) : {{rne}}. Matricule fiscal : {{matriculeFiscal}}. Licence d’agence de voyages (ONTT) : {{licenceOntt}}.",
             "Directrice de la publication : Yasmine Dhaou.",
           ],
         },
-        { h: "Hébergement", p: ["Le site est conçu pour être hébergé par tout prestataire compatible Node.js. Les coordonnées de l’hébergeur seront indiquées lors de la mise en ligne."] },
+        { h: "Hébergement", p: ["Le site est hébergé par Vercel Inc., États-Unis (vercel.com). Les données sont stockées chez Neon, Inc. (neon.tech)."] },
         {
           h: "Propriété intellectuelle",
           p: [
@@ -36,18 +39,16 @@ export const LEGAL: Docs = {
     zh: {
       updated: UPDATED,
       sections: [
-        { h: "高校课程项目", p: [DEMO_ZH] },
-        { h: "网站发布者", p: ["茉莉秘境旅行社（正在办理注册），突尼斯莫纳斯提尔哈比卜·布尔吉巴大街，邮编 5000。联系邮箱：bonjour@jasminsecret.tn。", "发布负责人：雅斯敏·达乌。"] },
-        { h: "托管", p: ["本网站可部署于任何支持 Node.js 的托管服务商，正式上线时将公布托管方信息。"] },
+        { h: "网站发布者", p: ["{{name}}，旅行社。总部：{{address}}。电话：{{phone}}。邮箱：{{email}}。", "国家企业登记册（RNE）：{{rne}}。税务识别号：{{matriculeFiscal}}。旅行社执照（ONTT）：{{licenceOntt}}。", "发布负责人：雅斯敏·达乌。"] },
+        { h: "托管", p: ["本网站由 Vercel Inc.（美国，vercel.com）托管，数据存储于 Neon, Inc.（neon.tech）。"] },
         { h: "知识产权", p: ["文字与版式归发布者所有。图片来自 Unsplash（Unsplash 许可）和维基共享资源（CC BY、CC BY-SA 或 CC0，并注明许可）。每张图片下方注明摄影师。", "地图底图由 OpenStreetMap 及其贡献者提供（ODbL 许可）。", "装饰用的茉莉花与茉莉花束（machmoum）图片来自维基共享资源，经抠图与修饰：Habib M’henni、Sami Mlouhi、David J. Stang、Sneha Jayaraman（CC BY-SA 3.0 / 4.0），B. Traeger、Forest 与 Kim Starr（CC BY 3.0）。衍生图片按相同许可发布。"] },
       ],
     },
     en: {
       updated: UPDATED,
       sections: [
-        { h: "University project", p: [DEMO_EN] },
-        { h: "Publisher", p: ["Jasmin Secret, travel agency (registration in progress), Avenue Habib Bourguiba, 5000 Monastir, Tunisia. Contact: bonjour@jasminsecret.tn.", "Publication director: Yasmine Dhaou."] },
-        { h: "Hosting", p: ["The site can be hosted by any Node.js-compatible provider. The host’s details will be published when the site goes live."] },
+        { h: "Publisher", p: ["{{name}}, travel agency. Registered office: {{address}}. Telephone: {{phone}}. Email: {{email}}.", "National Business Register (RNE): {{rne}}. Tax identification number: {{matriculeFiscal}}. Travel agency licence (ONTT): {{licenceOntt}}.", "Publication director: Yasmine Dhaou."] },
+        { h: "Hosting", p: ["The site is hosted by Vercel Inc., United States (vercel.com). Data is stored with Neon, Inc. (neon.tech)."] },
         { h: "Intellectual property", p: ["Texts and layout belong to the publisher. Photographs come from Unsplash (Unsplash License) and Wikimedia Commons (CC BY, CC BY-SA or CC0, licence stated). Each photographer is credited under the image.", "Map tiles are provided by OpenStreetMap and its contributors (ODbL licence).", "The decorative jasmine flowers and machmoums are Wikimedia Commons photographs, cut out and retouched: Habib M’henni, Sami Mlouhi, David J. Stang and Sneha Jayaraman (CC BY-SA 3.0 / 4.0), B. Traeger, Forest and Kim Starr (CC BY 3.0). These derived images are shared under the same licences."] },
       ],
     },
@@ -56,7 +57,7 @@ export const LEGAL: Docs = {
     fr: {
       updated: UPDATED,
       sections: [
-        { h: "Objet", p: ["Les présentes conditions régissent la vente des voyages proposés par Jasmin Secret sur ce site.", DEMO_FR] },
+        { h: "Objet", p: ["Les présentes conditions régissent la vente des voyages proposés par {{name}} sur ce site."] },
         {
           h: "Réservation",
           p: [
@@ -71,7 +72,7 @@ export const LEGAL: Docs = {
             "La conversion en yuans est donnée à titre indicatif (1 € = 7,8 ¥) ; seul le montant en euros fait foi.",
           ],
         },
-        { h: "Paiement", p: ["Le paiement en ligne passe par Konnect, prestataire de paiement tunisien : carte bancaire, e-DINAR ou portefeuille Konnect, débité en dinars tunisiens au montant indiqué avant le paiement. La réservation est confirmée quand Konnect nous confirme le paiement. WeChat Pay, Alipay et UnionPay ne sont proposés que sur la version de démonstration du site, où le paiement est simulé."] },
+        { h: "Paiement", p: ["Le paiement en ligne passe par Konnect, prestataire de paiement tunisien : carte bancaire, e-DINAR ou portefeuille Konnect, débité en dinars tunisiens au montant indiqué avant le paiement. La réservation est confirmée quand Konnect nous confirme le paiement."] },
         {
           h: "Annulation par le voyageur",
           p: [
@@ -81,33 +82,33 @@ export const LEGAL: Docs = {
         },
         { h: "Modification par l’agence", p: ["En cas d’événement indépendant de notre volonté (météo, fermeture d’un site, sécurité), nous pouvons modifier l’itinéraire en proposant une prestation équivalente, ou rembourser la partie non réalisée."] },
         { h: "Assurance", p: ["Une assurance voyage couvrant l’annulation, l’assistance et le rapatriement est vivement recommandée ; elle n’est pas incluse dans nos prix."] },
-        { h: "Réclamations", p: ["Toute réclamation est à adresser par écrit à bonjour@jasminsecret.tn dans les 30 jours suivant le retour."] },
+        { h: "Réclamations", p: ["Toute réclamation est à adresser par écrit à {{email}} dans les 30 jours suivant le retour."] },
       ],
     },
     zh: {
       updated: UPDATED,
       sections: [
-        { h: "适用范围", p: ["本条款适用于茉莉秘境在本网站销售的旅行产品。", DEMO_ZH] },
+        { h: "适用范围", p: ["本条款适用于{{name}}在本网站销售的旅行产品。"] },
         { h: "预订", p: ["注册账户、确认订单并同意本条款后，预订即被记录；收到付款后预订确认，系统将发送订单号与确认邮件。", "出发日期须在预订日起 14 天之后。每团不超过 12 人。"] },
         { h: "价格", p: ["价格以欧元计，为双人间每人价格，包含各线路“费用包含”所列服务。可选服务（普通话导游、单人房、机场接送、中餐）另行收费。", "人民币金额按 1 欧元 = 7.8 元估算，仅供参考，以欧元金额为准。"] },
-        { h: "付款", p: ["在线付款通过突尼斯支付服务商 Konnect 完成：银行卡、e-DINAR 或 Konnect 钱包，按付款前显示的金额以突尼斯第纳尔扣款。Konnect 向我们确认付款后，预订即被确认。微信支付、支付宝和银联仅在本网站的演示版本中提供，付款为模拟付款。"] },
+        { h: "付款", p: ["在线付款通过突尼斯支付服务商 Konnect 完成：银行卡、e-DINAR 或 Konnect 钱包，按付款前显示的金额以突尼斯第纳尔扣款。Konnect 向我们确认付款后，预订即被确认。"] },
         { h: "旅客取消", p: ["出发前 31 天及以上，可在会员中心在线取消并全额退款。", "出发前 30 天以内，请书面联系旅行社取消。取消费用：出发前 30 至 15 天收取 30%，14 至 7 天收取 60%，不足 7 天收取 100%。"] },
         { h: "行程变更", p: ["如遇不可抗力（天气、景点关闭、安全原因），我们可调整行程并提供同等服务，或退还未完成部分的费用。"] },
         { h: "保险", p: ["强烈建议购买涵盖取消、救援与送返的旅行保险，费用不包含在报价中。"] },
-        { h: "投诉", p: ["如有投诉，请于回国后 30 天内书面发送至 bonjour@jasminsecret.tn。"] },
+        { h: "投诉", p: ["如有投诉，请于回国后 30 天内书面发送至 {{email}}。"] },
       ],
     },
     en: {
       updated: UPDATED,
       sections: [
-        { h: "Scope", p: ["These terms govern the sale of the journeys offered by Jasmin Secret on this site.", DEMO_EN] },
+        { h: "Scope", p: ["These terms govern the sale of the journeys offered by {{name}} on this site."] },
         { h: "Booking", p: ["A booking is recorded once you have an account, have checked the summary and accepted these terms. It is confirmed when payment is received; a reference number and a confirmation email are then sent.", "Departure must be at least 14 days after booking. Groups are limited to 12 travellers."] },
         { h: "Prices", p: ["Prices are in euros, per person sharing a double room, and include the services listed under “Included” for each journey. Options (Mandarin-speaking guide, single room, airport transfer, Chinese cuisine) are charged on top.", "The yuan conversion is indicative (€1 = ¥7.8); only the euro amount is binding."] },
-        { h: "Payment", p: ["Online payment goes through Konnect, a Tunisian payment provider: bank card, e-DINAR or Konnect wallet, charged in Tunisian dinars at the amount shown before payment. The booking is confirmed once Konnect confirms the payment to us. WeChat Pay, Alipay and UnionPay are only offered on the demonstration version of the site, where payment is simulated."] },
+        { h: "Payment", p: ["Online payment goes through Konnect, a Tunisian payment provider: bank card, e-DINAR or Konnect wallet, charged in Tunisian dinars at the amount shown before payment. The booking is confirmed once Konnect confirms the payment to us."] },
         { h: "Cancellation by the traveller", p: ["You can cancel online from your client area up to 31 days before departure, with a full refund.", "At 30 days or less, cancellation must be made in writing to the agency. Fees: 30% of the price between 30 and 15 days, 60% between 14 and 7 days, 100% under 7 days."] },
         { h: "Changes by the agency", p: ["If events beyond our control occur (weather, a site closing, safety), we may change the itinerary and offer an equivalent service, or refund the part not provided."] },
         { h: "Insurance", p: ["Travel insurance covering cancellation, assistance and repatriation is strongly recommended; it is not included in our prices."] },
-        { h: "Complaints", p: ["Please send any complaint in writing to bonjour@jasminsecret.tn within 30 days of your return."] },
+        { h: "Complaints", p: ["Please send any complaint in writing to {{email}} within 30 days of your return."] },
       ],
     },
   },
@@ -115,12 +116,11 @@ export const LEGAL: Docs = {
     fr: {
       updated: PRIVACY_UPDATED,
       sections: [
-        { h: "Projet universitaire", p: [DEMO_FR, "Cette politique décrit les traitements tels qu’ils seront mis en œuvre à l’ouverture de l’agence. Les comptes et réservations de la version de démonstration sont fictifs."] },
         {
           h: "Responsable du traitement",
           p: [
-            "Yasmine Dhaou, fondatrice de Jasmin Secret, avenue Habib Bourguiba, 5000 Monastir, Tunisie. Contact pour toute question sur vos données : bonjour@jasminsecret.tn.",
-            "Les traitements relèvent de la loi organique n° 2004-63 du 27 juillet 2004 portant sur la protection des données à caractère personnel, sous le contrôle de l’Instance nationale de protection des données personnelles (INPDP). Ils seront déclarés à l’INPDP avant l’ouverture de l’agence. Pour les voyageurs résidant dans l’Union européenne, le RGPD s’applique en plus.",
+            "Yasmine Dhaou, fondatrice de {{name}}, {{address}}. Contact pour toute question sur vos données : {{email}}.",
+            "Les traitements relèvent de la loi organique n° 2004-63 du 27 juillet 2004 portant sur la protection des données à caractère personnel, sous le contrôle de l’Instance nationale de protection des données personnelles (INPDP). Référence INPDP : {{inpdp}}. Pour les voyageurs résidant dans l’Union européenne, le RGPD s’applique en plus.",
           ],
         },
         {
@@ -162,7 +162,7 @@ export const LEGAL: Docs = {
         {
           h: "Transferts hors de Tunisie",
           p: [
-            "Vercel, Neon, Google, Cloudflare, Sentry et, si ses fonctions sont activées, le fournisseur d’IA peuvent traiter des données hors de Tunisie, notamment dans l’Union européenne et aux États-Unis. La loi n° 2004-63 soumet le transfert de données personnelles vers l’étranger à l’autorisation de l’INPDP : ces transferts seront soumis à son autorisation avant l’ouverture de l’agence. Konnect traite les paiements en Tunisie.",
+            "Vercel, Neon, Google, Cloudflare, Sentry et, si ses fonctions sont activées, le fournisseur d’IA peuvent traiter des données hors de Tunisie, notamment dans l’Union européenne et aux États-Unis. La loi n° 2004-63 soumet le transfert de données personnelles vers l’étranger à l’autorisation de l’INPDP (référence INPDP : {{inpdp}}). Konnect traite les paiements en Tunisie.",
           ],
         },
         {
@@ -177,7 +177,7 @@ export const LEGAL: Docs = {
         {
           h: "Vos droits",
           p: [
-            "Conformément à la loi n° 2004-63, vous pouvez accéder à vos données, les faire rectifier, compléter ou supprimer, et vous opposer à leur traitement pour des raisons légitimes. Vous pouvez corriger votre profil depuis votre espace client ; pour le reste, écrivez à bonjour@jasminsecret.tn. Nous répondons dans un délai d’un mois, après vérification de votre identité.",
+            "Conformément à la loi n° 2004-63, vous pouvez accéder à vos données, les faire rectifier, compléter ou supprimer, et vous opposer à leur traitement pour des raisons légitimes. Vous pouvez corriger votre profil depuis votre espace client ; pour le reste, écrivez à {{email}}. Nous répondons dans un délai d’un mois, après vérification de votre identité.",
             "Si notre réponse ne vous satisfait pas, vous pouvez saisir l’INPDP (Instance nationale de protection des données personnelles, Tunis, www.inpdp.tn).",
           ],
         },
@@ -186,12 +186,11 @@ export const LEGAL: Docs = {
     zh: {
       updated: PRIVACY_UPDATED,
       sections: [
-        { h: "高校课程项目", p: [DEMO_ZH, "本政策说明旅行社正式开业后的数据处理方式。演示版本中的账户与预订均为虚构。"] },
         {
           h: "数据控制者",
           p: [
-            "雅斯敏·达乌（Yasmine Dhaou），茉莉秘境创始人，地址：突尼斯莫纳斯提尔 5000，哈比卜·布尔吉巴大道。有关个人数据的任何问题，请联系 bonjour@jasminsecret.tn。",
-            "数据处理遵守 2004 年 7 月 27 日第 2004-63 号个人数据保护组织法，并受突尼斯国家个人数据保护局（INPDP）监督。旅行社开业前将向 INPDP 申报相关处理。对居住在欧盟的旅客，同时适用《通用数据保护条例》（GDPR）。",
+            "雅斯敏·达乌（Yasmine Dhaou），{{name}}创始人，地址：{{address}}。有关个人数据的任何问题，请联系 {{email}}。",
+            "数据处理遵守 2004 年 7 月 27 日第 2004-63 号个人数据保护组织法，并受突尼斯国家个人数据保护局（INPDP）监督。INPDP 参考编号：{{inpdp}}。对居住在欧盟的旅客，同时适用《通用数据保护条例》（GDPR）。",
           ],
         },
         {
@@ -233,7 +232,7 @@ export const LEGAL: Docs = {
         {
           h: "向突尼斯境外传输",
           p: [
-            "Vercel、Neon、Google、Cloudflare、Sentry 以及（如已启用 AI 功能）AI 服务商可能在突尼斯境外（尤其是欧盟与美国）处理数据。第 2004-63 号法律规定，向境外传输个人数据须经 INPDP 批准：旅行社开业前将就这些传输申请批准。Konnect 在突尼斯境内处理付款。",
+            "Vercel、Neon、Google、Cloudflare、Sentry 以及（如已启用 AI 功能）AI 服务商可能在突尼斯境外（尤其是欧盟与美国）处理数据。第 2004-63 号法律规定，向境外传输个人数据须经 INPDP 批准（INPDP 参考编号：{{inpdp}}）。Konnect 在突尼斯境内处理付款。",
           ],
         },
         {
@@ -248,7 +247,7 @@ export const LEGAL: Docs = {
         {
           h: "您的权利",
           p: [
-            "根据第 2004-63 号法律，您有权查看、更正、补充或删除您的数据，并可基于正当理由反对数据处理。您可以在个人中心修改资料；其他请求请发送邮件至 bonjour@jasminsecret.tn。我们会在核实身份后一个月内答复。",
+            "根据第 2004-63 号法律，您有权查看、更正、补充或删除您的数据，并可基于正当理由反对数据处理。您可以在个人中心修改资料；其他请求请发送邮件至 {{email}}。我们会在核实身份后一个月内答复。",
             "如对答复不满意，您可以向突尼斯国家个人数据保护局（INPDP，突尼斯市，www.inpdp.tn）投诉。",
           ],
         },
@@ -257,12 +256,11 @@ export const LEGAL: Docs = {
     en: {
       updated: PRIVACY_UPDATED,
       sections: [
-        { h: "University project", p: [DEMO_EN, "This policy describes the processing as it will be carried out once the agency opens. Accounts and bookings on the demonstration version are fictitious."] },
         {
           h: "Data controller",
           p: [
-            "Yasmine Dhaou, founder of Jasmin Secret, avenue Habib Bourguiba, 5000 Monastir, Tunisia. For any question about your data: bonjour@jasminsecret.tn.",
-            "Processing is governed by Organic Law no. 2004-63 of 27 July 2004 on the protection of personal data, under the supervision of the Tunisian National Authority for the Protection of Personal Data (INPDP). It will be declared to the INPDP before the agency opens. For travellers living in the European Union, the GDPR also applies.",
+            "Yasmine Dhaou, founder of {{name}}, {{address}}. For any question about your data: {{email}}.",
+            "Processing is governed by Organic Law no. 2004-63 of 27 July 2004 on the protection of personal data, under the supervision of the Tunisian National Authority for the Protection of Personal Data (INPDP). INPDP reference: {{inpdp}}. For travellers living in the European Union, the GDPR also applies.",
           ],
         },
         {
@@ -304,7 +302,7 @@ export const LEGAL: Docs = {
         {
           h: "Transfers outside Tunisia",
           p: [
-            "Vercel, Neon, Google, Cloudflare, Sentry and, if its features are enabled, the AI provider may process data outside Tunisia, in particular in the European Union and the United States. Law no. 2004-63 makes any transfer of personal data abroad subject to the INPDP’s authorisation: these transfers will be submitted for authorisation before the agency opens. Konnect processes payments in Tunisia.",
+            "Vercel, Neon, Google, Cloudflare, Sentry and, if its features are enabled, the AI provider may process data outside Tunisia, in particular in the European Union and the United States. Law no. 2004-63 makes any transfer of personal data abroad subject to the INPDP’s authorisation (INPDP reference: {{inpdp}}). Konnect processes payments in Tunisia.",
           ],
         },
         {
@@ -319,7 +317,7 @@ export const LEGAL: Docs = {
         {
           h: "Your rights",
           p: [
-            "Under Law no. 2004-63, you can access your data, have it corrected, completed or deleted, and object to its processing on legitimate grounds. You can correct your profile from your client area; for anything else, write to bonjour@jasminsecret.tn. We answer within one month, after checking your identity.",
+            "Under Law no. 2004-63, you can access your data, have it corrected, completed or deleted, and object to its processing on legitimate grounds. You can correct your profile from your client area; for anything else, write to {{email}}. We answer within one month, after checking your identity.",
             "If our answer does not satisfy you, you can refer the matter to the INPDP (National Authority for the Protection of Personal Data, Tunis, www.inpdp.tn).",
           ],
         },
@@ -327,3 +325,32 @@ export const LEGAL: Docs = {
     },
   },
 };
+
+/** What a page shows for a value that is not configured (production refuses to start without them, see lib/env.ts). */
+const NOT_SET = "—";
+
+const TOKEN = /\{\{(name|address|phone|email|rne|matriculeFiscal|licenceOntt|inpdp)\}\}/g;
+
+/** The legal documents with the company's own details filled in. */
+export function buildLegal(company: Company): Docs {
+  const values: Record<string, string> = {
+    name: company.name ?? "Jasmin Secret",
+    address: company.address ?? NOT_SET,
+    phone: company.phone ?? NOT_SET,
+    email: company.email ?? NOT_SET,
+    rne: company.rne ?? NOT_SET,
+    matriculeFiscal: company.matriculeFiscal ?? NOT_SET,
+    licenceOntt: company.licenceOntt ?? NOT_SET,
+    inpdp: company.inpdp ?? NOT_SET,
+  };
+  const fill = (text: string) => text.replace(TOKEN, (_, key: string) => values[key]);
+  const out = {} as Docs;
+  for (const doc of Object.keys(RAW) as (keyof Docs)[]) {
+    out[doc] = {} as Docs[typeof doc];
+    for (const locale of Object.keys(RAW[doc]) as Locale[]) {
+      const d = RAW[doc][locale];
+      out[doc][locale] = { updated: d.updated, sections: d.sections.map((sec) => ({ h: sec.h, p: sec.p.map(fill) })) };
+    }
+  }
+  return out;
+}

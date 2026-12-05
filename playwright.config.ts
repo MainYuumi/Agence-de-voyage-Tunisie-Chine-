@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
-import { KONNECT_URL, MOCK_URL, OUTBOX, SIMULATED_URL } from "./tests/support/constants";
+import { COMPANY_FIXTURE, KONNECT_URL, MOCK_URL, OUTBOX, SIMULATED_URL } from "./tests/support/constants";
 
 /**
  * End-to-end tests (tests/e2e), on the production build, against the test database (DATABASE_URL_TEST).
@@ -20,6 +20,7 @@ const serverEnv = {
   DATABASE_URL: testDatabase,
   DIRECT_URL: testDatabase,
   DEMO_MODE: "true",
+  ...COMPANY_FIXTURE,
   MAIL_OUTBOX: OUTBOX,
   AUTH_SECRET: process.env.AUTH_SECRET ?? "e2e-secret-e2e-secret-e2e-secret-0123456789",
   // Cloudflare's test keys: the widget always passes.

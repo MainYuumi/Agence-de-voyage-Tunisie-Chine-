@@ -15,7 +15,7 @@ import { TileBand } from "@/components/sbs/TileBand";
 import { Photo } from "@/components/ui/Photo";
 import { Price } from "@/components/ui/Price";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { FakeQr } from "@/components/ui/FakeQr";
+import { COMPANY } from "@/lib/company";
 import { formatCny, formatEur, pad2 } from "@/lib/format";
 import { PHOTOS, creditLine, photoSrc, pickUnused, resolvePhoto, type PhotoKey } from "@/lib/images";
 import { pick, tr } from "@/lib/localized";
@@ -334,7 +334,7 @@ export default async function HomePage({ params }: Props) {
         </section>
       ) : null}
 
-      {/* Our commitments: the patio. (No traveller reviews: the agency is a university project, nothing invented.) */}
+      {/* Our commitments: the patio. (No traveller reviews: nothing invented.) */}
       <section className="mt-24 md:mt-36" aria-labelledby="pledges-title">
         <TileBand />
         <div className="bg-scarf-jaune relative py-20 md:py-28">
@@ -379,13 +379,12 @@ export default async function HomePage({ params }: Props) {
                 <ArrowRight size={16} strokeWidth={1.25} aria-hidden />
               </Link>
             </div>
-            <div className="relative flex items-center gap-5 border-t border-chaux/25 pt-8">
-              <FakeQr seed="home-wechat" label={t("contactWechat")} size={80} />
-              <div>
+            {COMPANY.wechat ? (
+              <div className="relative border-t border-chaux/25 pt-8">
                 <p className="text-sm">{t("contactWechat")}</p>
-                <p className="mt-1 text-xs text-chaux/75">WeChat ID · JasminSecretTN</p>
+                <p className="mt-1 text-xs text-chaux/75">WeChat ID · {COMPANY.wechat}</p>
               </div>
-            </div>
+            ) : null}
           </div>
         </div>
       </section>

@@ -25,7 +25,7 @@ export function PaymentPanel({ reference, amountLabel }: { reference: string; am
     if (state === "processing") return;
     setState("processing");
     try {
-      // The server action runs while the simulated 2 s verification is shown.
+      // The server action runs while the 2 s verification is shown.
       const [res] = await Promise.all([confirmPayment({ reference, method }, locale), wait(PROCESSING_MS)]);
       if (!res.ok) {
         setState("error");
@@ -59,13 +59,12 @@ export function PaymentPanel({ reference, amountLabel }: { reference: string; am
       <div className="mt-8 border border-rule bg-surface p-6 md:p-10">
         {usesQr ? (
           <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
-            <FakeQr seed={`${reference}-${method}`} label={t("qrNote")} size={168} />
+            <FakeQr seed={`${reference}-${method}`} label={p(method)} size={168} />
             <div>
               <p className="font-serif text-2xl">{t("scanWith", { app: p(method) })}</p>
               <p className="mt-2 text-sm text-muted">
                 {t("amountDue")} · <span className="text-ink">{amountLabel}</span>
               </p>
-              <p className="mt-2 text-xs text-muted">{t("qrNote")}</p>
               <button type="button" className="btn btn-primary mt-6" onClick={() => pay()} disabled={state === "processing"}>
                 {t("iHavePaid")}
               </button>
@@ -103,7 +102,6 @@ export function PaymentPanel({ reference, amountLabel }: { reference: string; am
               </label>
               <input id="card-cvc" className="field" inputMode="numeric" autoComplete="off" placeholder="123" />
             </div>
-            <p className="text-xs text-muted sm:col-span-2">{t("cardDemo")}</p>
             <button type="submit" className="btn btn-primary sm:col-span-2" disabled={state === "processing"}>
               {t("pay", { amount: amountLabel })}
             </button>

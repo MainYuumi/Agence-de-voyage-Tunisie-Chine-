@@ -1,13 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { FakeQr } from "@/components/ui/FakeQr";
 import { Birdcage } from "@/components/sbs/Birdcage";
 import { MachmoumDivider } from "@/components/sbs/JasminePhotos";
 import { TileBand } from "@/components/sbs/TileBand";
-import { CONTACT } from "@/lib/site";
+import { COMPANY } from "@/lib/company";
 
-const { lat, lng } = CONTACT.office;
-const OSM_URL = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
+const OSM_URL = COMPANY.office
+  ? `https://www.openstreetmap.org/?mlat=${COMPANY.office.lat}&mlon=${COMPANY.office.lng}#map=17/${COMPANY.office.lat}/${COMPANY.office.lng}`
+  : null;
 
 export async function Footer() {
   const [t, nav] = await Promise.all([getTranslations("footer"), getTranslations("nav")]);
@@ -52,20 +52,32 @@ export async function Footer() {
           <p className="mt-2 font-serif text-lg text-muted">茉莉秘境</p>
           <MachmoumDivider className="mt-6 justify-start [&>span:first-child]:hidden" />
           <address className="mt-8 max-w-xs text-sm not-italic leading-relaxed text-muted">
-            {t("address")}
-            <br />
-            <a href={OSM_URL} target="_blank" rel="noopener noreferrer" className="link-quiet text-ink">
-              {t("mapLink")}
-              <span className="sr-only"> {t("newTab")}</span>
-            </a>
-            <br />
-            <a href={`mailto:${CONTACT.email}`} className="link-quiet text-ink">
-              {CONTACT.email}
-            </a>
-            <br />
-            <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`} className="link-quiet text-ink">
-              {CONTACT.phone}
-            </a>
+            {COMPANY.address}
+            {OSM_URL ? (
+              <>
+                <br />
+                <a href={OSM_URL} target="_blank" rel="noopener noreferrer" className="link-quiet text-ink">
+                  {t("mapLink")}
+                  <span className="sr-only"> {t("newTab")}</span>
+                </a>
+              </>
+            ) : null}
+            {COMPANY.email ? (
+              <>
+                <br />
+                <a href={`mailto:${COMPANY.email}`} className="link-quiet text-ink">
+                  {COMPANY.email}
+                </a>
+              </>
+            ) : null}
+            {COMPANY.phone ? (
+              <>
+                <br />
+                <a href={`tel:${COMPANY.phone.replace(/\s/g, "")}`} className="link-quiet text-ink">
+                  {COMPANY.phone}
+                </a>
+              </>
+            ) : null}
           </address>
         </div>
 
@@ -86,22 +98,21 @@ export async function Footer() {
           ))}
         </div>
 
-        <div className="flex items-start gap-5 md:col-span-3 md:justify-end">
-          <FakeQr seed="footer-wechat" label={`${t("wechat")} — ${t("wechatId")}`} size={104} />
-          <div className="text-sm">
+        {COMPANY.wechat ? (
+          <div className="text-sm md:col-span-3 md:text-right">
             <p className="eyebrow">{t("wechat")}</p>
-            <p className="mt-3 text-muted">{t("wechatId")}</p>
+            <p className="mt-3 text-muted">ID : {COMPANY.wechat}</p>
           </div>
-        </div>
+        ) : null}
       </div>
 
       <div className="border-t border-rule">
         <div className="container-x flex flex-col gap-2 py-6 text-xs text-muted md:flex-row md:justify-between">
           <p>
-            © {year} Jasmin Secret. {t("rights")} {t("licence")}
+            © {year} {COMPANY.name ?? "Jasmin Secret"}. {t("rights")}
           </p>
           <p>
-            {t("photos")} {t("demo")}
+            {t("photos")}
           </p>
         </div>
       </div>

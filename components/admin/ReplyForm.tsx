@@ -30,7 +30,7 @@ export function ReplyForm({
         return;
       }
       setHandled(nextHandled);
-      setMessage({ ok: true, text: res.emailed ? "Enregistré, réponse envoyée par email (aperçu Ethereal dans la console)." : "Enregistré." });
+      setMessage({ ok: true, text: res.emailed ? "Enregistré, réponse envoyée par email." : "Enregistré." });
       router.refresh();
     });
 

@@ -115,16 +115,13 @@ function useErrorText() {
 
 const withCallback = (path: string, callbackUrl?: string) => (callbackUrl ? `${path}?callbackUrl=${encodeURIComponent(callbackUrl)}` : path);
 
-/** `demo`: the seed's demo account, passed by the page only in demo mode (DEMO_MODE in lib/site.ts). */
 export function SignInForm({
   callbackUrl,
   notice,
-  demo,
   turnstileSiteKey,
 }: {
   callbackUrl?: string;
   notice?: string;
-  demo?: { email: string; password: string };
   turnstileSiteKey: string;
 }) {
   const t = useTranslations("auth");
@@ -133,12 +130,10 @@ export function SignInForm({
   const human = useHumanCheck(turnstileSiteKey);
   const [serverError, setServerError] = useState<ServerError | null>(null);
   const [resent, setResent] = useState(false);
-  const [filled, setFilled] = useState(false);
   const [pending, startTransition] = useTransition();
   const {
     register,
     handleSubmit,
-    setValue,
     getValues,
     formState: { errors },
   } = useForm<SignInInput>({ resolver: zodResolver(signInSchema), defaultValues: { remember: true } });
@@ -161,13 +156,6 @@ export function SignInForm({
       if (res.ok) setResent(true);
       else setServerError(res.error ?? "captcha");
     });
-
-  const fillDemo = () => {
-    if (!demo) return;
-    setValue("email", demo.email, { shouldValidate: true });
-    setValue("password", demo.password, { shouldValidate: true });
-    setFilled(true);
-  };
 
   return (
     <div className="space-y-7">
@@ -212,16 +200,6 @@ export function SignInForm({
       </form>
       <OrSeparator />
       <SwitchLink question={t("noAccount")} label={t("createOne")} href={withCallback("/inscription", callbackUrl)} />
-      {demo ? (
-      <div className="text-center">
-        <button type="button" onClick={fillDemo} className="link-line text-xs text-muted hover:text-ink">
-          {t("demoFill")}
-        </button>
-        <p aria-live="polite" className="sr-only">
-          {filled ? t("demoFilled") : ""}
-        </p>
-      </div>
-      ) : null}
     </div>
   );
 }
@@ -319,8 +297,7 @@ export function SignUpForm({ callbackUrl, turnstileSiteKey }: { callbackUrl?: st
   );
 }
 
-/** `demoNote`: in demo mode without SMTP, says where the email really goes (Ethereal). */
-export function ForgotPasswordForm({ turnstileSiteKey, demoNote }: { turnstileSiteKey: string; demoNote: boolean }) {
+export function ForgotPasswordForm({ turnstileSiteKey }: { turnstileSiteKey: string }) {
   const t = useTranslations("auth");
   const locale = useLocale();
   const errorText = useErrorText();
@@ -365,7 +342,6 @@ export function ForgotPasswordForm({ turnstileSiteKey, demoNote }: { turnstileSi
       {sent ? (
         <div role="status" className="space-y-3 border-l-2 border-ok bg-white px-4 py-4 text-sm">
           <p className="text-ink">{t("forgotSent")}</p>
-          {demoNote ? <p className="text-xs text-muted">{t("forgotDemo")}</p> : null}
         </div>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">

@@ -1,11 +1,12 @@
 import { getTranslations } from "next-intl/server";
-import { LEGAL } from "@/lib/content/legal";
+import { COMPANY } from "@/lib/company";
+import { buildLegal, type LegalDoc } from "@/lib/content/legal";
 import { formatDate, pad2 } from "@/lib/format";
 import { pick } from "@/lib/localized";
 
-export async function LegalPage({ doc, locale }: { doc: keyof typeof LEGAL; locale: string }) {
+export async function LegalPage({ doc, locale }: { doc: "notice" | "terms" | "privacy"; locale: string }) {
   const t = await getTranslations({ locale, namespace: "legal" });
-  const content = pick(LEGAL[doc], locale);
+  const content: LegalDoc = pick(buildLegal(COMPANY)[doc], locale);
   const title = t(doc === "notice" ? "noticeTitle" : doc === "terms" ? "termsTitle" : "privacyTitle");
 
   return (

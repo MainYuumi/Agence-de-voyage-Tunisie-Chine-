@@ -28,7 +28,7 @@ test("Konnect : échec puis succès, confirmé une seule fois malgré les webhoo
   const reference = await newBooking(page, `tour=sahara-prive-douz&date=${dateIn(60)}&travelers=2&guide=1&singles=1&cuisine=1`);
   const booking = await db.booking.findUniqueOrThrow({ where: { reference } });
   await expect(page.locator("main")).toContainText("Montant débité en dinars");
-  await expect(page.locator("main")).toContainText("Environnement de test Konnect");
+  await expect(page.locator("main")).not.toContainText(/environnement de test|sandbox|simul/i);
   await expect(page.locator('input[name="method"]')).toHaveCount(0);
 
   // The link is created by the server: amount in millimes, TND, order = reference, webhook in the page's language.

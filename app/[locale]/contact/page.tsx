@@ -4,10 +4,10 @@ import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { RouteMap } from "@/components/map/RouteMap";
-import { FakeQr } from "@/components/ui/FakeQr";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { prisma } from "@/lib/prisma";
-import { CONTACT, buildMetadata } from "@/lib/site";
+import { COMPANY } from "@/lib/company";
+import { buildMetadata } from "@/lib/site";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -19,9 +19,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ContactPage({ params }: Props) {
   const { locale } = await params;
-  const [t, f, session] = await Promise.all([
+  const [t, session] = await Promise.all([
     getTranslations({ locale, namespace: "contact" }),
-    getTranslations({ locale, namespace: "footer" }),
     auth(),
   ]);
   const user = session?.user ? await prisma.user.findUnique({ where: { id: session.user.id } }) : null;
@@ -36,7 +35,7 @@ export default async function ContactPage({ params }: Props) {
             <div>
               <dt className="eyebrow">{t("officeTitle")}</dt>
               <dd className="mt-3 leading-relaxed">
-                {f("address")}
+                {COMPANY.address}
                 <br />
                 <span className="text-muted">{t("hours")}</span>
               </dd>
@@ -44,28 +43,31 @@ export default async function ContactPage({ params }: Props) {
             <div>
               <dt className="eyebrow">{t("emailTitle")}</dt>
               <dd className="mt-3">
-                <a href={`mailto:${CONTACT.email}`} className="link-line">
-                  {CONTACT.email}
-                </a>
-                <br />
-                <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`} className="link-quiet">
-                  {CONTACT.phone}
-                </a>
+                {COMPANY.email ? (
+                  <a href={`mailto:${COMPANY.email}`} className="link-line">
+                    {COMPANY.email}
+                  </a>
+                ) : null}
+                {COMPANY.phone ? (
+                  <>
+                    <br />
+                    <a href={`tel:${COMPANY.phone.replace(/\s/g, "")}`} className="link-quiet">
+                      {COMPANY.phone}
+                    </a>
+                  </>
+                ) : null}
               </dd>
             </div>
-            <div>
-              <dt className="eyebrow">{t("wechatTitle")}</dt>
-              <dd className="mt-4 flex items-center gap-6">
-                <FakeQr seed="contact-wechat" label={`${t("wechatTitle")} ${CONTACT.wechatId} — ${t("wechatDemo")}`} size={132} />
-                <span>
+            {COMPANY.wechat ? (
+              <div>
+                <dt className="eyebrow">{t("wechatTitle")}</dt>
+                <dd className="mt-3">
                   {t("wechatBody")}
                   <br />
-                  <span className="text-muted">ID · {CONTACT.wechatId}</span>
-                  <br />
-                  <span className="text-xs text-muted">{t("wechatDemo")}</span>
-                </span>
-              </dd>
-            </div>
+                  <span className="text-muted">ID · {COMPANY.wechat}</span>
+                </dd>
+              </div>
+            ) : null}
           </dl>
         </div>
 
@@ -74,15 +76,17 @@ export default async function ContactPage({ params }: Props) {
         </div>
       </div>
 
-      <div className="container-x mt-16">
-        <RouteMap
-          label={t("mapLabel")}
-          stops={[{ lat: CONTACT.office.lat, lng: CONTACT.office.lng, label: "Jasmin Secret · Monastir" }]}
-          showRoute={false}
-          zoom={14}
-          className="h-[360px] md:h-[440px]"
-        />
-      </div>
+      {COMPANY.office ? (
+        <div className="container-x mt-16">
+          <RouteMap
+            label={t("mapLabel")}
+            stops={[{ lat: COMPANY.office.lat, lng: COMPANY.office.lng, label: COMPANY.name ?? "Jasmin Secret" }]}
+            showRoute={false}
+            zoom={14}
+            className="h-[360px] md:h-[440px]"
+          />
+        </div>
+      ) : null}
     </>
   );
 }

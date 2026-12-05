@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { LEGAL } from "@/lib/content/legal";
+import { buildLegal } from "@/lib/content/legal";
+
+const LEGAL = buildLegal({ name: "Test SARL", address: "1 rue X", phone: "+216 1", email: "a@b.tn", rne: "R1", matriculeFiscal: "M1", licenceOntt: "L1", inpdp: "I1" });
 
 describe("page de confidentialité : IA générative", () => {
   it.each([

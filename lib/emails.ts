@@ -2,7 +2,7 @@ import "server-only";
 import type { MailInput } from "./mail";
 import { formatCny, formatDate, formatEur, formatTnd } from "./format";
 import type { Locale } from "./constants";
-import { CONTACT } from "./site";
+import { COMPANY } from "./company";
 import fr from "@/messages/fr.json";
 
 type L = Locale;
@@ -23,7 +23,7 @@ function layout(locale: string, title: string, body: string): string {
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFBF5;border:1px solid #D6E2EE;border-top:4px solid #0F5BA7">
 <tr><td style="padding:28px 40px;border-bottom:1px solid #D6E2EE"><span style="font-family:Georgia,'Songti SC',serif;font-size:26px;color:#0B3D6E">Jasmin Secret</span><span style="font-family:Georgia,'Songti SC',serif;font-size:15px;color:#4B6584;margin-left:10px">茉莉秘境</span></td></tr>
 <tr><td style="padding:36px 40px"><h1 style="font-family:Georgia,'Songti SC',serif;font-weight:400;font-size:30px;line-height:1.15;color:#0B3D6E;margin:0 0 24px">${escape(title)}</h1>${body}</td></tr>
-<tr><td style="padding:24px 40px;border-top:1px solid #D6E2EE;font-size:12px;line-height:1.6;color:#4B6584">Avenue Habib Bourguiba, 5000 Monastir · ${CONTACT.email} · WeChat ${CONTACT.wechatId}</td></tr>
+<tr><td style="padding:24px 40px;border-top:1px solid #D6E2EE;font-size:12px;line-height:1.6;color:#4B6584">${escape([COMPANY.name, COMPANY.address, COMPANY.email, COMPANY.phone].filter(Boolean).join(" · "))}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -52,11 +52,6 @@ const COPY = {
   total: { zh: "总价", fr: "Total", en: "Total" },
   approx: { zh: "约", fr: "soit env.", en: "approx." },
   charged: { zh: "实际扣款", fr: "Montant débité", en: "Amount charged" },
-  demo: {
-    zh: "演示项目：此付款为模拟付款，未产生任何实际扣款。",
-    fr: "Projet de démonstration : ce paiement est simulé, aucun montant n’a été prélevé.",
-    en: "Demo project: this payment is simulated and nothing was charged.",
-  },
 } as const;
 
 const METHOD: Record<string, Record<L, string>> = {
@@ -79,8 +74,6 @@ export function bookingConfirmationEmail(input: {
   method: string;
   /** Konnect payments: the amount charged in dinars (millimes). */
   totalTnd?: number;
-  /** Simulated checkout (demo mode): the email says nothing was charged. */
-  simulated: boolean;
 }): MailInput {
   const l = input.locale;
   const title = pickL(COPY.title, l);
@@ -98,7 +91,7 @@ export function bookingConfirmationEmail(input: {
   const html = layout(
     l,
     title,
-    `${paragraph(intro)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>${input.simulated ? `<p style="font-size:12px;color:#4B6584;margin:24px 0 0">${escape(pickL(COPY.demo, l))}</p>` : ""}`,
+    `${paragraph(intro)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>`,
   );
   const text = [
     title,
@@ -111,7 +104,6 @@ export function bookingConfirmationEmail(input: {
     `${pickL(COPY.travelers, l)}: ${input.travelers}`,
     `${pickL(COPY.total, l)}: ${total}`,
     ...(input.totalTnd ? [`${pickL(COPY.charged, l)}: ${formatTnd(input.totalTnd, l)}`] : []),
-    ...(input.simulated ? ["", pickL(COPY.demo, l)] : []),
   ].join("\n");
   return { to: input.to, subject: `${pickL(COPY.subject, l)} ${input.reference} · Jasmin Secret`, html, text };
 }

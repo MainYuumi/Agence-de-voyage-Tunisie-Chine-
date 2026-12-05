@@ -5,21 +5,10 @@ import { resolveDemoMode } from "./demo-mode";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 /**
- * Demo mode (DEMO_MODE, see lib/demo-mode.ts): the "University project – no real bookings"
- * banner and the "Fill in with the demo account" button. Read on the server only: the
- * variable is not sent to the browser.
+ * Test mode (DEMO_MODE="true", see lib/demo-mode.ts): off everywhere unless a test script, the CI or the Vitest /
+ * Playwright configuration turns it on. Nothing visible to visitors depends on it. Server side only.
  */
-export const DEMO_MODE = resolveDemoMode(process.env.DEMO_MODE, SITE_URL);
-
-/** The demo client account created by the demo seed (see README). Only sent to the browser in demo mode. */
-export const DEMO_ACCOUNT = { email: "client@demo.cn", password: "Client1234!" } as const;
-
-export const CONTACT = {
-  email: "bonjour@jasminsecret.tn",
-  phone: "+216 76 000 888",
-  wechatId: "JasminSecretTN",
-  office: { lat: 35.777, lng: 10.8262 },
-} as const;
+export const DEMO_MODE = resolveDemoMode(process.env.DEMO_MODE);
 
 /** Public path for a locale: Chinese has no prefix. */
 export function localePath(locale: string, path: string): string {

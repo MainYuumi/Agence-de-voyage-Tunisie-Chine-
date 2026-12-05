@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { missingCompany } from "./company";
 import { isLocalUrl, resolveDemoMode } from "./demo-mode";
 
 /**
  * Environment variables, checked once when the server starts (instrumentation.ts)
- * and when `next build` runs (next.config.ts). In production without demo mode, a
+ * and when `next build` runs (next.config.ts). In production, a
  * missing or placeholder secret stops the application instead of letting it run
  * half configured. No Next.js or server-only import: the seed and scripts use it too.
  */
@@ -29,19 +30,19 @@ const baseSchema = z.object({
   DIRECT_URL: postgresUrl,
   AUTH_SECRET: z.string({ error: "manquante" }).min(1, "manquante"),
   NEXT_PUBLIC_SITE_URL: z.string().url("doit être une URL complète (https://…)").default("http://localhost:3000"),
-  DEMO_MODE: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["true", "false"], { message: "doit valoir true, false ou rester vide" }).optional()),
+  DEMO_MODE: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["true", "false"], { message: "doit valoir true, false ou rester vide (vide = coupé)" }).optional()),
   AUTH_TRUST_HOST: optional,
-  // Outgoing mail (Gmail SMTP). Without SMTP_USER: Ethereal test account, in demo mode only.
+  // Outgoing mail (Gmail SMTP). Without SMTP_USER (development): emails are not sent, the failure is logged.
   SMTP_HOST: optional,
   SMTP_PORT: optional.pipe(z.string().regex(/^\d+$/, "nombre attendu (465 ou 587)").optional()),
   SMTP_USER: optional,
   SMTP_PASS: optional,
   MAIL_FROM: optional,
   AGENCY_INBOX: optional.pipe(z.string().email("adresse email attendue").optional()),
-  // Cloudflare Turnstile. Empty: Cloudflare's test keys (always pass), refused in production outside demo mode.
+  // Cloudflare Turnstile. Empty: Cloudflare's test keys (always pass), refused in production.
   TURNSTILE_SITE_KEY: optional,
   TURNSTILE_SECRET_KEY: optional,
-  // Encrypts the admins' TOTP secrets (32 random bytes in base64). Empty: derived from AUTH_SECRET (demo only).
+  // Encrypts the admins' TOTP secrets (32 random bytes in base64). Empty: derived from AUTH_SECRET (test mode only).
   TOTP_ENCRYPTION_KEY: optional.pipe(
     z
       .string()
@@ -51,19 +52,31 @@ const baseSchema = z.object({
   // Error tracking (Sentry, free plan): empty = off. The DSN of the Sentry project (Settings > Client Keys).
   SENTRY_DSN: optional.pipe(z.string().url("DSN Sentry attendu (https://…@….ingest.sentry.io/…)").optional()),
   SENTRY_ENVIRONMENT: optional,
-  // Automated tests: emails written as JSON files in this folder instead of being sent (demo mode only).
+  // Automated tests: emails written as JSON files in this folder instead of being sent (test mode only).
   MAIL_OUTBOX: optional,
-  // Konnect payment gateway (lib/konnect.ts). Both empty: simulated payment, in demo mode only.
+  // Konnect payment gateway (lib/konnect.ts). Both required in production.
   KONNECT_API_KEY: optional,
   KONNECT_WALLET_ID: optional,
   KONNECT_MODE: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["sandbox", "production"], { message: "doit valoir sandbox ou production" }).default("sandbox")),
   // Generative AI (trip composer, photo search; lib/ai). No AI_API_KEY: those features are hidden. `fake`: local stand-in
-  // for tests and the demo, refused in production outside demo mode.
+  // for the automated tests, refused in production.
   AI_PROVIDER: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["anthropic", "openai", "fake"], { message: "doit valoir anthropic, openai ou fake" }).optional()),
   AI_API_KEY: optional,
   AI_MODEL: optional,
   AI_BASE_URL: optional.pipe(z.string().url("URL attendue (https://…)").optional()),
-  // Tests only: another API address (a local stand-in for Konnect). Refused in production outside demo mode.
+  // Company identity (lib/company.ts): required in production, never invented.
+  COMPANY_NAME: optional,
+  COMPANY_ADDRESS: optional,
+  COMPANY_PHONE: optional,
+  COMPANY_EMAIL: optional.pipe(z.string().email("adresse email attendue").optional()),
+  COMPANY_WECHAT: optional,
+  COMPANY_LAT: optional.pipe(z.string().regex(/^-?\d+(\.\d+)?$/, "nombre attendu (35.7770)").optional()),
+  COMPANY_LNG: optional.pipe(z.string().regex(/^-?\d+(\.\d+)?$/, "nombre attendu (10.8262)").optional()),
+  RNE: optional,
+  MATRICULE_FISCAL: optional,
+  LICENCE_ONTT: optional,
+  INPDP_DECLARATION: optional,
+  // Tests only: another API address (a local stand-in for Konnect). Refused in production.
   KONNECT_API_URL: optional.pipe(z.string().url("URL attendue").optional()),
 });
 
@@ -79,8 +92,13 @@ export function checkEnv(source: NodeJS.ProcessEnv = process.env): { env?: Env; 
   }
   const data = parsed.data;
   const production = data.NODE_ENV === "production";
-  const demoMode = resolveDemoMode(data.DEMO_MODE, data.NEXT_PUBLIC_SITE_URL);
+  const demoMode = resolveDemoMode(data.DEMO_MODE);
   const problems: Problem[] = [];
+
+  // Test mode switches off every production check: never on the live Vercel deployment.
+  if (demoMode && source.VERCEL_ENV === "production") {
+    problems.push({ name: "DEMO_MODE", message: "réservé aux tests automatisés : à retirer du déploiement de production" });
+  }
 
   if (production) {
     // Sessions and password-reset links are signed with this secret: it must be long and random.
@@ -92,38 +110,46 @@ export function checkEnv(source: NodeJS.ProcessEnv = process.env): { env?: Env; 
   if (production && !demoMode) {
     const url = data.NEXT_PUBLIC_SITE_URL;
     if (isLocalUrl(url) || !url.startsWith("https://")) {
-      problems.push({ name: "NEXT_PUBLIC_SITE_URL", message: "adresse publique en https:// attendue hors mode démo" });
+      problems.push({ name: "NEXT_PUBLIC_SITE_URL", message: "adresse publique en https:// attendue en production" });
     }
     for (const name of ["DATABASE_URL", "DIRECT_URL"] as const) {
-      if (/@(localhost|127\.0\.0\.1)[:/]/.test(data[name])) problems.push({ name, message: "base locale refusée hors mode démo" });
+      if (/@(localhost|127\.0\.0\.1)[:/]/.test(data[name])) problems.push({ name, message: "base locale refusée en production" });
     }
-    if (!data.TOTP_ENCRYPTION_KEY) problems.push({ name: "TOTP_ENCRYPTION_KEY", message: "obligatoire hors mode démo (secrets de double authentification)" });
+    if (!data.TOTP_ENCRYPTION_KEY) problems.push({ name: "TOTP_ENCRYPTION_KEY", message: "obligatoire en production (secrets de double authentification)" });
     for (const name of ["TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"] as const) {
       const v = data[name];
-      if (!v || TURNSTILE_TEST_KEYS.test(v)) problems.push({ name, message: "vraie clé Cloudflare Turnstile attendue hors mode démo" });
+      if (!v || TURNSTILE_TEST_KEYS.test(v)) problems.push({ name, message: "vraie clé Cloudflare Turnstile attendue en production" });
     }
   }
 
-  // Real emails: required outside demo mode; Ethereal only stands in for them in demo mode.
-  if (!demoMode) {
+  // Company identity for the legal pages: every value is required in production (outside the
+  // automated tests): the build is the last place to notice a missing legal mention.
+  if (production && !demoMode) {
+    for (const name of missingCompany(source)) problems.push({ name, message: "obligatoire en production (mentions légales et CGV), aucune valeur n'est inventée" });
+  }
+  if (Boolean(data.COMPANY_LAT) !== Boolean(data.COMPANY_LNG)) problems.push({ name: data.COMPANY_LAT ? "COMPANY_LNG" : "COMPANY_LAT", message: "COMPANY_LAT et COMPANY_LNG vont ensemble" });
+
+  // Real emails: required in production outside test mode.
+  if (production && !demoMode) {
     for (const name of ["SMTP_USER", "SMTP_PASS", "AGENCY_INBOX"] as const) {
-      if (!data[name]) problems.push({ name, message: "obligatoire hors mode démo (emails réels)" });
+      if (!data[name]) problems.push({ name, message: "obligatoire en production (emails réels)" });
     }
-  } else if (data.SMTP_USER && !data.SMTP_PASS) {
+  }
+  if (data.SMTP_USER && !data.SMTP_PASS) {
     problems.push({ name: "SMTP_PASS", message: "obligatoire quand SMTP_USER est renseigné" });
   }
 
-  // Payments: Konnect outside demo mode; the simulated checkout only exists in demo mode.
+  // Payments: Konnect in production; the stand-in checkout only exists in test mode (DEMO_MODE=true).
   if (Boolean(data.KONNECT_API_KEY) !== Boolean(data.KONNECT_WALLET_ID)) {
     const name = data.KONNECT_API_KEY ? "KONNECT_WALLET_ID" : "KONNECT_API_KEY";
     problems.push({ name, message: "KONNECT_API_KEY et KONNECT_WALLET_ID vont ensemble" });
-  } else if (!demoMode && !data.KONNECT_API_KEY) {
-    for (const name of ["KONNECT_API_KEY", "KONNECT_WALLET_ID"] as const) problems.push({ name, message: "obligatoire hors mode démo (paiement Konnect)" });
+  } else if (production && !demoMode && !data.KONNECT_API_KEY) {
+    for (const name of ["KONNECT_API_KEY", "KONNECT_WALLET_ID"] as const) problems.push({ name, message: "obligatoire en production (paiement Konnect, seul moyen de paiement)" });
   }
-  if (production && !demoMode && data.AI_PROVIDER === "fake") problems.push({ name: "AI_PROVIDER", message: "« fake » est réservé aux tests et au mode démo" });
+  if (production && !demoMode && data.AI_PROVIDER === "fake") problems.push({ name: "AI_PROVIDER", message: "« fake » est réservé aux tests automatisés" });
   if (data.AI_BASE_URL && production && !data.AI_BASE_URL.startsWith("https://")) problems.push({ name: "AI_BASE_URL", message: "adresse en https:// attendue en production" });
-  if (!demoMode && data.MAIL_OUTBOX) problems.push({ name: "MAIL_OUTBOX", message: "réservée aux tests, à laisser vide hors mode démo" });
-  if (production && !demoMode && data.KONNECT_API_URL) problems.push({ name: "KONNECT_API_URL", message: "réservée aux tests, à laisser vide hors mode démo" });
+  if (production && !demoMode && data.MAIL_OUTBOX) problems.push({ name: "MAIL_OUTBOX", message: "réservée aux tests automatisés, à laisser vide" });
+  if (production && !demoMode && data.KONNECT_API_URL) problems.push({ name: "KONNECT_API_URL", message: "réservée aux tests automatisés, à laisser vide" });
 
   return { env: { ...data, demoMode, production }, problems };
 }
@@ -147,7 +173,7 @@ export function turnstileKeys(source: NodeJS.ProcessEnv = process.env) {
 }
 
 /**
- * Konnect settings, or null when the keys are absent (simulated payment in demo mode).
+ * Konnect settings, or null when the keys are absent (none: stand-in payment in test mode only).
  * API addresses from docs.konnect.network (Environments).
  */
 export function konnectSettings(source: NodeJS.ProcessEnv = process.env) {
@@ -167,7 +193,7 @@ export function mailSettings(source: NodeJS.ProcessEnv = process.env) {
   const port = Number(source.SMTP_PORT?.trim() || 465);
   return {
     smtp: user ? { host: source.SMTP_HOST?.trim() || "smtp.gmail.com", port, secure: port === 465, user, pass: source.SMTP_PASS ?? "" } : null,
-    from: source.MAIL_FROM?.trim() || (user ? `"Jasmin Secret" <${user}>` : '"Jasmin Secret" <bonjour@jasminsecret.tn>'),
-    agencyInbox: source.AGENCY_INBOX?.trim() || user || "bonjour@jasminsecret.tn",
+    from: source.MAIL_FROM?.trim() || (user ? `"Jasmin Secret" <${user}>` : '"Jasmin Secret" <noreply@localhost>'),
+    agencyInbox: source.AGENCY_INBOX?.trim() || user || "noreply@localhost",
   };
 }

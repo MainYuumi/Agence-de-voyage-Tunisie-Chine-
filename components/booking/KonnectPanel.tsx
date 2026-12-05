@@ -17,13 +17,11 @@ export function KonnectPanel({
   reference,
   amountLabel,
   chargedLabel,
-  sandbox,
   verifying,
 }: {
   reference: string;
   amountLabel: string;
   chargedLabel: string;
-  sandbox: boolean;
   verifying: boolean;
 }) {
   const t = useTranslations("booking");
@@ -68,7 +66,6 @@ export function KonnectPanel({
         </div>
       </dl>
       <p className="mt-6 text-sm leading-relaxed text-muted">{t("konnectMethods")}</p>
-      {sandbox ? <p className="mt-2 text-sm leading-relaxed text-muted">{t("konnectSandbox")}</p> : null}
 
       <div aria-live="polite" className="mt-8">
         {waiting ? (

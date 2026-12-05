@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { aiEnabled, aiSettings } from "@/lib/ai/config";
 import { checkEnv, konnectSettings } from "@/lib/env";
 
-/** A complete production configuration outside demo mode. */
+/** A complete production configuration (test mode off). */
 const prod = {
   NODE_ENV: "production",
   DEMO_MODE: "false",
@@ -18,6 +18,13 @@ const prod = {
   TOTP_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"),
   KONNECT_API_KEY: "key",
   KONNECT_WALLET_ID: "wallet",
+  COMPANY_NAME: "Société X",
+  COMPANY_ADDRESS: "1 rue des Jasmins, 5000 Monastir",
+  COMPANY_PHONE: "+216 00 000 000",
+  RNE: "R-1",
+  MATRICULE_FISCAL: "M-1",
+  LICENCE_ONTT: "L-1",
+  INPDP_DECLARATION: "I-1",
 } as NodeJS.ProcessEnv;
 
 const names = (env: NodeJS.ProcessEnv) => checkEnv(env).problems.map((p) => p.name).sort();
@@ -33,18 +40,46 @@ describe("validation des variables d'environnement", () => {
     expect(names({ ...prod, TOTP_ENCRYPTION_KEY: "trop-court" })).toContain("TOTP_ENCRYPTION_KEY");
   });
 
-  it("hors mode démo : adresse https publique, base distante, vraies clés Turnstile, SMTP", () => {
+  it("production : adresse https publique, base distante, vraies clés Turnstile, SMTP", () => {
     expect(names({ ...prod, NEXT_PUBLIC_SITE_URL: "http://jasmin.example" })).toContain("NEXT_PUBLIC_SITE_URL");
     expect(names({ ...prod, DATABASE_URL: "postgresql://jasmin:jasmin@localhost:5433/jasmin_dev" })).toContain("DATABASE_URL");
     expect(names({ ...prod, TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA" })).toContain("TURNSTILE_SECRET_KEY");
     expect(names({ ...prod, SMTP_PASS: "" })).toContain("SMTP_PASS");
   });
 
-  it("Konnect : obligatoire hors mode démo, les deux clés ensemble, mode sandbox ou production", () => {
+  it("Konnect : obligatoire en production, les deux clés ensemble, mode sandbox ou production", () => {
     expect(names({ ...prod, KONNECT_API_KEY: "", KONNECT_WALLET_ID: "" })).toEqual(["KONNECT_API_KEY", "KONNECT_WALLET_ID"]);
     expect(names({ ...prod, KONNECT_WALLET_ID: "" })).toEqual(["KONNECT_WALLET_ID"]);
     expect(names({ ...prod, KONNECT_MODE: "live" })).toEqual(["KONNECT_MODE"]);
     expect(names({ ...prod, KONNECT_API_URL: "http://localhost:3199/api/v2" })).toEqual(["KONNECT_API_URL"]);
+  });
+
+  it("identité de l'entreprise : chaque variable manquante fait échouer la production, rien n'est inventé", () => {
+    for (const name of ["COMPANY_NAME", "COMPANY_ADDRESS", "COMPANY_PHONE", "RNE", "MATRICULE_FISCAL", "LICENCE_ONTT", "INPDP_DECLARATION"]) {
+      expect(names({ ...prod, [name]: "" })).toEqual([name]);
+      expect(names({ ...prod, [name]: "   " })).toEqual([name]);
+    }
+    const { COMPANY_NAME, COMPANY_ADDRESS, COMPANY_PHONE, RNE, MATRICULE_FISCAL, LICENCE_ONTT, INPDP_DECLARATION, ...none } = prod;
+    void [COMPANY_NAME, COMPANY_ADDRESS, COMPANY_PHONE, RNE, MATRICULE_FISCAL, LICENCE_ONTT, INPDP_DECLARATION];
+    expect(names(none as NodeJS.ProcessEnv)).toHaveLength(7);
+    // Optional values: coordinates go together.
+    expect(names({ ...prod, COMPANY_LAT: "35.77" })).toEqual(["COMPANY_LNG"]);
+    expect(names({ ...prod, COMPANY_LAT: "35.77", COMPANY_LNG: "10.82", COMPANY_WECHAT: "id" })).toEqual([]);
+  });
+
+  it("DEMO_MODE=true refusé sur le déploiement Vercel de production", () => {
+    expect(names({ ...prod, DEMO_MODE: "true", VERCEL_ENV: "production" } as NodeJS.ProcessEnv)).toEqual(["DEMO_MODE"]);
+    expect(names({ ...prod, DEMO_MODE: "true", VERCEL_ENV: "preview" } as NodeJS.ProcessEnv)).toEqual([]);
+  });
+
+  it("hors production (développement) : l'identité n'est pas exigée", () => {
+    expect(names({ ...prod, NODE_ENV: "development", COMPANY_NAME: "", RNE: "" })).toEqual([]);
+  });
+
+  it("DEMO_MODE n'est jamais déduit de l'adresse : vide = coupé, même sur localhost", () => {
+    const local = { ...prod, NODE_ENV: "development", NEXT_PUBLIC_SITE_URL: "http://localhost:3000", DEMO_MODE: "" } as NodeJS.ProcessEnv;
+    expect(checkEnv(local).env?.demoMode).toBe(false);
+    expect(checkEnv({ ...local, DEMO_MODE: "true" } as NodeJS.ProcessEnv).env?.demoMode).toBe(true);
   });
 
   it("mode démo : paiement simulé sans clés, outils de test permis", () => {

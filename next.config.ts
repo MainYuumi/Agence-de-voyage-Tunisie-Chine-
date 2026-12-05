@@ -47,6 +47,7 @@ const nextConfig: NextConfig = {
 // A deployment with a missing secret fails at build time, before it goes live
 // (instrumentation.ts checks again when the server starts).
 export default function config(phase: string): NextConfig {
-  if (phase === PHASE_PRODUCTION_BUILD) assertEnv({ ...process.env, NODE_ENV: "production" });
+  // `next lint` also loads this file in the build phase: it needs no real configuration.
+  if (phase === PHASE_PRODUCTION_BUILD && process.env.npm_lifecycle_event !== "lint") assertEnv({ ...process.env, NODE_ENV: "production" });
   return withNextIntl(nextConfig);
 }

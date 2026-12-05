@@ -7,7 +7,7 @@ import { CANCELLATION_DAYS, type Locale } from "./constants";
 import { addDays, formatDate, splitLines, splitParagraphs } from "./format";
 import { tr } from "./localized";
 import { prisma } from "./prisma";
-import { CONTACT, DEMO_MODE } from "./site";
+import { COMPANY } from "./company";
 
 /**
  * Travel notebook (PDF): the booking and the real programme of the circuit, in the client's language.
@@ -74,7 +74,6 @@ type Words = {
   practical: string;
   practicalItems: string[];
   contact: string;
-  demo: string;
   page: (n: number, total: number) => string;
   optionNames: Record<string, string>;
 };
@@ -104,7 +103,6 @@ const WORDS: Record<Locale, Words> = {
       `Annulation en ligne : possible plus de ${CANCELLATION_DAYS} jours avant le départ, depuis votre espace client.`,
     ],
     contact: "Une question pendant le voyage ? Écrivez-nous",
-    demo: "Projet universitaire : document de démonstration, aucune réservation réelle.",
     page: (n, total) => `Page ${n} / ${total}`,
     optionNames: { MANDARIN_GUIDE: "Guide mandarinophone", SINGLE_ROOM: "Chambre individuelle", AIRPORT_TRANSFER: "Transfert aéroport", CHINESE_CUISINE: "Cuisine chinoise" },
   },
@@ -132,7 +130,6 @@ const WORDS: Record<Locale, Words> = {
       `Online cancellation: possible more than ${CANCELLATION_DAYS} days before departure, from your account.`,
     ],
     contact: "A question during the trip? Write to us",
-    demo: "University project: demonstration document, no real booking.",
     page: (n, total) => `Page ${n} / ${total}`,
     optionNames: { MANDARIN_GUIDE: "Mandarin-speaking guide", SINGLE_ROOM: "Single room", AIRPORT_TRANSFER: "Airport transfer", CHINESE_CUISINE: "Chinese cuisine" },
   },
@@ -160,7 +157,6 @@ const WORDS: Record<Locale, Words> = {
       `在线取消：出发前超过 ${CANCELLATION_DAYS} 天，可在个人中心操作。`,
     ],
     contact: "旅途中有任何问题，请联系我们",
-    demo: "高校课程项目：演示文件，并非真实预订。",
     page: (n, total) => `第 ${n} / ${total} 页`,
     optionNames: { MANDARIN_GUIDE: "中文导游", SINGLE_ROOM: "单人间", AIRPORT_TRANSFER: "机场接送", CHINESE_CUISINE: "中餐" },
   },
@@ -337,8 +333,8 @@ export async function buildCarnet(data: CarnetData, locale: string, note: string
 
   out.heading(w.practical);
   out.bullets(w.practicalItems);
-  out.text(`${w.contact} : ${CONTACT.email} · WeChat ${CONTACT.wechatId} · ${CONTACT.phone}`, { size: 10.5, color: COLORS.deep, gap: 8 });
-  if (DEMO_MODE) out.text(w.demo, { size: 9, color: COLORS.muted });
+  const contact = [COMPANY.email, COMPANY.wechat ? `WeChat ${COMPANY.wechat}` : "", COMPANY.phone].filter(Boolean).join(" · ");
+  if (contact) out.text(`${w.contact} : ${contact}`, { size: 10.5, color: COLORS.deep, gap: 8 });
 
   out.footers(w, data.reference);
   return doc.save();

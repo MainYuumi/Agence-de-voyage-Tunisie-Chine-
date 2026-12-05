@@ -4,7 +4,7 @@ import { DEMO_CLIENT, db, humanCheckDone, linkIn, mails, resetLimits, signIn } f
 test.describe("Connexion et inscription", () => {
   test.beforeEach(resetLimits);
 
-  test("le compte client de démonstration se connecte et arrive sur son espace", async ({ page, context }) => {
+  test("le compte client se connecte et arrive sur son espace", async ({ page, context }) => {
     expect(await signIn(page, DEMO_CLIENT.email, DEMO_CLIENT.password)).toBe("");
     await expect(page).toHaveURL(/\/fr\/compte/);
     const session = (await context.cookies()).find((c) => c.name.includes("authjs.session-token"));

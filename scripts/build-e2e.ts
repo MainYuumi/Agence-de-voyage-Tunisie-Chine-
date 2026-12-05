@@ -1,6 +1,6 @@
 import "./load-env";
 import { spawnSync } from "node:child_process";
-import { KONNECT_URL } from "../tests/support/constants";
+import { COMPANY_FIXTURE, KONNECT_URL } from "../tests/support/constants";
 
 /**
  * `npm run build:e2e`: production build for the end-to-end tests (playwright.config.ts). The site address,
@@ -12,6 +12,7 @@ const env = {
   ...process.env,
   NEXT_PUBLIC_SITE_URL: KONNECT_URL,
   DEMO_MODE: "true",
+  ...COMPANY_FIXTURE,
   DATABASE_URL: process.env.DATABASE_URL_TEST ?? process.env.DATABASE_URL,
   DIRECT_URL: process.env.DATABASE_URL_TEST ?? process.env.DIRECT_URL,
   SENTRY_DSN: "",

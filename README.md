@@ -2,7 +2,7 @@
 
 Site d’une agence de voyage privée conçu pour une clientèle chinoise, autour du concept « Trois Tunisie, un seul voyage » : le Nord (forêts de Kroumirie, Aïn Draham, Tabarka, Dougga, Bulla Regia, El Kef), le Sahel (Monastir, Sousse, Mahdia, El Jem) et le Sud (Douz, Tozeur, Chebika, Tataouine, Matmata, Djerba), avec 10 circuits. Chinois par défaut, français et anglais, guide mandarinophone et cuisine chinoise en option, paiement en ligne par Konnect (carte bancaire, e-DINAR, portefeuille Konnect ; sandbox) ou, en mode démo sans clés, paiement simulé WeChat Pay / Alipay / UnionPay / carte, contact WeChat.
 
-**Projet universitaire.** L’agence Jasmin Secret, fondée par Yasmine Dhaou et basée avenue Habib Bourguiba à Monastir, est en cours d’immatriculation : aucune réservation ni aucun paiement réel n’est effectué. Le site ne montre aucun faux avis ni aucun faux numéro de licence. En mode démo (`DEMO_MODE`, voir [Modes et configuration](#modes-et-configuration)), il affiche un bandeau discret « Projet universitaire – aucune réservation réelle ».
+**Site professionnel de l’agence Jasmin Secret**, fondée par Yasmine Dhaou. Le site public ne contient aucune mention de démonstration : l’identité légale de l’entreprise (nom, adresse, téléphone, RNE, matricule fiscal, licence ONTT, déclaration INPDP) vient uniquement de variables d’environnement, rien n’est inventé, et le build de production échoue s’il en manque une (voir [Identité de l’entreprise](#identité-de-lentreprise)). Il ne contient aucun faux avis.
 
 ![Accueil](docs/screenshots/home-1440.png)
 
@@ -15,7 +15,7 @@ npm install
 cp .env.example .env          # puis renseigner AUTH_SECRET (voir ci-dessous) ; chaque variable y est documentée
 npm run db:up                 # PostgreSQL 18 dans Docker, port 5433 (bases jasmin_dev et jasmin_test)
 npx prisma migrate dev        # applique les migrations de prisma/migrations à jasmin_dev
-npx prisma db seed            # en mode démo : données de démonstration (relançable : la base est vidée puis recréée)
+npx prisma db seed            # contenus seulement (circuits, expériences, articles) ; avec DEMO_MODE=true, base de test vidée puis recréée
 npm run dev                   # http://localhost:3000
 ```
 
@@ -37,39 +37,43 @@ En développement, chaque page est compilée à sa première visite (5 à 10 sec
 
 Avec npm 11, les scripts d’installation des paquets sont bloqués par défaut ; ceux qui sont nécessaires (Prisma, esbuild, SWC) sont autorisés dans `allowScripts` du `package.json`.
 
-## Comptes de démonstration
+## Identité de l’entreprise
 
-| Rôle | Email | Mot de passe |
-|---|---|---|
-| Administrateur | `admin@jasminsecret.tn` | `Admin1234!` |
-| Client | `client@demo.cn` | `Client1234!` |
+Mentions légales, CGV, pied de page, page Contact, emails et carnet de voyage affichent les informations de l’entreprise, lues dans l’environnement (`lib/company.ts`) :
 
-Ces comptes n’existent qu’en mode démo : ils sont créés par le seed de démonstration, adresses déjà confirmées. À la première connexion, l’administrateur doit configurer la double authentification (QR code à scanner avec Google Authenticator, Microsoft Authenticator, 1Password…) : le seed ne crée pas de secret TOTP, chaque nouveau seed demande donc de la reconfigurer. Le bouton « Remplir avec le compte de démonstration » de la page de connexion complète les champs avec le compte client ; hors mode démo, le bouton n’existe pas et les identifiants ne sont pas envoyés au navigateur.
+| Variable | Rôle |
+|---|---|
+| `COMPANY_NAME`, `COMPANY_ADDRESS`, `COMPANY_PHONE` | raison sociale, siège, téléphone (obligatoires en production) |
+| `RNE`, `MATRICULE_FISCAL`, `LICENCE_ONTT`, `INPDP_DECLARATION` | registre des entreprises, matricule fiscal, licence d’agence de voyages, référence INPDP (obligatoires en production) |
+| `COMPANY_EMAIL` | email public (par défaut `AGENCY_INBOX`) |
+| `COMPANY_WECHAT` | facultatif : l’identifiant WeChat n’est affiché que s’il est renseigné (aucun QR code n’est fabriqué) |
+| `COMPANY_LAT`, `COMPANY_LNG` | facultatif, ensemble : carte de la page Contact et lien de carte du pied de page |
 
-Le client de démonstration a déjà trois réservations (dont une à moins de 30 jours du départ, donc non annulable en ligne), une demande sur-mesure traitée et deux circuits en favoris. Trois autres clients alimentent le tableau de bord.
+Si une variable obligatoire manque (ou n’est que des espaces), `next build` et le démarrage échouent avec la liste complète. Aucune valeur par défaut n’existe : hors production, une valeur absente s’affiche « — ». Les documents légaux (`lib/content/legal.ts`, `buildLegal`) citent aussi l’hébergeur (Vercel) et la base (Neon) comme sous-traitants, ce que la loi 2004-63 impose de dire.
 
 ## Modes et configuration
 
-**`DEMO_MODE`** (`lib/demo-mode.ts`) : `true` en local, `false` en production. Vide, il suit l’adresse du site : actif pour `localhost`, coupé partout ailleurs.
+**`DEMO_MODE`** (`lib/demo-mode.ts`) est **coupé partout par défaut, même sur `localhost`** : seule la valeur explicite `true` l’active. Il ne sert qu’aux tests automatisés (CI, `npm run db:test:reset`, `npm run build:e2e`, Vitest, Playwright) et ne change rien de visible pour les visiteurs : plus de bandeau, plus de compte ni de bouton de démonstration. Sur le déploiement Vercel de production, `DEMO_MODE=true` est refusé.
 
-| | `DEMO_MODE=true` | `DEMO_MODE=false` |
+| | `DEMO_MODE=true` (tests) | sinon |
 |---|---|---|
-| Bandeau « Projet universitaire – aucune réservation réelle » | affiché | absent |
-| Bouton « Remplir avec le compte de démonstration » | affiché | absent |
-| `npx prisma db seed` | base vidée, puis contenus + comptes, réservations et messages de démo | contenus seulement, rien n’est supprimé |
-| Clés Konnect vides | paiement simulé (WeChat Pay, Alipay, UnionPay, carte) | refusé : `KONNECT_API_KEY` et `KONNECT_WALLET_ID` obligatoires |
-| Clés Konnect renseignées | paiement Konnect (le paiement simulé disparaît) | paiement Konnect |
-| Emails sans `SMTP_USER` | compte de test Ethereal (aperçu dans la console) | refusé : SMTP obligatoire |
-| Clés Turnstile vides | clés de test Cloudflare (toujours valides) | refusé en production : vraies clés obligatoires |
-| `TOTP_ENCRYPTION_KEY` vide | clé dérivée de `AUTH_SECRET` | refusé en production |
-| Configuration de production | souple | stricte (voir ci-dessous) |
+| `npx prisma db seed` | base de test vidée, puis contenus + comptes, réservations et messages de test | contenus seulement, rien n’est supprimé |
+| Clés Konnect vides | paiement de remplacement (carte, QR) pour les parcours de test | paiement indisponible ; en production : `KONNECT_API_KEY` et `KONNECT_WALLET_ID` obligatoires |
+| Emails sans `SMTP_USER` | boîte d’envoi de test (`MAIL_OUTBOX`) ou compte de test | non envoyés (échec journalisé) ; en production : SMTP obligatoire |
+| Clés Turnstile vides | clés de test Cloudflare | clés de test en développement ; refusées en production |
+| `TOTP_ENCRYPTION_KEY` vide | clé dérivée de `AUTH_SECRET` | idem en développement ; refusé en production |
+| Identité de l’entreprise | non exigée | exigée en production |
+
+Les comptes de test (administrateur `admin@jasminsecret.tn`, client `client@demo.cn`) n’existent que dans la base de test (`jasmin_test`, seed `prisma/seed-demo.ts`). En production, le premier administrateur se crée avec `npm run admin:create`.
+
+**Konnect est le seul moyen de paiement en production.** Le paiement de remplacement n’existe que si `DEMO_MODE=true` sans clés Konnect, et l’action qui le validait refuse de confirmer une réservation dès que le mode ne l’autorise pas.
 
 **Validation des variables d’environnement** (`lib/env.ts`, zod). Elle tourne au `next build` (dans `next.config.ts`) et au démarrage du serveur (`instrumentation.ts`, qui affiche `[env] OK · production · mode démo coupé`). En production, `AUTH_SECRET` doit faire 32 caractères au moins et ne pas être `change-me` ; hors mode démo, `NEXT_PUBLIC_SITE_URL` doit être une adresse publique en `https://`, `DATABASE_URL` / `DIRECT_URL` ne peuvent pas désigner une base sur `localhost`, et `TOTP_ENCRYPTION_KEY` (32 octets aléatoires en base 64, générés comme `AUTH_SECRET`), `KONNECT_API_KEY` et `KONNECT_WALLET_ID` sont obligatoires. Partout, les deux clés Konnect vont ensemble et `KONNECT_MODE` vaut `sandbox` (défaut) ou `production`. Partout, ces deux URL doivent être des URL PostgreSQL (`postgresql://…`). Sinon, le build échoue et le serveur répond 500 sur toutes les pages, avec la liste de tous les problèmes dans les journaux :
 
 ```
 Configuration invalide, l'application ne démarre pas :
   - AUTH_SECRET : 32 caractères aléatoires au moins en production (voir README)
-  - DATABASE_URL : base locale refusée hors mode démo
+  - DATABASE_URL : base locale refusée en production
 ```
 
 Chaque variable est documentée dans `.env.example`.
@@ -77,12 +81,12 @@ Chaque variable est documentée dans `.env.example`.
 **Seeds.** Les contenus (circuits, expériences, articles) sont dans `prisma/seed-content.ts`, partagés par les deux seeds. Ils sont retrouvés par leur slug ; les contenus déjà en base sont conservés (ils ont pu être modifiés dans l’administration).
 
 ```bash
-npx prisma db seed              # selon DEMO_MODE : démonstration ou production
+npx prisma db seed              # contenus seulement ; avec DEMO_MODE=true (tests) : base de test complète
 npm run db:seed:prod            # production, quel que soit DEMO_MODE : contenus manquants seulement
 npx tsx prisma/seed.ts --production --overwrite   # réécrit aussi les contenus existants depuis les fichiers du seed
 ```
 
-Le seed de démonstration (`prisma/seed-demo.ts`) vide la base : il n’est jamais lancé hors mode démo.
+Le seed de test (`prisma/seed-demo.ts`) vide la base : il ne tourne que si `DEMO_MODE=true`, jamais en production.
 
 **Premier administrateur** (`scripts/create-admin.ts`). Le seed de production ne crée aucun compte :
 
@@ -161,7 +165,7 @@ Si Konnect est injoignable, le client voit « Le paiement en ligne est momentan�
 
 **Configuration** : `KONNECT_API_KEY` (profil de l’organisation dans le tableau de bord Konnect, affichée une seule fois), `KONNECT_WALLET_ID` (tableau de bord), `KONNECT_MODE=sandbox` (API `https://api.sandbox.konnect.network/api/v2`) ou `production` (`https://api.konnect.network/api/v2`). Rien à déclarer chez Konnect pour le webhook : son adresse est envoyée avec chaque paiement, à partir de `NEXT_PUBLIC_SITE_URL`. En local, Konnect ne peut pas joindre `localhost` : le retour sur la page de paiement suffit à confirmer (contrôle auprès de Konnect). Cartes de test de la sandbox (documentation Konnect) : Visa `4509 2111 1111 1119`, 12/26, CVC 748 ; Mastercard `5440 2127 1111 1110`, 12/26, CVC 665.
 
-**Sans clés, en mode démo**, le paiement simulé reste : WeChat Pay, Alipay, UnionPay ou carte, rien n’est débité, et l’email de confirmation le dit. Dès que les clés sont renseignées, il disparaît, et l’action qui le validait refuse de confirmer une réservation : seul Konnect peut le faire.
+
 
 ## IA générative (composeur de voyage, recherche par photo, carnet de voyage)
 
@@ -203,10 +207,11 @@ npm run test:e2e              # parcours dans un navigateur (Playwright), enviro
 npm run build                 # ensuite, rebuild normal avant npm start
 ```
 
-**Tests unitaires** (`tests/unit`, Vitest, 137 tests) : calcul des prix en euros et en millimes (options, supplément single, taux fixe, arrondi, euros et dinars identiques à la migration) ; éditeur du back-office (markdown restreint et sa sécurité, barre d’outils, slug, complétude des langues, recherche de photos, règles brouillon / publication) ; règles de réservation (`lib/booking-rules.ts` : départ entre demain et 730 jours, annulation en ligne jusqu’à 31 jours avant le départ) ; expiration des sessions (12 heures, 30 jours avec « Se souvenir de moi », 4 heures pour un administrateur, preuve du second facteur valable une minute) et des liens (jetons signés, réinitialisation du mot de passe en 1 heure et invalidée par un changement de mot de passe, confirmation d’email en 24 heures), avec une **fausse horloge** (`vi.useFakeTimers`) : on avance le temps au lieu de l’attendre ; TOTP (vecteurs de la RFC 6238, fenêtre de ±30 secondes, code rejoué refusé, chiffrement du secret, codes de secours) ; validation des variables d’environnement ; confirmation Konnect idempotente (API Konnect et base simulées) ; IA générative avec un **faux fournisseur** (`lib/ai/fake.ts` ou un objet de test) : nettoyage des données personnelles, critères validés (enums, bornes, réponse en prose ou injectée rejetée), assemblage du voyage (régions du nord au sud, jours réels et jamais répétés, grand tour découpé, budget, prix par `lib/pricing` sans le chiffre 4, déterminisme, saison), limite de 10 par heure refusée avant l’appel au fournisseur, aucune donnée personnelle envoyée, photos (identifiants inconnus écartés, octets vérifiés, métadonnées retirées, circuits associés), carnet PDF dans les trois langues (retour à la ligne chinois, caractères absents de la police).
+**Tests unitaires** (`tests/unit`, Vitest, 147 tests) : calcul des prix en euros et en millimes (options, supplément single, taux fixe, arrondi, euros et dinars identiques à la migration) ; éditeur du back-office (markdown restreint et sa sécurité, barre d’outils, slug, complétude des langues, recherche de photos, règles brouillon / publication) ; règles de réservation (`lib/booking-rules.ts` : départ entre demain et 730 jours, annulation en ligne jusqu’à 31 jours avant le départ) ; expiration des sessions (12 heures, 30 jours avec « Se souvenir de moi », 4 heures pour un administrateur, preuve du second facteur valable une minute) et des liens (jetons signés, réinitialisation du mot de passe en 1 heure et invalidée par un changement de mot de passe, confirmation d’email en 24 heures), avec une **fausse horloge** (`vi.useFakeTimers`) : on avance le temps au lieu de l’attendre ; TOTP (vecteurs de la RFC 6238, fenêtre de ±30 secondes, code rejoué refusé, chiffrement du secret, codes de secours) ; validation des variables d’environnement ; confirmation Konnect idempotente (API Konnect et base simulées) ; IA générative avec un **faux fournisseur** (`lib/ai/fake.ts` ou un objet de test) : nettoyage des données personnelles, critères validés (enums, bornes, réponse en prose ou injectée rejetée), assemblage du voyage (régions du nord au sud, jours réels et jamais répétés, grand tour découpé, budget, prix par `lib/pricing` sans le chiffre 4, déterminisme, saison), limite de 10 par heure refusée avant l’appel au fournisseur, aucune donnée personnelle envoyée, photos (identifiants inconnus écartés, octets vérifiés, métadonnées retirées, circuits associés), carnet PDF dans les trois langues (retour à la ligne chinois, caractères absents de la police).
 
-**Parcours** (`tests/e2e`, Playwright, 21 tests) sur le build de production, contre la base `jasmin_test` remise à zéro au début (`npm run db:test:reset` : migrations + données de démo) :
-- connexion du client de démonstration (cookie `httpOnly`, `SameSite=Lax`) ; inscription, connexion refusée avant confirmation, lien modifié refusé, lien de l’email, connexion ; blocage après 5 mots de passe faux, même pour une adresse sans compte ; un client n’entre pas dans l’administration ;
+**Parcours** (`tests/e2e`, Playwright, 25 tests) sur le build de production, contre la base `jasmin_test` remise à zéro au début (`npm run db:test:reset` : migrations + données de démo) :
+- aucune mention de démonstration, de simulation ou d’outil technique dans 14 pages publiques en chinois, français et anglais, ni bandeau ni bouton de compte de test (`public-site.spec.ts`) ;
+- connexion du client de test (cookie `httpOnly`, `SameSite=Lax`) ; inscription, connexion refusée avant confirmation, lien modifié refusé, lien de l’email, connexion ; blocage après 5 mots de passe faux, même pour une adresse sans compte ; un client n’entre pas dans l’administration ;
 - contact : message enregistré, notification à l’agence (`Reply-To` = client, lien vers la fiche) et accusé de réception ; champs obligatoires ;
 - réservation : CGV obligatoires, montants en millimes enregistrés, paiement simulé par carte, confirmation, emails ; dates hors limites refusées ; renvoi vers la connexion ;
 - administration : configuration du second facteur (mauvais code refusé, 10 codes de secours), nouvelle connexion avec un code TOTP, changement de statut d’une réservation, export CSV (`total_tnd`), journal d’audit ;
@@ -214,7 +219,7 @@ npm run build                 # ensuite, rebuild normal avant npm start
 - IA (`ai.spec.ts`, faux fournisseur sur le serveur 3100) : une phrase devient un itinéraire de 8 jours aux étapes réelles, un curseur recompose sans appel à l’IA, « Recevoir ce voyage » crée la demande sur-mesure et la notification ; onzième composition de l’heure refusée ; phrase tapée sur l’accueil reprise par le composeur ; recherche par photo (lieu probable, circuits, fichier invalide et fichier de plus de 5 Mo refusés) ; carnet de voyage dans le test d’administration (aperçu, envoi bloqué avant relecture et après modification, e-mail avec le PDF, journal d’audit) ; sans clé d’IA (serveur 3101), pages en 404 et aucun lien ;
 - Konnect, contre un simulateur local de son API (`tests/support/konnect-mock.ts`) : échec puis succès, lien réutilisé, une seule confirmation et un seul jeu d’emails malgré les webhooks répétés, références inconnues, montant ou devise différents, paiement en attente, confirmation par la page de retour sans webhook, Konnect en panne.
 
-Deux serveurs tournent sur le même build : `localhost:3100` (paiement simulé, faux fournisseur d’IA) et `localhost:3101` (Konnect branché sur le simulateur, port 3199, sans IA). `npm run build:e2e` construit le site avec l’adresse `http://localhost:3101` (l’adresse du webhook envoyée à Konnect est inscrite au build). Les emails ne partent pas : avec `MAIL_OUTBOX` (accepté en mode démo seulement), chaque email est écrit en JSON dans `test-results/outbox`, où les tests le lisent. Turnstile utilise les clés de test de Cloudflare, et `prefers-reduced-motion` est activé (pas d’intro de la porte). En local, `PW_CHANNEL=msedge` (ou `chrome`) utilise un navigateur déjà installé au lieu de télécharger Chromium (`npx playwright install chromium`).
+Deux serveurs tournent sur le même build : `localhost:3100` (paiement de remplacement, faux fournisseur d’IA) et `localhost:3101` (Konnect branché sur le simulateur, port 3199, sans IA). `npm run build:e2e` construit le site avec l’adresse `http://localhost:3101` (l’adresse du webhook envoyée à Konnect est inscrite au build). Les emails ne partent pas : avec `MAIL_OUTBOX` (accepté en mode démo seulement), chaque email est écrit en JSON dans `test-results/outbox`, où les tests le lisent. Turnstile utilise les clés de test de Cloudflare, et `prefers-reduced-motion` est activé (pas d’intro de la porte). En local, `PW_CHANNEL=msedge` (ou `chrome`) utilise un navigateur déjà installé au lieu de télécharger Chromium (`npx playwright install chromium`).
 
 ## Intégration continue
 
@@ -287,15 +292,15 @@ Remove-Item Env:ADMIN_PASSWORD
 
 **11. Domaine.** L’adresse `<projet>.vercel.app` suffit ; pour un domaine personnalisé : *Settings > Domains*, puis mettre à jour `NEXT_PUBLIC_SITE_URL` et les noms d’hôte Turnstile, et **redéployer** (`NEXT_PUBLIC_SITE_URL` et le DSN Sentry sont inscrits au build).
 
-**12. Vérifications.** Page d’accueil sans bandeau « Projet universitaire », journal Vercel avec `[env] OK · production · mode démo coupé` ; connexion de l’administrateur, configuration du second facteur (garder les 10 codes de secours) ; message de contact reçu sur `AGENCY_INBOX` avec l’accusé au client ; inscription d’un client et email de confirmation ; réservation payée avec une carte de test de la sandbox (voir [Paiement (Konnect)](#paiement-konnect)), réservation `CONFIRMED` et emails ; si Sentry est actif, une erreur apparaît dans le projet (par exemple en consultant une page avec la base momentanément inaccessible).
+**12. Vérifications.** Pages légales complètes (toutes les variables `COMPANY_*`, `RNE`… renseignées), journal Vercel avec `[env] OK · production · mode démo coupé` ; connexion de l’administrateur, configuration du second facteur (garder les 10 codes de secours) ; message de contact reçu sur `AGENCY_INBOX` avec l’accusé au client ; inscription d’un client et email de confirmation ; réservation payée avec une carte de test de la sandbox (voir [Paiement (Konnect)](#paiement-konnect)), réservation `CONFIRMED` et emails ; si Sentry est actif, une erreur apparaît dans le projet (par exemple en consultant une page avec la base momentanément inaccessible).
 
 ## Parcours à tester
 
 1. Ouvrir un circuit, choisir une date, le nombre de voyageurs et des options : le prix se met à jour en direct.
 2. « Continuer » : connexion (ou création de compte), puis retour automatique au récapitulatif avec la sélection conservée.
-3. Accepter les CGV. Avec Konnect (sandbox) : « Payer … sur Konnect », puis une carte de test sur la page Konnect (voir [Paiement (Konnect)](#paiement-konnect)). Sans clés, en mode démo : WeChat Pay, Alipay, UnionPay ou carte, QR code factice ou formulaire de carte, vérification simulée de 2 secondes.
+3. Accepter les CGV. « Payer … sur Konnect », puis la carte sur la page Konnect (voir [Paiement (Konnect)](#paiement-konnect)).
 4. Page de confirmation avec la référence (`JS-2026-XXXXXX`). La réservation passe de `PENDING` à `CONFIRMED`.
-5. L’email de confirmation part au client et une notification à l’agence (voir [Emails et anti-spam](#emails-et-anti-spam)) ; sans SMTP configuré, en mode démo, ils passent par Ethereal et leur lien d’aperçu s’affiche dans la console du serveur.
+5. L’email de confirmation part au client et une notification à l’agence (voir [Emails et anti-spam](#emails-et-anti-spam)).
 
 6. Avec `AI_PROVIDER=fake` (ou une vraie clé) : `/composer`, « 8 jours calmes dans le désert, en octobre » (ou le micro), puis les curseurs ; « Recevoir ce voyage » crée la demande. `/recherche-photo` : déposer une image.
 
@@ -314,7 +319,7 @@ Remove-Item Env:ADMIN_PASSWORD
 - Expériences, sur-mesure (formulaire en 5 étapes, enregistré en base), journal (articles en base), agence, FAQ, contact (formulaire, WeChat, carte), mentions légales, CGV, données personnelles (loi organique n° 2004-63, INPDP : responsable, finalités, sous-traitants, transferts, durées, droits), pages 404 et erreur.
 - Prix en euros avec conversion indicative en yuans (1 € = 7,8 ¥) ; prix en dinars stockés pour le paiement Konnect, affichés sur la page de paiement. Les tarifs en euros évitent le chiffre 4 et privilégient le 8.
 - Connexion, inscription, mot de passe oublié et nouveau mot de passe, dans le même style : une carte blanche centrée (440 px au plus) dont le sommet est une arche de porte de Sidi Bou Saïd, fin contour bleu profond et ombre très douce, sur le fond crème du site avec la ferronnerie à très faible opacité ; en haut de la carte, la fleur de jasmin du favicon, le titre et un sous-titre d’une ligne ; une fine frise de céramique bleue sous la carte. Pas de photo. Œil pour afficher le mot de passe, « Se souvenir de moi », « Mot de passe oublié ? », bouton de chargement ; à l’inscription, indicateur de robustesse et case CGV + confidentialité obligatoire, puis lien de confirmation envoyé par email (voir [Sécurité](#sécurité)).
-- Mot de passe oublié (`/mot-de-passe-oublie`) : la page explique la démarche en trois étapes, puis envoie un lien par email (SMTP, ou Ethereal en mode démo), valable une heure et utilisable une seule fois ; il mène à `/mot-de-passe-oublie/nouveau`, puis retour à la connexion avec un message de confirmation. La réponse est la même qu’un compte existe ou non.
+- Mot de passe oublié (`/mot-de-passe-oublie`) : la page explique la démarche en trois étapes, puis envoie un lien par email (SMTP), valable une heure et utilisable une seule fois ; il mène à `/mot-de-passe-oublie/nouveau`, puis retour à la connexion avec un message de confirmation. La réponse est la même qu’un compte existe ou non.
 
 **Espace client** `/compte` : réservations (détail, paiement à finaliser, annulation en ligne si le départ est à plus de 30 jours), demandes sur-mesure et réponses de l’agence, favoris, profil (nom, téléphone, WeChat, langue).
 
@@ -357,7 +362,7 @@ lib/
   pricing.ts           calcul du prix en euros et en millimes (aperçu client et montant serveur)
   konnect.ts, payments.ts   API Konnect ; mode de paiement, confirmation idempotente, revérification
   images.ts            photothèque vérifiée
-  mail.ts, emails.ts   envoi (SMTP ou Ethereal) et modèles d’emails
+  mail.ts, emails.ts   envoi (SMTP) et modèles d’emails
   notifications.ts     notification à l’agence + accusé de réception au client
   turnstile.ts, rate-limit.ts   anti-spam des formulaires publics, limites de connexion
   totp.ts, audit.ts, csp.ts     double authentification, journal d’audit, Content-Security-Policy
@@ -417,9 +422,9 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 
 ## Limites connues
 
-- L’agence est un projet : elle est en cours d’immatriculation et n’a ni licence ni avis de voyageurs ; les coordonnées (adresse, téléphone, email, WeChat) servent à la démonstration.
+- Les coordonnées et numéros légaux ne sont pas dans le code : ils viennent des variables `COMPANY_*`, `RNE`, `MATRICULE_FISCAL`, `LICENCE_ONTT`, `INPDP_DECLARATION`. Le site n’a aucun avis de voyageurs.
 - Konnect n’a été testé que contre un simulateur local de son API (le compte sandbox est à créer par l’agence) ; la documentation ne précise pas ce que reçoivent `successUrl` / `failUrl` (dépréciées), d’où le retour par le webhook. Les champs lus dans la réponse de Konnect (`status`, `amount`, `token`, `orderId`) sont ceux de la documentation : à vérifier au premier paiement sandbox.
-- Konnect ne propose ni WeChat Pay ni Alipay : ces moyens n’existent que dans le paiement simulé du mode démo, dont les QR codes ne sont pas scannables.
+- Konnect ne propose ni WeChat Pay ni Alipay : le site ne les propose donc pas en production.
 - Les remboursements (annulation en ligne d’une réservation payée, statut `REFUNDED`) se font à la main depuis le tableau de bord Konnect.
 - Le taux euro → dinar est fixe (3,4) : il sert à proposer les prix en dinars, pas à suivre le cours.
 - Les parcours Playwright et les tests unitaires sont versionnés ; les vérifications plus anciennes listées ci-dessus (captures, mesures de performance, audit des photos, pages à 4 largeurs) ont été faites avec des scripts ponctuels, non versionnés.

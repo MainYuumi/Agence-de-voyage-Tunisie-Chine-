@@ -134,7 +134,7 @@ export default async function AdminBookingsPage({ searchParams }: { searchParams
                     <span className="block text-xs text-muted">{formatTnd(b.totalTnd, "fr")}</span>
                   </td>
                   <td className="px-4 py-3 text-xs">
-                    {b.payment?.provider === "KONNECT" ? "Konnect" : b.payment?.method ? `${PAY_FR[b.payment.method]} (simulé)` : "—"}
+                    {b.payment?.provider === "KONNECT" ? "Konnect" : b.payment?.method ? PAY_FR[b.payment.method] : "—"}
                     <span className="block text-muted">{b.payment?.status}</span>
                     {b.payment?.provider === "KONNECT" && b.payment.providerRef ? <span className="block font-mono text-muted">{b.payment.providerRef}</span> : null}
                   </td>
