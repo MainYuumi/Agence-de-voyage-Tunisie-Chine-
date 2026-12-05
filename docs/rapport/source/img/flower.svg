@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64">
+  <defs>
+    <path id="p" d="M0 0C10 -8 8.4 -22.5 0 -28C-8.4 -22.5 -10 -8 0 0Z"/>
+    <g id="f">
+      <use xlink:href="#p"/>
+      <use xlink:href="#p" transform="rotate(72)"/>
+      <use xlink:href="#p" transform="rotate(144)"/>
+      <use xlink:href="#p" transform="rotate(216)"/>
+      <use xlink:href="#p" transform="rotate(288)"/>
+    </g>
+  </defs>
+  <g transform="translate(32 33.5) rotate(-8)">
+    <!-- Blue outline drawn twice as wide underneath, so only the outer edge shows. -->
+    <use xlink:href="#f" fill="#0F5BA7" stroke="#0F5BA7" stroke-width="5" stroke-linejoin="round"/>
+    <use xlink:href="#f" fill="#FFFFFF"/>
+    <circle r="5.2" fill="#F3E6A6" stroke="#0F5BA7" stroke-width="1.4"/>
+  </g>
+</svg>

@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Jasmin Secret — Rapport de projet</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: Calibri, "Segoe UI", Arial, "Microsoft YaHei", sans-serif; font-size: 10.6pt; line-height: 1.42; color: #1d2733; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; padding: 19mm 19mm 16mm; position: relative; page-break-after: always; overflow: hidden; }
+.page:last-child { page-break-after: auto; }
+.hdr { position: absolute; top: 9mm; left: 19mm; right: 19mm; display: flex; justify-content: space-between; font-size: 8.5pt; color: #6a7a8c; border-bottom: 0.6pt solid #c9d6e3; padding-bottom: 1.6mm; }
+.ftr { position: absolute; bottom: 8mm; left: 19mm; right: 19mm; display: flex; justify-content: space-between; font-size: 8.5pt; color: #6a7a8c; border-top: 0.6pt solid #c9d6e3; padding-top: 1.6mm; }
+h1, h2, h3 { font-family: Cambria, Georgia, "Times New Roman", serif; color: #0B3D6E; font-weight: 700; margin: 0; }
+h1.chap { font-size: 19pt; margin: 2mm 0 4mm; padding-bottom: 2mm; border-bottom: 1.4pt solid #0F5BA7; }
+h1.chap span { color: #0F5BA7; font-weight: 400; margin-right: 3mm; }
+h2 { font-size: 13pt; margin: 4.2mm 0 1.8mm; }
+h3 { font-size: 11pt; margin: 3mm 0 1.2mm; color: #1F3A5F; }
+p { margin: 0 0 2mm; text-align: justify; hyphens: auto; }
+ul { margin: 0 0 2mm; padding-left: 5mm; }
+li { margin-bottom: 0.6mm; }
+code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 9pt; color: #0B3D6E; }
+table.t { width: 100%; border-collapse: collapse; margin: 1.5mm 0 1mm; font-size: 9.4pt; line-height: 1.32; }
+table.t th { background: #0B3D6E; color: #fff; text-align: left; font-weight: 600; padding: 1.4mm 2mm; }
+table.t td { border-bottom: 0.5pt solid #d3dde8; padding: 1.2mm 2mm; vertical-align: top; }
+table.t tr:nth-child(even) td { background: #f4f8fc; }
+table.t td.k { font-weight: 600; color: #0B3D6E; white-space: nowrap; }
+.cap { font-size: 9pt; color: #44576d; text-align: center; margin: 1.2mm 0 3mm; font-style: italic; }
+.cap b { font-style: normal; color: #0B3D6E; }
+figure { margin: 2mm 0 0; text-align: center; }
+figure img { max-width: 100%; display: block; margin: 0 auto; }
+.shot { border: 0.6pt solid #c9d6e3; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.grid2 figure { margin: 0; }
+.box { border-left: 2.4pt solid #0F5BA7; background: #f4f8fc; padding: 2mm 3mm; margin: 2mm 0 3mm; font-size: 9.8pt; }
+.formula { font-family: Cambria, Georgia, serif; font-size: 10.5pt; text-align: center; background: #f4f8fc; padding: 2mm; margin: 2mm 0 3mm; }
+pre.tree { font-family: Consolas, "Courier New", monospace; font-size: 8.4pt; line-height: 1.35; background: #f4f8fc; border: 0.5pt solid #d3dde8; padding: 2.5mm 3mm; margin: 1.5mm 0 2mm; white-space: pre; color: #1F3A5F; }
+.sw { display: inline-block; width: 9mm; height: 6mm; border: 0.5pt solid #9fb1c4; vertical-align: middle; margin-right: 1.5mm; }
+.rot { position: absolute; left: 19mm; top: 17mm; width: 172mm; height: 262mm; }
+.land { position: absolute; left: 0; top: 0; width: 262mm; height: 172mm; transform-origin: top left; transform: translate(0, 262mm) rotate(-90deg); display: flex; flex-direction: column; }
+.land figure { flex: 1; display: flex; align-items: center; justify-content: center; margin: 1mm 0 0; min-height: 0; }
+.land figure img { max-height: 100%; max-width: 100%; }
+.cols2 { columns: 2; column-gap: 7mm; }
+/* Cover */
+.cover { padding: 0; background: #FBF1E6; }
+.cover .band { height: 12mm; background-image: url("tile.svg"); background-size: 12mm 12mm; border-bottom: 1pt solid #0B3D6E; }
+.cover .inner { padding: 22mm 24mm 0; text-align: center; }
+.cover .kicker { letter-spacing: 3pt; text-transform: uppercase; font-size: 10pt; color: #44576d; }
+.cover h1 { font-size: 34pt; margin: 8mm 0 2mm; }
+.cover .zh { font-family: "Microsoft YaHei", "SimSun", serif; font-size: 18pt; color: #0F5BA7; letter-spacing: 4pt; }
+.cover .sub { font-family: Cambria, Georgia, serif; font-size: 14pt; color: #1F3A5F; margin: 7mm auto 0; max-width: 135mm; line-height: 1.4; }
+.cover .flower { width: 34mm; margin: 14mm auto 0; display: block; }
+.cover .meta { position: absolute; left: 24mm; right: 24mm; bottom: 34mm; display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 10mm; font-size: 10.5pt; text-align: left; border-top: 1pt solid #0B3D6E; padding-top: 5mm; }
+.cover .meta b { color: #0B3D6E; display: block; font-size: 8.5pt; letter-spacing: 1.5pt; text-transform: uppercase; }
+.cover .bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 12mm; background-image: url("tile.svg"); background-size: 12mm 12mm; border-top: 1pt solid #0B3D6E; }
+/* TOC */
+.toc { font-size: 10.6pt; }
+.toc .l { display: flex; align-items: baseline; margin: 1.1mm 0; }
+.toc .l .d { flex: 1; border-bottom: 0.8pt dotted #8aa0b6; margin: 0 2mm; transform: translateY(-1mm); }
+.toc .c { font-weight: 700; color: #0B3D6E; margin-top: 3.2mm; font-family: Cambria, Georgia, serif; font-size: 11.5pt; }
+.toc .s { padding-left: 7mm; }
+.front-title { font-family: Cambria, Georgia, serif; color: #0B3D6E; font-size: 19pt; border-bottom: 1.4pt solid #0F5BA7; padding-bottom: 2mm; margin: 2mm 0 5mm; }
+</style>
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<section class="page cover">
+  <div class="band"></div>
+  <div class="inner">
+    <div class="kicker">Rapport de projet · Développement web</div>
+    <h1>Jasmin Secret</h1>
+    <div class="zh">茉莉秘境</div>
+    <div class="sub">Conception et réalisation d'une plateforme de voyages privés haut de gamme dans le Sud tunisien, destinée à la clientèle chinoise</div>
+    <img class="flower" src="img/flower.svg" alt="">
+  </div>
+  <div class="meta">
+    <div><b>Réalisé par</b>Yasmine</div>
+    <div><b>Date</b>Novembre 2026</div>
+    <div><b>Technologies</b>Next.js 15 · TypeScript · Prisma · SQLite</div>
+    <div><b>Langues du site</b>Chinois (défaut) · Français · Anglais</div>
+  </div>
+  <div class="bottom"></div>
+</section>
+
+<!-- ======================= TOC ======================= -->
+<section class="page">
+  <div class="front-title">Table des matières</div>
+  <div class="toc">
+    <div class="l c">1&nbsp;&nbsp;Introduction générale<span class="d"></span>1</div>
+    <div class="l s">1.1 Contexte et problématique<span class="d"></span>1</div>
+    <div class="l s">1.2 Objectifs et périmètre<span class="d"></span>1</div>
+    <div class="l s">1.3 Démarche de travail<span class="d"></span>1</div>
+    <div class="l c">2&nbsp;&nbsp;Analyse et spécification des besoins<span class="d"></span>2</div>
+    <div class="l s">2.1 Acteurs du système<span class="d"></span>2</div>
+    <div class="l s">2.2 Besoins fonctionnels<span class="d"></span>2</div>
+    <div class="l s">2.3 Besoins non fonctionnels<span class="d"></span>3</div>
+    <div class="l s">2.4 Exigences propres à la clientèle chinoise<span class="d"></span>3</div>
+    <div class="l s">2.5 Diagramme de cas d'utilisation<span class="d"></span>4</div>
+    <div class="l c">3&nbsp;&nbsp;Conception<span class="d"></span>5</div>
+    <div class="l s">3.1 Architecture logicielle<span class="d"></span>5</div>
+    <div class="l s">3.2 Modèle de données<span class="d"></span>6</div>
+    <div class="l s">3.3 Dictionnaire des entités et intégrité<span class="d"></span>7</div>
+    <div class="l s">3.4 Diagramme de séquence : réservation et paiement<span class="d"></span>8</div>
+    <div class="l s">3.5 Diagramme de séquence : contrôle d'accès administrateur<span class="d"></span>9</div>
+    <div class="l s">3.6 Diagrammes d'états<span class="d"></span>9</div>
+    <div class="l s">3.7 Règles métier et tarification<span class="d"></span>10</div>
+    <div class="l c">4&nbsp;&nbsp;Réalisation<span class="d"></span>11</div>
+    <div class="l s">4.1 Environnement et choix techniques<span class="d"></span>11</div>
+    <div class="l s">4.2 Organisation du code<span class="d"></span>11</div>
+    <div class="l s">4.3 Internationalisation<span class="d"></span>11</div>
+    <div class="l s">4.4 Direction artistique et expérience animée<span class="d"></span>12</div>
+    <div class="l s">4.5 Interfaces publiques et parcours de réservation<span class="d"></span>13</div>
+    <div class="l s">4.6 Back-office<span class="d"></span>14</div>
+    <div class="l c">5&nbsp;&nbsp;Sécurité, qualité et validation<span class="d"></span>14</div>
+    <div class="l s">5.1 Sécurité<span class="d"></span>14</div>
+    <div class="l s">5.2 Performance, accessibilité et référencement<span class="d"></span>15</div>
+    <div class="l s">5.3 Tests et validation<span class="d"></span>15</div>
+    <div class="l c">Conclusion et perspectives<span class="d"></span>15</div>
+  </div>
+</section>
+
+<!-- ======================= LISTS ======================= -->
+<section class="page">
+  <div class="front-title">Liste des figures</div>
+  <div class="toc">
+    <div class="l">Figure 1 — Diagramme de cas d'utilisation<span class="d"></span>4</div>
+    <div class="l">Figure 2 — Architecture logicielle en couches<span class="d"></span>5</div>
+    <div class="l">Figure 3 — Diagramme de classes du modèle de données<span class="d"></span>6</div>
+    <div class="l">Figure 4 — Diagramme de séquence : réservation et paiement<span class="d"></span>8</div>
+    <div class="l">Figure 5 — Diagramme de séquence : contrôle d'accès administrateur<span class="d"></span>9</div>
+    <div class="l">Figure 6 — Diagrammes d'états des réservations, paiements et demandes<span class="d"></span>9</div>
+    <div class="l">Figure 7 — Intro de la porte et page d'accueil<span class="d"></span>12</div>
+    <div class="l">Figure 8 — Catalogue des circuits et fiche détaillée<span class="d"></span>13</div>
+    <div class="l">Figure 9 — Récapitulatif de réservation et espace client<span class="d"></span>13</div>
+    <div class="l">Figure 10 — Back-office : tableau de bord et réservations<span class="d"></span>14</div>
+  </div>
+  <div class="front-title" style="margin-top:12mm">Liste des tableaux</div>
+  <div class="toc">
+    <div class="l">Tableau 1 — Acteurs du système<span class="d"></span>2</div>
+    <div class="l">Tableau 2 — Besoins fonctionnels<span class="d"></span>2</div>
+    <div class="l">Tableau 3 — Besoins non fonctionnels<span class="d"></span>3</div>
+    <div class="l">Tableau 4 — Exigences propres à la clientèle chinoise<span class="d"></span>3</div>
+    <div class="l">Tableau 5 — Dictionnaire des entités<span class="d"></span>7</div>
+    <div class="l">Tableau 6 — Tarification des options<span class="d"></span>10</div>
+    <div class="l">Tableau 7 — Règles de gestion<span class="d"></span>10</div>
+    <div class="l">Tableau 8 — Technologies utilisées<span class="d"></span>11</div>
+    <div class="l">Tableau 9 — Mesures de sécurité<span class="d"></span>14</div>
+    <div class="l">Tableau 10 — Mesures de performance de l'intro<span class="d"></span>15</div>
+    <div class="l">Tableau 11 — Campagne de validation<span class="d"></span>15</div>
+  </div>
+</section>
+
+<!-- ======================= 1 ======================= -->
+<section class="page">
+  <div class="hdr"><span>Jasmin Secret · 茉莉秘境 — Rapport de projet</span><span>Chapitre 1</span></div>
+  <h1 class="chap"><span>1</span>Introduction générale</h1>
+
+  <h2>1.1 Contexte et problématique</h2>
+  <p>Depuis 2023, les titulaires d'un passeport chinois ordinaire entrent en Tunisie sans visa pour un séjour de 90 jours maximum. Cette ouverture crée une clientèle nouvelle, à fort pouvoir d'achat, qui attend des voyages privés, des repères dans sa langue et des moyens de paiement familiers (WeChat Pay, Alipay, UnionPay). L'offre tunisienne en ligne reste pensée pour l'Europe : sites en français ou en anglais, circuits balnéaires, paiement par carte uniquement.</p>
+  <p><b>Jasmin Secret · 茉莉秘境</b> est une agence de voyage (fictive) spécialisée dans le Sud tunisien : ksour de Tataouine, oasis de montagne, Sahara de Douz, chott el-Jérid, Djerba. Le projet répond à la question suivante : <i>comment concevoir une plateforme de réservation haut de gamme, sûre et maintenable, qui parle d'abord chinois tout en restant exploitable par une équipe francophone ?</i></p>
+
+  <h2>1.2 Objectifs et périmètre</h2>
+  <ul>
+    <li><b>Site public trilingue</b> (chinois par défaut, français, anglais) : catalogue filtrable, fiches de circuits avec programme, carte et galerie, expériences, journal, sur-mesure, contact, pages légales.</li>
+    <li><b>Parcours de réservation complet</b> : choix de la date, des voyageurs et des options, prix calculé en direct, authentification, récapitulatif, paiement simulé, confirmation par email.</li>
+    <li><b>Espace client</b> : réservations (paiement, annulation selon les conditions), demandes sur-mesure, favoris, profil.</li>
+    <li><b>Back-office</b> réservé aux administrateurs : indicateurs, gestion du catalogue, des réservations, des demandes et des rôles.</li>
+    <li><b>Identité visuelle forte</b> inspirée de Sidi Bou Saïd, sans compromis sur l'accessibilité ni sur les performances.</li>
+  </ul>
+  <div class="box"><b>Hors périmètre.</b> Le paiement est simulé : aucune passerelle réelle n'est appelée et les QR codes sont factices. Les emails partent vers un compte de test Ethereal. L'interface d'administration n'existe qu'en français.</div>
+
+  <h2>1.3 Démarche de travail</h2>
+  <p>Le projet suit une démarche itérative en quatre temps : (1) analyse des besoins et des contraintes culturelles de la cible ; (2) modélisation UML (cas d'utilisation, classes, séquences, états) ; (3) réalisation par incréments, page par page, en commençant par l'accueil, chaque page étant vérifiée sur 4 largeurs d'écran puis validée par un commit ; (4) validation fonctionnelle, mesures de performance et contrôles d'accessibilité.</p>
+  <p>Les décisions techniques et les pièges rencontrés sont consignés dans le fichier <code>CLAUDE.md</code> du dépôt, qui sert de cahier de conception vivant ; le <code>README.md</code> décrit l'installation, les comptes de démonstration et les parcours à tester.</p>
+  <h3>Chiffres clés du livrable</h3>
+  <table class="t">
+    <tr><th>Indicateur</th><th>Valeur</th><th>Indicateur</th><th>Valeur</th></tr>
+    <tr><td>Fichiers TypeScript / TSX</td><td>126</td><td>Modèles de données (Prisma)</td><td>13</td></tr>
+    <tr><td>Lignes de code applicatif</td><td>≈ 9 900</td><td>Langues de l'interface</td><td>3</td></tr>
+    <tr><td>Pages publiques et espace client</td><td>22</td><td>Écrans d'administration</td><td>12</td></tr>
+    <tr><td>Circuits / jours de programme (seed)</td><td>6 / 41</td><td>Server Actions</td><td>20</td></tr>
+  </table>
+  <div class="ftr"><span>Introduction générale</span><span>1</span></div>
+</section>
+
+<!-- ======================= 2 ======================= -->
+<section class="page">
+  <div class="hdr"><span>Jasmin Secret · 茉莉秘境 — Rapport de projet</span><span>Chapitre 2</span></div>
+  <h1 class="chap"><span>2</span>Analyse et spécification des besoins</h1>
+
+  <h2>2.1 Acteurs du système</h2>
+  <table class="t">
+    <tr><th style="width:24%">Acteur</th><th>Description</th></tr>
+    <tr><td class="k">Visiteur</td><td>Internaute non authentifié. Consulte le catalogue, change de langue, envoie une demande sur-mesure ou un message, crée un compte.</td></tr>
+    <tr><td class="k">Client</td><td>Visiteur authentifié (rôle <code>CLIENT</code>). Hérite des droits du visiteur ; réserve, paie, annule, gère ses favoris et son profil.</td></tr>
+    <tr><td class="k">Administrateur</td><td>Membre de l'agence (rôle <code>ADMIN</code>). Pilote l'activité depuis le back-office.</td></tr>
+    <tr><td class="k">Service email</td><td>Acteur secondaire (système) : envoie confirmations de réservation, accusés de réception et réponses de l'agence.</td></tr>
+  </table>
+  <div class="cap"><b>Tableau 1</b> — Acteurs du système</div>
+
+  <h2>2.2 Besoins fonctionnels</h2>
+  <table class="t">
+    <tr><th style="width:8%">Réf.</th><th style="width:24%">Module</th><th>Exigence</th></tr>
+    <tr><td class="k">BF1</td><td>Catalogue</td><td>Lister les circuits publiés ; filtrer par région, durée, budget et thème ; trier ; fonctionner aussi sans JavaScript (formulaire GET).</td></tr>
+    <tr><td class="k">BF2</td><td>Fiche circuit</td><td>Programme jour par jour en accordéon, carte Leaflet de l'itinéraire, galerie plein écran, inclus / non inclus, hébergements, bloc « Pourquoi les voyageurs l'adorent ».</td></tr>
+    <tr><td class="k">BF3</td><td>Réservation</td><td>Choisir date (≥ J+14), voyageurs (1 à 12) et options ; afficher le prix en direct ; récapitulatif ; CGV obligatoires ; référence unique <code>JS-AAAA-XXXXXX</code>.</td></tr>
+    <tr><td class="k">BF4</td><td>Paiement</td><td>WeChat Pay, Alipay, UnionPay (QR code) ou carte ; paiement simulé ; confirmation et email.</td></tr>
+    <tr><td class="k">BF5</td><td>Authentification</td><td>Inscription, connexion email + mot de passe, retour automatique à la page demandée.</td></tr>
+    <tr><td class="k">BF6</td><td>Espace client</td><td>Réservations (paiement à finaliser, annulation si départ &gt; 30 jours), demandes et réponses, favoris, profil (téléphone, WeChat, langue).</td></tr>
+    <tr><td class="k">BF7</td><td>Sur-mesure</td><td>Formulaire en 5 étapes (dates, voyageurs, envies, budget et guide, coordonnées) enregistré en base, accusé de réception.</td></tr>
+    <tr><td class="k">BF8</td><td>Contenus</td><td>Expériences, journal (articles), agence, FAQ, contact avec WeChat, mentions légales, CGV, confidentialité, pages 404 et erreur.</td></tr>
+    <tr><td class="k">BF9</td><td>Tableau de bord</td><td>Chiffre d'affaires confirmé, nombre de réservations, taux de conversion, panier moyen, CA par mois, circuits les plus vendus.</td></tr>
+    <tr><td class="k">BF10</td><td>Gestion du catalogue</td><td>CRUD circuits (textes en 3 langues, jours avec coordonnées, galerie, publié / brouillon, mise en avant), expériences et articles.</td></tr>
+    <tr><td class="k">BF11</td><td>Gestion des ventes</td><td>Rechercher et filtrer les réservations (statut, circuit, dates), changer un statut, exporter en CSV.</td></tr>
+    <tr><td class="k">BF12</td><td>Relation client</td><td>Traiter demandes et messages, répondre par email ; gérer les rôles des utilisateurs.</td></tr>
+  </table>
+  <div class="cap"><b>Tableau 2</b> — Besoins fonctionnels</div>
+  <div class="ftr"><span>Analyse et spécification des besoins</span><span>2</span></div>
+</section>
+
+<section class="page">
+  <div class="hdr"><span>Jasmin Secret · 茉莉秘境 — Rapport de projet</span><span>Chapitre 2</span></div>
+  <h2 style="margin-top:2mm">2.3 Besoins non fonctionnels</h2>
+  <table class="t">
+    <tr><th style="width:22%">Critère</th><th>Exigence retenue</th></tr>
+    <tr><td class="k">Sécurité</td><td>Validation zod de toutes les entrées ; mots de passe hachés (bcrypt) ; routes protégées par middleware <i>et</i> vérification du rôle en base ; prix recalculé côté serveur.</td></tr>
+    <tr><td class="k">Performance</td><td>Animations limitées à <code>transform</code> et <code>opacity</code> ; aucune tâche longue (&gt; 50 ms) pendant l'intro ; images servies à la bonne largeur ; polices via <code>next/font</code>.</td></tr>
+    <tr><td class="k">Accessibilité</td><td>Contrastes AA, focus visible, navigation au clavier, <code>alt</code> sur toutes les images, respect de <code>prefers-reduced-motion</code>, un seul <code>h1</code> par page.</td></tr>
+    <tr><td class="k">Responsive</td><td>Rendu vérifié à 375, 768, 1024, 1280 et 1920 px, sans défilement horizontal.</td></tr>
+    <tr><td class="k">Internationalisation</td><td>3 langues pour l'interface, les contenus en base, les emails et les métadonnées.</td></tr>
+    <tr><td class="k">Référencement</td><td>Métadonnées par page et par langue, <code>hreflang</code>, Open Graph, sitemap, JSON-LD, vrais codes HTTP 404.</td></tr>
+    <tr><td class="k">Maintenabilité</td><td>TypeScript strict sans <code>any</code> ; composants dans <code>components/</code>, logique serveur dans <code>lib/</code> ; schémas zod partagés client / serveur.</td></tr>
+    <tr><td class="k">Portabilité</td><td>Base SQLite locale sans configuration ; <code>npm run dev</code>, <code>npm run build</code> et <code>npx prisma db seed</code> suffisent.</td></tr>
+  </table>
+  <div class="cap"><b>Tableau 3</b> — Besoins non fonctionnels</div>
+
+  <h2>2.4 Exigences propres à la clientèle chinoise</h2>
+  <table class="t">
+    <tr><th style="width:34%">Attente de la cible</th><th>Réponse du produit</th></tr>
+    <tr><td class="k">Langue maternelle</td><td>Chinois par défaut, sans préfixe d'URL ; sélecteur 中文 / FR / EN qui conserve la page courante ; aucune redirection automatique.</td></tr>
+    <tr><td class="k">Accompagnement</td><td>Guide francophone inclus, guide mandarinophone et cuisine chinoise en option.</td></tr>
+    <tr><td class="k">Paiement familier</td><td>WeChat Pay, Alipay, UnionPay et carte (simulés).</td></tr>
+    <tr><td class="k">Canal de contact</td><td>Identifiant et QR code WeChat sur l'accueil, la page contact et le pied de page, en plus des formulaires.</td></tr>
+    <tr><td class="k">Lisibilité du prix</td><td>Prix en euros avec conversion indicative en yuans (1 € = 7,8 ¥), jamais utilisée pour un débit.</td></tr>
+    <tr><td class="k">Symbolique des nombres</td><td>Tarifs évitant le chiffre 4 et privilégiant le 8 (ex. 5 880 €, 128 € / jour pour le guide).</td></tr>
+    <tr><td class="k">Partage social</td><td>Bloc vertical « Pourquoi les voyageurs l'adorent » au format Xiaohongshu sur chaque fiche circuit.</td></tr>
+    <tr><td class="k">Confort typographique</td><td>Titres en Noto Serif SC (chargée uniquement sur les pages chinoises), texte courant en polices système (PingFang SC, Microsoft YaHei).</td></tr>
+  </table>
+  <div class="cap"><b>Tableau 4</b> — Exigences propres à la clientèle chinoise</div>
+  <div class="ftr"><span>Analyse et spécification des besoins</span><span>3</span></div>
+</section>
+
+<section class="page">
+  <div class="hdr"><span>Jasmin Secret · 茉莉秘境 — Rapport de projet</span><span>Chapitre 2</span></div>
+  <h2 style="margin-top:2mm">2.5 Diagramme de cas d'utilisation</h2>
+  <p>La figure 1 synthétise les besoins fonctionnels. Le client spécialise le visiteur (généralisation) : il conserve tous ses cas d'utilisation et y ajoute ceux qui exigent un compte. La réservation <i>inclut</i> l'authentification et le paiement ; l'administrateur s'authentifie par le même mécanisme, son rôle étant contrôlé à chaque accès. Le service email intervient à la confirmation du paiement et lors des réponses de l'agence.</p>
+  <figure><img src="diag/usecase.svg" style="width:100%"></figure>
+  <div class="cap"><b>Figure 1</b> — Diagramme de cas d'utilisation</div>
+  <h3>Lecture du diagramme</h3>
+  <ul>
+    <li><b>Visiteur</b> : cas accessibles sans compte. La demande sur-mesure et le contact ne demandent pas de compte, pour ne perdre aucun prospect ; si le visiteur est connecté, la demande est rattachée à son compte et apparaît dans son espace.</li>
+    <li><b>Client</b> : toute action qui engage une réservation passe par une session valide. Après connexion, le client revient sur son récapitulatif avec sa sélection intacte.</li>
+    <li><b>Administrateur</b> : les cinq cas du back-office sont protégés deux fois (middleware puis contrôle du rôle en base, voir figure 5).</li>
+  </ul>
+  <div class="ftr"><span>Analyse et spécification des besoins</span><span>4</span></div>
+</section>
+
+<!-- ======================= 3 ======================= -->
+<section class="page">
+  <div class="hdr"><span>Jasmin Secret · 茉莉秘境 — Rapport de projet</span><span>Chapitre 3</span></div>
+  <h1 class="chap"><span>3</span>Conception</h1>
+  <h2>3.1 Architecture logicielle</h2>
+  <p>L'application est un monolithe Next.js 15 (App Router) en trois couches : présentation (Server Components et composants clients), application (Server Actions et Route Handlers) et domaine (<code>lib/</code>), au-dessus d'une couche d'accès aux données (Prisma) et d'une base SQLite. Un middleware unique traite les langues et l'authentification avant toute page.</p>
+  <figure><img src="diag/architecture.svg" style="width:100%"></figure>
+  <div class="cap"><b>Figure 2</b> — Architecture logicielle en couches</div>
+  <h3>Principes retenus</h3>
+  <ul>
+    <li><b>Rendu serveur par défaut.</b> Les pages sont des Server Components qui lisent la base directement ; seul l'interactif (widget de réservation, carte, graphiques, formulaires, animations) est envoyé au navigateur.</li>
+    <li><b>Server Actions plutôt qu'une API REST.</b> Les mutations (réserver, payer, annuler, administrer) sont des fonctions serveur typées, appelées depuis les formulaires ; seules l'authentification et l'export CSV sont des routes HTTP.</li>
+    <li><b>Domaine isolé.</b> Le calcul du prix (<code>pricing.ts</code>) et les règles de réservation (<code>booking.ts</code>) ne dépendent pas de l'interface : le même code sert l'aperçu et le montant enregistré.</li>
+    <li><b>Rendu dynamique.</b> Le contenu est modifiable depuis le back-office et l'en-tête dépend de la session : les pages publiques sont rendues à chaque requête.</li>
+    <li><b>Services externes minimaux.</b> Images redimensionnées par le CDN d'Unsplash, tuiles OpenStreetMap, SMTP de test Ethereal ; aucune clé d'API requise.</li>
+  </ul>
+  <div class="ftr"><span>Conception</span><span>5</span></div>
+</section>
+
+<section class="page">
+  <div class="hdr"><span>Jasmin Secret · 茉莉秘境 — Rapport de projet</span><span>Chapitre 3</span></div>
+  <div class="rot"><div class="land">
+    <h2 style="margin-top:0">3.2 Modèle de données</h2>
+    <figure><img src="diag/classes.svg"></figure>
+    <div class="cap" style="margin-bottom:0"><b>Figure 3</b> — Diagramme de classes du modèle de données</div>
+  </div></div>
+  <div class="ftr"><span>Conception</span><span>6</span></div>
+</section>
+
+<section class="page">
+  <div class="hdr"><span>Jasmin Secret · 茉莉秘境 — Rapport de projet</span><span>Chapitre 3</span></div>
+  <p>Le modèle compte 13 classes persistantes. Le noyau transactionnel relie <b>User</b>, <b>Booking</b> et <b>Tour</b> ; une réservation se compose de ses lignes d'options et d'au plus un paiement. Les champs traduisibles sont dupliqués par langue (notation <code>{Zh,Fr,En}</code> : <code>titleZh</code>, <code>titleFr</code>, <code>titleEn</code>), ce qui garde des requêtes simples et un formulaire d'administration lisible. SQLite ne gérant pas les énumérations de façon fiable dans Prisma, les statuts sont des chaînes typées par <code>lib/constants.ts</code> et validées par zod.</p>
+  <p>Les losanges pleins indiquent une composition : supprimer un circuit supprime ses jours et ses images, supprimer une réservation supprime ses options et son paiement. <b>Wishlist</b> est une classe d'association entre <b>User</b> et <b>Tour</b>, rendue unique par la contrainte <code>(userId, tourId)</code>. Les contenus éditoriaux (expériences, articles, messages de contact) sont indépendants du noyau transactionnel.</p>
+  <h2>3.3 Dictionnaire des entités et intégrité</h2>
+  <table class="t">
+    <tr><th style="width:18%">Entité</th><th style="width:44%">Rôle</th><th>Contraintes et clés</th></tr>
+    <tr><td class="k">User</td><td>Compte client ou administrateur, langue préférée, WeChat.</td><td><code>email</code> unique ; <code>role</code> ∈ {CLIENT, ADMIN}</td></tr>
+    <tr><td class="k">Tour</td><td>Circuit : textes trilingues, région, thème, durée, prix, supplément single.</td><td><code>slug</code> unique ; <code>published</code>, <code>featured</code></td></tr>
+    <tr><td class="k">TourDay</td><td>Étape du programme avec lieu et coordonnées GPS (carte).</td><td>FK <code>tourId</code>, suppression en cascade</td></tr>
+    <tr><td class="k">TourImage</td><td>Photo de la galerie, textes alternatifs trilingues, crédit.</td><td>FK <code>tourId</code>, cascade</td></tr>
+    <tr><td class="k">Booking</td><td>Réservation : date, voyageurs, montants figés au moment de la commande.</td><td><code>reference</code> unique ; FK <code>tourId</code> en <b>Restrict</b></td></tr>
+    <tr><td class="k">BookingOption</td><td>Ligne d'option (code, quantité, prix unitaire, total).</td><td>FK <code>bookingId</code>, cascade</td></tr>
+    <tr><td class="k">Payment</td><td>Paiement simulé : méthode, statut, identifiant de transaction.</td><td><code>bookingId</code> unique (0..1)</td></tr>
+    <tr><td class="k">Wishlist</td><td>Circuit mis en favori par un client.</td><td>unique <code>(userId, tourId)</code></td></tr>
+    <tr><td class="k">CustomRequest</td><td>Demande sur-mesure (dates, voyageurs, envies, budget, guide) et réponse.</td><td>FK <code>userId</code> facultative, <b>SetNull</b></td></tr>
+    <tr><td class="k">ContactMessage</td><td>Message du formulaire de contact et réponse.</td><td><code>status</code> ∈ {NEW, HANDLED}</td></tr>
+    <tr><td class="k">Experience</td><td>Expérience à la carte (durée en heures, prix, lieu).</td><td><code>slug</code> unique</td></tr>
+    <tr><td class="k">Article</td><td>Article du journal (extrait, corps trilingue, auteur).</td><td><code>slug</code> unique</td></tr>
+    <tr><td class="k">Testimonial</td><td>Témoignage, éventuellement lié à un circuit.</td><td>FK <code>tourId</code> facultative, SetNull</td></tr>
+  </table>
+  <div class="cap"><b>Tableau 5</b> — Dictionnaire des entités</div>
+  <h3>Choix d'intégrité</h3>
+  <ul>
+    <li><b>Montants figés.</b> <code>baseEur</code>, <code>optionsEur</code>, <code>totalEur</code> et le détail des options sont copiés dans la réservation : une hausse de tarif ultérieure ne modifie pas une commande passée.</li>
+    <li><b>Historique commercial protégé.</b> La relation Booking → Tour est en <code>Restrict</code> : un circuit qui a des réservations ne peut pas être supprimé ; l'administrateur le repasse en brouillon.</li>
+    <li><b>Données personnelles.</b> Au niveau du schéma, la suppression d'un compte supprime ses réservations et favoris (cascade) ; une demande sur-mesure est conservée mais détachée du compte (<code>SetNull</code>).</li>
+    <li><b>Index</b> sur les clés étrangères et sur <code>Booking.status</code>, utilisé par les filtres et le tableau de bord.</li>
+  </ul>
+  <div class="ftr"><span>Conception</span><span>7</span></div>
+</section>
+
+<section class="page">
+  <div class="hdr"><span>Jasmin Secret · 茉莉秘境 — Rapport de projet</span><span>Chapitre 3</span></div>
+  <div class="rot"><div class="land">
+    <h2 style="margin-top:0">3.4 Diagramme de séquence : réservation et paiement</h2>
+    <figure><img src="diag/seq-booking.svg"></figure>
+    <div class="cap" style="margin-bottom:0"><b>Figure 4</b> — Diagramme de séquence : réservation et paiement</div>
+  </div></div>
+  <div class="ftr"><span>Conception</span><span>8</span></div>
+</section>
+
+<section class="page">
+  <div class="hdr"><span>Jasmin Secret · 茉莉秘境 — Rapport de projet</span><span>Chapitre 3</span></div>
+  <h3 style="margin-top:0">Points de contrôle de la figure 4</h3>
+  <ul>
+    <li><b>Prix (messages 2 et 10)</b> : <code>computePrice()</code> sert l'aperçu dans le navigateur puis le montant de référence côté serveur ; le total envoyé par le navigateur n'est jamais lu.</li>
+    <li><b>Accès (3 à 5)</b> : sans session, le middleware redirige vers la connexion avec une URL de retour limitée aux chemins du site ; le client retrouve ensuite son récapitulatif.</li>
+    <li><b>Validité (7 à 9)</b> : circuit publié, départ entre J+14 et J+730, 1 à 12 voyageurs.</li>
+    <li><b>Cohérence (14 et 18)</b> : réservation, options et paiement créés ensemble ; paiement et confirmation dans une même transaction, appel idempotent.</li>
+  </ul>
+  <h2>3.5 Diagramme de séquence : contrôle d'accès administrateur</h2>
+  <p>Le middleware ne lit que le jeton JWT. Une seconde barrière (<code>requireAdminPage()</code>, <code>requireAdminAction()</code>) relit le rôle en base à chaque requête : un rôle retiré prend effet immédiatement, même avec un jeton encore valide.</p>
+  <figure><img src="diag/seq-admin.svg" style="width:80%"></figure>
+  <div class="cap"><b>Figure 5</b> — Diagramme de séquence : contrôle d'accès administrateur</div>
+
+  <h2>3.6 Diagrammes d'états</h2>
+  <figure><img src="diag/states.svg" style="width:94%"></figure>
+  <div class="cap"><b>Figure 6</b> — Diagrammes d'états des réservations, paiements et demandes</div>
+  <p>Le client ne peut annuler qu'au-delà de 30 jours avant le départ ; le paiement associé passe alors en <code>REFUNDED</code> s'il avait réussi, en <code>FAILED</code> sinon. L'administrateur peut fixer n'importe quel statut de réservation ; le statut du paiement est alors aligné dans la même transaction. Une demande traitée peut être rouverte.</p>
+  <div class="ftr"><span>Conception</span><span>9</span></div>
+</section>
+
+<section class="page">
+  <div class="hdr"><span>Jasmin Secret · 茉莉秘境 — Rapport de projet</span><span>Chapitre 3</span></div>
+  <h2 style="margin-top:2mm">3.7 Règles métier et tarification</h2>
+  <p>Le prix est calculé par une fonction pure partagée entre le navigateur et le serveur. Le prix de base d'un circuit est un prix par voyageur en chambre partagée.</p>
+  <div class="formula">Total = prix<sub>circuit</sub> × voyageurs + Σ options</div>
+  <table class="t">
+    <tr><th style="width:26%">Option (code)</th><th style="width:20%">Prix unitaire</th><th style="width:26%">Quantité</th><th>Exemple (2 voyageurs, 7 jours)</th></tr>
+    <tr><td class="k">MANDARIN_GUIDE</td><td>128 € / jour</td><td>durée du circuit (groupe)</td><td>128 × 7 = 896 €</td></tr>
+    <tr><td class="k">SINGLE_ROOM</td><td>supplément du circuit</td><td>nombre de chambres single (≤ voyageurs)</td><td>selon le circuit</td></tr>
+    <tr><td class="k">AIRPORT_TRANSFER</td><td>168 € aller-retour</td><td>1 (groupe)</td><td>168 €</td></tr>
+    <tr><td class="k">CHINESE_CUISINE</td><td>38 € / pers. / jour</td><td>voyageurs × durée</td><td>38 × 2 × 7 = 532 €</td></tr>
+  </table>
+  <div class="cap"><b>Tableau 6</b> — Tarification des options</div>
+
+  <table class="t">
+    <tr><th style="width:8%">Réf.</th><th>Règle de gestion</th><th style="width:30%">Implémentation</th></tr>
+    <tr><td class="k">RG1</td><td>Un départ est réservable entre J+14 et J+730.</td><td><code>MIN_LEAD_DAYS</code>, <code>resolveBooking()</code></td></tr>
+    <tr><td class="k">RG2</td><td>Une réservation compte de 1 à 12 voyageurs.</td><td><code>MAX_TRAVELERS</code>, schéma zod</td></tr>
+    <tr><td class="k">RG3</td><td>Seuls les circuits publiés sont réservables.</td><td><code>findTour()</code></td></tr>
+    <tr><td class="k">RG4</td><td>Le montant enregistré est toujours recalculé côté serveur.</td><td><code>computePrice()</code> serveur</td></tr>
+    <tr><td class="k">RG5</td><td>Les CGV doivent être acceptées pour réserver.</td><td><code>acceptTerms: z.literal(true)</code></td></tr>
+    <tr><td class="k">RG6</td><td>Annulation en ligne strictement plus de 30 jours avant le départ.</td><td><code>CANCELLATION_DAYS</code></td></tr>
+    <tr><td class="k">RG7</td><td>Référence lisible <code>JS-AAAA-XXXXXX</code>, sans 0/O/1/I.</td><td><code>makeReference()</code> (crypto)</td></tr>
+    <tr><td class="k">RG8</td><td>Un circuit réservé ne peut pas être supprimé, seulement dépublié.</td><td>FK <code>Restrict</code> + action admin</td></tr>
+    <tr><td class="k">RG9</td><td>Un administrateur ne peut pas retirer son propre rôle.</td><td><code>setUserRole()</code></td></tr>
+    <tr><td class="k">RG10</td><td>Les prix affichés évitent le 4 et privilégient le 8.</td><td>données du seed, prix des options</td></tr>
+    <tr><td class="k">RG11</td><td>La conversion en yuans est indicative, jamais débitée.</td><td><code>EUR_TO_CNY = 7.8</code></td></tr>
+  </table>
+  <div class="cap"><b>Tableau 7</b> — Règles de gestion</div>
+  <div class="box"><b>Indicateurs du tableau de bord.</b> Chiffre d'affaires = somme des <code>totalEur</code> des réservations <code>CONFIRMED</code> ; taux de conversion = réservations confirmées / réservations créées ; panier moyen = CA / réservations confirmées ; CA mensuel sur les six derniers mois.</div>
+  <div class="ftr"><span>Conception</span><span>10</span></div>
+</section>
+
+<!-- ======================= 4 ======================= -->
+<section class="page">
+  <div class="hdr"><span>Jasmin Secret · 茉莉秘境 — Rapport de projet</span><span>Chapitre 4</span></div>
+  <h1 class="chap"><span>4</span>Réalisation</h1>
+  <h2>4.1 Environnement et choix techniques</h2>
+  <table class="t">
+    <tr><th style="width:27%">Technologie</th><th>Rôle et justification</th></tr>
+    <tr><td class="k">Next.js 15 + React 19</td><td>Rendu serveur, routage par fichiers, Server Actions : un seul projet pour le site, l'espace client et le back-office.</td></tr>
+    <tr><td class="k">TypeScript (strict)</td><td>Typage de bout en bout, de la base (client Prisma généré) jusqu'aux formulaires.</td></tr>
+    <tr><td class="k">Tailwind CSS 4</td><td>Système de design par jetons (palette, typographie) dans <code>globals.css</code>.</td></tr>
+    <tr><td class="k">Prisma 6 + SQLite</td><td>ORM typé, transactions ; base locale sans configuration, migrable vers PostgreSQL.</td></tr>
+    <tr><td class="k">Auth.js v5</td><td>Identifiants email + mot de passe (bcrypt), sessions JWT de 30 jours, rôle dans le jeton.</td></tr>
+    <tr><td class="k">next-intl 4</td><td>Routage trilingue, messages par espace de noms, formats de dates et de prix.</td></tr>
+    <tr><td class="k">react-hook-form + zod</td><td>Formulaires performants ; mêmes schémas de validation côté client et côté serveur.</td></tr>
+    <tr><td class="k">Leaflet + OSM</td><td>Carte de l'itinéraire jour par jour et carte de la page contact, chargées à la demande.</td></tr>
+    <tr><td class="k">Recharts</td><td>Graphiques du tableau de bord, chargés à la demande.</td></tr>
+    <tr><td class="k">Framer Motion</td><td>Parallaxe du hero ; l'intro de la porte est en CSS pur.</td></tr>
+    <tr><td class="k">Nodemailer + Ethereal</td><td>Emails trilingues ; lien d'aperçu affiché dans la console.</td></tr>
+  </table>
+  <div class="cap"><b>Tableau 8</b> — Technologies utilisées</div>
+
+  <h2>4.2 Organisation du code</h2>
+<pre class="tree">app/[locale]/          pages publiques, espace client /compte, parcours /reservation
+app/admin/            back-office (layout distinct, en français)
+app/api/              /auth (Auth.js), /admin/reservations (export CSV)
+components/           layout · ui · tours · booking · forms · account · admin · map · sbs (décor)
+lib/actions/          Server Actions : auth, booking, account, forms, wishlist, admin
+lib/                  validators (zod) · pricing · booking · queries · admin · mail · images
+messages/             chaînes d'interface zh / fr / en
+prisma/               schema.prisma, seed.ts et contenus du seed
+middleware.ts         langues + protection /compte, /reservation, /admin</pre>
+
+  <h2>4.3 Internationalisation</h2>
+  <p>Le chinois est servi sans préfixe (<code>/</code>), le français et l'anglais sous <code>/fr</code> et <code>/en</code>. Les chaînes d'interface sont dans <code>messages/*.json</code> ; seuls les espaces de noms utiles aux composants clients sont envoyés au navigateur. Les contenus en base sont lus par un utilitaire <code>tr(objet, champ, langue)</code>. Chaque page produit ses métadonnées, ses balises <code>hreflang</code> et son Open Graph dans la bonne langue ; les emails partent dans la langue de l'utilisateur.</p>
+  <div class="ftr"><span>Réalisation</span><span>11</span></div>
+</section>
+
+<section class="page">
+  <div class="hdr"><span>Jasmin Secret · 茉莉秘境 — Rapport de projet</span><span>Chapitre 4</span></div>
+  <h2 style="margin-top:2mm">4.4 Direction artistique et expérience animée</h2>
+  <p>Idée directrice : le visiteur pousse une porte bleue cloutée de Sidi Bou Saïd et entre dans la Tunisie. Tout le décor est dessiné en SVG (portes, clous, jasmin, céramique, ferronnerie, cage à oiseaux) : aucune image décorative à télécharger.</p>
+  <table class="t">
+    <tr><th style="width:36%">Couleur</th><th>Usage</th><th style="width:36%">Couleur</th><th>Usage</th></tr>
+    <tr><td><span class="sw" style="background:#FBF1E6"></span>Crème-pêche #FBF1E6</td><td>fond par défaut</td><td><span class="sw" style="background:#0F5BA7"></span>Bleu Sidi Bou Saïd #0F5BA7</td><td>accents, liens</td></tr>
+    <tr><td><span class="sw" style="background:#FBF5DC"></span>Jaune pâle #FBF5DC</td><td>sections alternées</td><td><span class="sw" style="background:#0B3D6E"></span>Bleu profond #0B3D6E</td><td>titres, focus</td></tr>
+    <tr><td><span class="sw" style="background:#FFFBF5"></span>Blanc tiède #FFFBF5</td><td>cartes, champs</td><td><span class="sw" style="background:#F2B33D"></span>Jaune céramique #F2B33D</td><td>décor uniquement</td></tr>
+  </table>
+  <ul>
+    <li><b>Intro de la porte</b> : overlay au-dessus de la page déjà rendue ; au clic, au défilement ou au clavier, les battants pivotent en 3D, une lumière chaude traverse l'embrasure, la porte s'estompe et la page passe de l'échelle 1,04 à 1 en 1,2 s. Une seule fois par session, absente si <code>prefers-reduced-motion</code>.</li>
+    <li><b>Fond « foulard »</b> : sections crème-pêche et jaune pâle, arabesques de ferronnerie à 8 % d'opacité, frises de céramique de Nabeul comme séparateurs.</li>
+    <li><b>Cartes-portes</b> : les circuits s'affichent comme des portes qui s'entrouvrent au survol ; le hero combine trois plans en parallaxe (photo, mur, jasmin).</li>
+  </ul>
+  <div class="grid2">
+    <figure><img class="shot" src="img/intro.png"></figure>
+    <figure><img class="shot" src="img/home.png"></figure>
+  </div>
+  <div class="cap"><b>Figure 7</b> — Intro de la porte (gauche) et page d'accueil après l'ouverture (droite)</div>
+  <div class="grid2" style="grid-template-columns: 1fr 2.1fr; align-items:center">
+    <figure><img class="shot" src="img/mobile.png" style="width:62%"></figure>
+    <div>
+      <h3 style="margin-top:0">Responsive et version chinoise</h3>
+      <p>Sur mobile (375 px, à gauche), l'arc de jasmin, le titre et les boutons passent avant la fenêtre, et la navigation se replie dans un menu plein écran. La version chinoise reprend la même structure : titres en Noto Serif SC, interlignage augmenté (1,85), espacement des lettres ajusté pour les sinogrammes.</p>
+      <p>La règle commune : tout ce qui bouge n'anime que <code>transform</code> et <code>opacity</code>, et le bleu ciel et le jaune céramique ne portent jamais de petit texte (contraste insuffisant).</p>
+    </div>
+  </div>
+  <div class="ftr"><span>Réalisation</span><span>12</span></div>
+</section>
+
+<section class="page">
+  <div class="hdr"><span>Jasmin Secret · 茉莉秘境 — Rapport de projet</span><span>Chapitre 4</span></div>
+  <h2 style="margin-top:2mm">4.5 Interfaces publiques et parcours de réservation</h2>
+  <div class="grid2">
+    <figure><img class="shot" src="img/circuits.png"></figure>
+    <figure><img class="shot" src="img/detail2.png"></figure>
+  </div>
+  <div class="cap"><b>Figure 8</b> — Catalogue avec filtres (gauche) et fiche circuit avec réservation latérale collante (droite)</div>
+  <p>Le catalogue filtre par région, durée, budget et thème, avec tri et état vide ; les filtres passent par l'URL, ce qui rend chaque recherche partageable. La fiche circuit présente le programme en accordéon, la carte de l'itinéraire et la galerie ; le module de réservation reste visible pendant la lecture (barre fixe sur mobile) et recalcule le prix à chaque changement d'option.</p>
+  <div class="grid2">
+    <figure><img class="shot" src="img/recap.png"></figure>
+    <figure><img class="shot" src="img/compte.png"></figure>
+  </div>
+  <div class="cap"><b>Figure 9</b> — Récapitulatif de réservation (gauche) et espace client (droite)</div>
+  <p>Le parcours suit quatre étapes affichées en tête de page : voyage, récapitulatif, paiement, confirmation. Le récapitulatif détaille chaque ligne de prix, les dates de départ et de retour, et exige l'acceptation des CGV. L'écran de paiement propose WeChat Pay, Alipay, UnionPay (QR code) ou un formulaire de carte, avec une vérification simulée de deux secondes. L'espace client regroupe réservations, demandes, favoris et profil ; le bouton d'annulation n'apparaît que si le départ est à plus de 30 jours.</p>
+  <div class="ftr"><span>Réalisation</span><span>13</span></div>
+</section>
+
+<section class="page">
+  <div class="hdr"><span>Jasmin Secret · 茉莉秘境 — Rapport de projet</span><span>Chapitres 4 et 5</span></div>
+  <h2 style="margin-top:2mm">4.6 Back-office</h2>
+  <div class="grid2">
+    <figure><img class="shot" src="img/admin.png"></figure>
+    <figure><img class="shot" src="img/admin-resa.png"></figure>
+  </div>
+  <div class="cap"><b>Figure 10</b> — Back-office : tableau de bord (gauche) et gestion des réservations (droite)</div>
+  <p>Le back-office, en français, regroupe le tableau de bord (indicateurs et graphiques accompagnés de leurs données en tableau), le CRUD des circuits, expériences et articles, la gestion des réservations (recherche, filtres, changement de statut, export CSV en UTF-8 avec BOM pour Excel), le traitement des demandes et messages avec réponse par email, et la gestion des rôles.</p>
+
+  <h1 class="chap" style="margin-top:5mm"><span>5</span>Sécurité, qualité et validation</h1>
+  <h2>5.1 Sécurité</h2>
+  <table class="t">
+    <tr><th style="width:27%">Menace</th><th>Contre-mesure</th></tr>
+    <tr><td class="k">Accès non autorisé</td><td>Middleware (JWT) sur <code>/compte</code>, <code>/reservation</code>, <code>/admin</code> ; rôle revérifié en base pour chaque page, action et export admin.</td></tr>
+    <tr><td class="k">Manipulation du prix</td><td>Montant recalculé côté serveur depuis la base ; le total du navigateur est ignoré.</td></tr>
+    <tr><td class="k">Données invalides</td><td>Schémas zod sur toutes les entrées (formulaires, paramètres d'URL, actions).</td></tr>
+    <tr><td class="k">Accès aux données d'autrui</td><td>Paiement et annulation filtrés par <code>reference</code> <i>et</i> <code>userId</code> de la session.</td></tr>
+    <tr><td class="k">Redirection ouverte</td><td>URL de retour après connexion limitée aux chemins relatifs du site.</td></tr>
+    <tr><td class="k">Robots de spam</td><td>Champ piège invisible sur les formulaires publics.</td></tr>
+    <tr><td class="k">Vol de mots de passe</td><td>Hachage bcrypt ; seul le condensat est stocké.</td></tr>
+    <tr><td class="k">Injection SQL</td><td>Requêtes paramétrées par Prisma ; aucune requête SQL brute.</td></tr>
+  </table>
+  <div class="cap"><b>Tableau 9</b> — Mesures de sécurité</div>
+  <div class="ftr"><span>Réalisation · Sécurité, qualité et validation</span><span>14</span></div>
+</section>
+
+<section class="page">
+  <div class="hdr"><span>Jasmin Secret · 茉莉秘境 — Rapport de projet</span><span>Chapitre 5 · Conclusion</span></div>
+  <h2 style="margin-top:2mm">5.2 Performance, accessibilité et référencement</h2>
+  <p>Images servies par le CDN à la largeur exacte (AVIF / WebP) ; seule la police de titres chinoise est chargée, et uniquement sur les pages chinoises (une police complète coûtait 1,7 Mo par page) ; carte et graphiques chargés à la demande ; JavaScript commun à toutes les pages : 103 ko. L'intro de la porte a été mesurée sur le build de production avec les outils de performance de Chrome :</p>
+  <table class="t">
+    <tr><th>Configuration</th><th>Essais</th><th>Tâches longues (&gt; 50 ms)</th><th>Retrait de l'overlay</th></tr>
+    <tr><td class="k">1920, 1024 et 375 px · CPU normal</td><td>9</td><td>0</td><td>1,22 – 1,25 s (<code>transitionend</code>)</td></tr>
+    <tr><td class="k">1920 et 375 px · CPU ralenti × 4</td><td>6</td><td>1 tâche de 69 ms sur 6 essais</td><td>1,27 – 1,30 s</td></tr>
+  </table>
+  <div class="cap"><b>Tableau 10</b> — Mesures de performance de l'intro</div>
+  <p>Accessibilité : contrastes AA vérifiés sur chaque fond (texte secondaire à 4,9:1 au pire sur les arabesques), focus visible, navigation complète au clavier, intro en dialogue modal avec piège de focus, défilement automatique en pause au survol et au focus. Référencement : métadonnées et Open Graph par langue, <code>hreflang</code>, sitemap, JSON-LD (circuits, articles, FAQ), vrais codes 404.</p>
+
+  <h2>5.3 Tests et validation</h2>
+  <table class="t">
+    <tr><th style="width:30%">Campagne</th><th>Contenu</th><th style="width:15%">Résultat</th></tr>
+    <tr><td class="k">Build de production</td><td><code>npm run build</code> : compilation TypeScript stricte et ESLint.</td><td>0 erreur</td></tr>
+    <tr><td class="k">Parcours de réservation</td><td>Navigateur réel piloté par Playwright : prix identique widget / serveur, retour après connexion, CGV, paiement, confirmation, email.</td><td>Conforme</td></tr>
+    <tr><td class="k">Scénarios fonctionnels</td><td>42 scénarios : inscription, favoris, profil, sur-mesure, contact, annulation, refus d'accès admin et CSV à un client, CRUD, filtres, export, protection contre la suppression.</td><td>42 / 42</td></tr>
+    <tr><td class="k">Pages × langues × largeurs</td><td>Toutes les pages publiques, 3 langues, 375 à 1920 px : code HTTP, pas de défilement horizontal, <code>alt</code> présents, un seul <code>h1</code>, console sans erreur.</td><td>Conforme</td></tr>
+  </table>
+  <div class="cap"><b>Tableau 11</b> — Campagne de validation</div>
+
+  <h2>Conclusion et perspectives</h2>
+  <p>Le projet livre une plateforme complète et fonctionnelle : un site trilingue pensé d'abord pour la clientèle chinoise, un parcours de réservation sûr, un espace client et un back-office d'exploitation, le tout porté par une identité visuelle forte qui reste rapide et accessible. La modélisation en amont (cas d'utilisation, classes, séquences, états) a fixé les règles métier avant le code, ce qui a permis de les centraliser dans une couche domaine réutilisée par l'interface et le serveur.</p>
+  <p><b>Perspectives :</b> intégration de passerelles réelles (WeChat Pay, Alipay, UnionPay) avec webhooks de confirmation ; migration vers PostgreSQL et hébergement en production ; back-office trilingue ; prise en compte immédiate de la promotion d'un administrateur (aujourd'hui à la reconnexion) ; tuiles cartographiques en chinois ; mini-programme WeChat s'appuyant sur les mêmes Server Actions.</p>
+  <div class="ftr"><span>Sécurité, qualité et validation · Conclusion</span><span>15</span></div>
+</section>
+
+</body>
+</html>
