@@ -25,8 +25,9 @@ dont le survol met en avant le panneau). Photos du Nord et du Sahel : Wikimedia 
   2004-63 dans la confidentialité). `tests/e2e/public-site.spec.ts` le vérifie en 3 langues.
 - Identité légale : uniquement `lib/company.ts` (`COMPANY_NAME`, `COMPANY_ADDRESS`, `COMPANY_PHONE`, `RNE`, `MATRICULE_FISCAL`,
   `LICENCE_ONTT`, `INPDP_DECLARATION` ; facultatifs `COMPANY_EMAIL`, `COMPANY_WECHAT`, `COMPANY_LAT`/`COMPANY_LNG`). Jamais de valeur
-  écrite dans le code ni inventée ; une obligatoire absente fait échouer le build de production. Pages légales :
-  `buildLegal(COMPANY)` (`lib/content/legal.ts`, jetons `{{name}}`…). Pas de faux QR WeChat : identifiant seulement si renseigné.
+  écrite dans le code ni inventée ; une obligatoire absente fait échouer le build de production : nom, adresse, téléphone toujours ; `RNE`, `MATRICULE_FISCAL`,
+  `LICENCE_ONTT`, `INPDP_DECLARATION` seulement avec `KONNECT_MODE=production` (en sandbox ils peuvent être vides). Pages légales :
+  `buildLegal(COMPANY)` (`lib/content/legal.ts`, jetons `{{name}}`…, segments `[[ … {{rne}} … ]]` supprimés si une valeur manque : jamais de tiret ni de valeur inventée). Pas de faux QR WeChat : identifiant seulement si renseigné.
 - Aucun faux avis (pas de témoignages : section « Nos engagements » à la place).
 
 ## README

@@ -41,9 +41,28 @@ describe("pages légales", () => {
     expect(all).not.toMatch(/universit|高校|démonstration|demonstration|fictif|fictitious|虚构|simul|模拟|演示|Node\.js|jasminsecret\.tn/i);
   });
 
-  it("valeur absente : un tiret, jamais une valeur inventée", () => {
+  it.each(["fr", "zh", "en"] as const)("%s : valeurs absentes, la phrase disparaît (ni tiret, ni jeton, ni valeur inventée)", (locale) => {
+    const legal = buildLegal(readCompany(env({ COMPANY_NAME: "Société X", COMPANY_ADDRESS: "1 rue des Jasmins", COMPANY_PHONE: "+216 00 000 000" })));
+    const all = JSON.stringify(legal.notice[locale]) + JSON.stringify(legal.terms[locale]) + JSON.stringify(legal.privacy[locale]);
+    expect(all).not.toMatch(/—|\{\{|\[\[|\]\]/);
+    expect(all).toContain("Société X");
+  });
+
+  it("une seule valeur renseignée : seule sa phrase apparaît", () => {
+    const base = { COMPANY_NAME: "Société X", COMPANY_ADDRESS: "1 rue des Jasmins", COMPANY_PHONE: "+216 00 000 000" };
+    const text = JSON.stringify(buildLegal(readCompany(env({ ...base, RNE: "R-123" }))).notice.fr);
+    expect(text).toContain("R-123");
+    expect(text).not.toContain("M-456");
+    expect(text).not.toMatch(/—|Habib Bourguiba/);
+  });
+
+  it("sans aucune variable : aucune valeur inventée", () => {
     const text = JSON.stringify(buildLegal(readCompany(env({}))).notice.fr);
-    expect(text).toContain("RNE) : —");
-    expect(text).not.toContain("Habib Bourguiba");
+    expect(text).not.toMatch(/Habib Bourguiba|—|\{\{|\[\[/);
+  });
+
+  it("missingCompany : les quatre identifiants seulement sur demande", () => {
+    expect(missingCompany(env({}), false)).toEqual(["COMPANY_NAME", "COMPANY_ADDRESS", "COMPANY_PHONE"]);
+    expect(missingCompany(env({}), true)).toHaveLength(7);
   });
 });

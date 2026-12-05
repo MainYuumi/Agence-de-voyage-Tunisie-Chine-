@@ -24,11 +24,18 @@ export type Company = {
   office?: { lat: number; lng: number };
 };
 
-/** Variables the legal pages cannot do without, with their label for error messages. */
+/** Variables the legal pages and the contact page cannot do without, in every production build. */
 export const COMPANY_REQUIRED = [
   ["COMPANY_NAME", "name"],
   ["COMPANY_ADDRESS", "address"],
   ["COMPANY_PHONE", "phone"],
+] as const;
+
+/**
+ * Registrations and authorizations. Required once real money can be taken (KONNECT_MODE=production); in the
+ * Konnect sandbox the site can go online without them, and the legal pages then simply leave them out.
+ */
+export const COMPANY_LEGAL_IDS = [
   ["RNE", "rne"],
   ["MATRICULE_FISCAL", "matriculeFiscal"],
   ["LICENCE_ONTT", "licenceOntt"],
@@ -55,10 +62,10 @@ export function readCompany(source: NodeJS.ProcessEnv = process.env): Company {
   };
 }
 
-/** Names of the required variables that are missing. */
-export function missingCompany(source: NodeJS.ProcessEnv = process.env): string[] {
+/** Names of the required variables that are missing (the four legal identifiers only when `legalIds`). */
+export function missingCompany(source: NodeJS.ProcessEnv = process.env, legalIds = true): string[] {
   const c = readCompany(source);
-  return COMPANY_REQUIRED.filter(([, key]) => !c[key]).map(([name]) => name);
+  return [...COMPANY_REQUIRED, ...(legalIds ? COMPANY_LEGAL_IDS : [])].filter(([, key]) => !c[key]).map(([name]) => name);
 }
 
 export const COMPANY: Company = readCompany();

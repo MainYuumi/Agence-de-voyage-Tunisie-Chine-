@@ -10,7 +10,8 @@ const PRIVACY_UPDATED = "2026-12-05";
 /**
  * The three legal documents. The company's identity comes from the environment (lib/company.ts), never from this file:
  * `{{name}}`, `{{address}}`, `{{phone}}`, `{{email}}`, `{{rne}}`, `{{matriculeFiscal}}`, `{{licenceOntt}}` and `{{inpdp}}` are
- * replaced at the end. A missing value leaves its sentence out of the page rather than writing a made-up one.
+ * replaced at the end. A missing value leaves its sentence out of the page (the sentence is written `[[ … ]]`), never a dash
+ * or a made-up value.
  */
 const RAW: Docs = {
   notice: {
@@ -20,8 +21,8 @@ const RAW: Docs = {
         {
           h: "Éditeur",
           p: [
-            "{{name}}, agence de voyage. Siège : {{address}}. Téléphone : {{phone}}. Email : {{email}}.",
-            "Registre national des entreprises (RNE) : {{rne}}. Matricule fiscal : {{matriculeFiscal}}. Licence d’agence de voyages (ONTT) : {{licenceOntt}}.",
+            "{{name}}, agence de voyage. [[ Siège : {{address}}.]][[ Téléphone : {{phone}}.]][[ Email : {{email}}.]]",
+            "[[Registre national des entreprises (RNE) : {{rne}}. ]][[Matricule fiscal : {{matriculeFiscal}}. ]][[Licence d’agence de voyages (ONTT) : {{licenceOntt}}.]]",
             "Directrice de la publication : Yasmine Dhaou.",
           ],
         },
@@ -39,7 +40,7 @@ const RAW: Docs = {
     zh: {
       updated: UPDATED,
       sections: [
-        { h: "网站发布者", p: ["{{name}}，旅行社。总部：{{address}}。电话：{{phone}}。邮箱：{{email}}。", "国家企业登记册（RNE）：{{rne}}。税务识别号：{{matriculeFiscal}}。旅行社执照（ONTT）：{{licenceOntt}}。", "发布负责人：雅斯敏·达乌。"] },
+        { h: "网站发布者", p: ["{{name}}，旅行社。[[总部：{{address}}。]][[电话：{{phone}}。]][[邮箱：{{email}}。]]", "[[国家企业登记册（RNE）：{{rne}}。]][[税务识别号：{{matriculeFiscal}}。]][[旅行社执照（ONTT）：{{licenceOntt}}。]]", "发布负责人：雅斯敏·达乌。"] },
         { h: "托管", p: ["本网站由 Vercel Inc.（美国，vercel.com）托管，数据存储于 Neon, Inc.（neon.tech）。"] },
         { h: "知识产权", p: ["文字与版式归发布者所有。图片来自 Unsplash（Unsplash 许可）和维基共享资源（CC BY、CC BY-SA 或 CC0，并注明许可）。每张图片下方注明摄影师。", "地图底图由 OpenStreetMap 及其贡献者提供（ODbL 许可）。", "装饰用的茉莉花与茉莉花束（machmoum）图片来自维基共享资源，经抠图与修饰：Habib M’henni、Sami Mlouhi、David J. Stang、Sneha Jayaraman（CC BY-SA 3.0 / 4.0），B. Traeger、Forest 与 Kim Starr（CC BY 3.0）。衍生图片按相同许可发布。"] },
       ],
@@ -47,7 +48,7 @@ const RAW: Docs = {
     en: {
       updated: UPDATED,
       sections: [
-        { h: "Publisher", p: ["{{name}}, travel agency. Registered office: {{address}}. Telephone: {{phone}}. Email: {{email}}.", "National Business Register (RNE): {{rne}}. Tax identification number: {{matriculeFiscal}}. Travel agency licence (ONTT): {{licenceOntt}}.", "Publication director: Yasmine Dhaou."] },
+        { h: "Publisher", p: ["{{name}}, travel agency. [[ Registered office: {{address}}.]][[ Telephone: {{phone}}.]][[ Email: {{email}}.]]", "[[National Business Register (RNE): {{rne}}. ]][[Tax identification number: {{matriculeFiscal}}. ]][[Travel agency licence (ONTT): {{licenceOntt}}.]]", "Publication director: Yasmine Dhaou."] },
         { h: "Hosting", p: ["The site is hosted by Vercel Inc., United States (vercel.com). Data is stored with Neon, Inc. (neon.tech)."] },
         { h: "Intellectual property", p: ["Texts and layout belong to the publisher. Photographs come from Unsplash (Unsplash License) and Wikimedia Commons (CC BY, CC BY-SA or CC0, licence stated). Each photographer is credited under the image.", "Map tiles are provided by OpenStreetMap and its contributors (ODbL licence).", "The decorative jasmine flowers and machmoums are Wikimedia Commons photographs, cut out and retouched: Habib M’henni, Sami Mlouhi, David J. Stang and Sneha Jayaraman (CC BY-SA 3.0 / 4.0), B. Traeger, Forest and Kim Starr (CC BY 3.0). These derived images are shared under the same licences."] },
       ],
@@ -119,8 +120,8 @@ const RAW: Docs = {
         {
           h: "Responsable du traitement",
           p: [
-            "Yasmine Dhaou, fondatrice de {{name}}, {{address}}. Contact pour toute question sur vos données : {{email}}.",
-            "Les traitements relèvent de la loi organique n° 2004-63 du 27 juillet 2004 portant sur la protection des données à caractère personnel, sous le contrôle de l’Instance nationale de protection des données personnelles (INPDP). Référence INPDP : {{inpdp}}. Pour les voyageurs résidant dans l’Union européenne, le RGPD s’applique en plus.",
+            "Yasmine Dhaou, fondatrice de {{name}}[[, {{address}}]]. [[Contact pour toute question sur vos données : {{email}}.]]",
+            "Les traitements relèvent de la loi organique n° 2004-63 du 27 juillet 2004 portant sur la protection des données à caractère personnel, sous le contrôle de l’Instance nationale de protection des données personnelles (INPDP). [[Référence INPDP : {{inpdp}}. ]]Pour les voyageurs résidant dans l’Union européenne, le RGPD s’applique en plus.",
           ],
         },
         {
@@ -162,7 +163,7 @@ const RAW: Docs = {
         {
           h: "Transferts hors de Tunisie",
           p: [
-            "Vercel, Neon, Google, Cloudflare, Sentry et, si ses fonctions sont activées, le fournisseur d’IA peuvent traiter des données hors de Tunisie, notamment dans l’Union européenne et aux États-Unis. La loi n° 2004-63 soumet le transfert de données personnelles vers l’étranger à l’autorisation de l’INPDP (référence INPDP : {{inpdp}}). Konnect traite les paiements en Tunisie.",
+            "Vercel, Neon, Google, Cloudflare, Sentry et, si ses fonctions sont activées, le fournisseur d’IA peuvent traiter des données hors de Tunisie, notamment dans l’Union européenne et aux États-Unis. La loi n° 2004-63 soumet le transfert de données personnelles vers l’étranger à l’autorisation de l’INPDP[[ (référence INPDP : {{inpdp}})]]. Konnect traite les paiements en Tunisie.",
           ],
         },
         {
@@ -189,8 +190,8 @@ const RAW: Docs = {
         {
           h: "数据控制者",
           p: [
-            "雅斯敏·达乌（Yasmine Dhaou），{{name}}创始人，地址：{{address}}。有关个人数据的任何问题，请联系 {{email}}。",
-            "数据处理遵守 2004 年 7 月 27 日第 2004-63 号个人数据保护组织法，并受突尼斯国家个人数据保护局（INPDP）监督。INPDP 参考编号：{{inpdp}}。对居住在欧盟的旅客，同时适用《通用数据保护条例》（GDPR）。",
+            "雅斯敏·达乌（Yasmine Dhaou），{{name}}创始人[[，地址：{{address}}]]。[[有关个人数据的任何问题，请联系 {{email}}。]]",
+            "数据处理遵守 2004 年 7 月 27 日第 2004-63 号个人数据保护组织法，并受突尼斯国家个人数据保护局（INPDP）监督。[[INPDP 参考编号：{{inpdp}}。]]对居住在欧盟的旅客，同时适用《通用数据保护条例》（GDPR）。",
           ],
         },
         {
@@ -232,7 +233,7 @@ const RAW: Docs = {
         {
           h: "向突尼斯境外传输",
           p: [
-            "Vercel、Neon、Google、Cloudflare、Sentry 以及（如已启用 AI 功能）AI 服务商可能在突尼斯境外（尤其是欧盟与美国）处理数据。第 2004-63 号法律规定，向境外传输个人数据须经 INPDP 批准（INPDP 参考编号：{{inpdp}}）。Konnect 在突尼斯境内处理付款。",
+            "Vercel、Neon、Google、Cloudflare、Sentry 以及（如已启用 AI 功能）AI 服务商可能在突尼斯境外（尤其是欧盟与美国）处理数据。第 2004-63 号法律规定，向境外传输个人数据须经 INPDP 批准[[（INPDP 参考编号：{{inpdp}}）]]。Konnect 在突尼斯境内处理付款。",
           ],
         },
         {
@@ -259,8 +260,8 @@ const RAW: Docs = {
         {
           h: "Data controller",
           p: [
-            "Yasmine Dhaou, founder of {{name}}, {{address}}. For any question about your data: {{email}}.",
-            "Processing is governed by Organic Law no. 2004-63 of 27 July 2004 on the protection of personal data, under the supervision of the Tunisian National Authority for the Protection of Personal Data (INPDP). INPDP reference: {{inpdp}}. For travellers living in the European Union, the GDPR also applies.",
+            "Yasmine Dhaou, founder of {{name}}[[, {{address}}]]. [[For any question about your data: {{email}}.]]",
+            "Processing is governed by Organic Law no. 2004-63 of 27 July 2004 on the protection of personal data, under the supervision of the Tunisian National Authority for the Protection of Personal Data (INPDP). [[INPDP reference: {{inpdp}}. ]]For travellers living in the European Union, the GDPR also applies.",
           ],
         },
         {
@@ -302,7 +303,7 @@ const RAW: Docs = {
         {
           h: "Transfers outside Tunisia",
           p: [
-            "Vercel, Neon, Google, Cloudflare, Sentry and, if its features are enabled, the AI provider may process data outside Tunisia, in particular in the European Union and the United States. Law no. 2004-63 makes any transfer of personal data abroad subject to the INPDP’s authorisation (INPDP reference: {{inpdp}}). Konnect processes payments in Tunisia.",
+            "Vercel, Neon, Google, Cloudflare, Sentry and, if its features are enabled, the AI provider may process data outside Tunisia, in particular in the European Union and the United States. Law no. 2004-63 makes any transfer of personal data abroad subject to the INPDP’s authorisation[[ (INPDP reference: {{inpdp}})]]. Konnect processes payments in Tunisia.",
           ],
         },
         {
@@ -326,30 +327,33 @@ const RAW: Docs = {
   },
 };
 
-/** What a page shows for a value that is not configured (production refuses to start without them, see lib/env.ts). */
-const NOT_SET = "—";
-
+/** `[[ … {{token}} … ]]` is kept only if every value inside is set; nothing is ever written in its place. */
+const OPTIONAL = /\[\[(.*?)\]\]/g;
 const TOKEN = /\{\{(name|address|phone|email|rne|matriculeFiscal|licenceOntt|inpdp)\}\}/g;
 
 /** The legal documents with the company's own details filled in. */
 export function buildLegal(company: Company): Docs {
-  const values: Record<string, string> = {
+  const values: Record<string, string | undefined> = {
     name: company.name ?? "Jasmin Secret",
-    address: company.address ?? NOT_SET,
-    phone: company.phone ?? NOT_SET,
-    email: company.email ?? NOT_SET,
-    rne: company.rne ?? NOT_SET,
-    matriculeFiscal: company.matriculeFiscal ?? NOT_SET,
-    licenceOntt: company.licenceOntt ?? NOT_SET,
-    inpdp: company.inpdp ?? NOT_SET,
+    address: company.address,
+    phone: company.phone,
+    email: company.email,
+    rne: company.rne,
+    matriculeFiscal: company.matriculeFiscal,
+    licenceOntt: company.licenceOntt,
+    inpdp: company.inpdp,
   };
-  const fill = (text: string) => text.replace(TOKEN, (_, key: string) => values[key]);
+  const fill = (text: string) =>
+    text
+      .replace(OPTIONAL, (_, inner: string) => ([...inner.matchAll(TOKEN)].every((m) => values[m[1]]) ? inner : ""))
+      .replace(TOKEN, (_, key: string) => values[key] ?? "")
+      .trim();
   const out = {} as Docs;
   for (const doc of Object.keys(RAW) as (keyof Docs)[]) {
     out[doc] = {} as Docs[typeof doc];
     for (const locale of Object.keys(RAW[doc]) as Locale[]) {
       const d = RAW[doc][locale];
-      out[doc][locale] = { updated: d.updated, sections: d.sections.map((sec) => ({ h: sec.h, p: sec.p.map(fill) })) };
+      out[doc][locale] = { updated: d.updated, sections: d.sections.map((sec) => ({ h: sec.h, p: sec.p.map(fill).filter(Boolean) })) };
     }
   }
   return out;

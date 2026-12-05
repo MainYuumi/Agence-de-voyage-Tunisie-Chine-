@@ -54,14 +54,27 @@ describe("validation des variables d'environnement", () => {
     expect(names({ ...prod, KONNECT_API_URL: "http://localhost:3199/api/v2" })).toEqual(["KONNECT_API_URL"]);
   });
 
-  it("identité de l'entreprise : chaque variable manquante fait échouer la production, rien n'est inventé", () => {
-    for (const name of ["COMPANY_NAME", "COMPANY_ADDRESS", "COMPANY_PHONE", "RNE", "MATRICULE_FISCAL", "LICENCE_ONTT", "INPDP_DECLARATION"]) {
-      expect(names({ ...prod, [name]: "" })).toEqual([name]);
-      expect(names({ ...prod, [name]: "   " })).toEqual([name]);
+  const LEGAL_IDS = ["INPDP_DECLARATION", "LICENCE_ONTT", "MATRICULE_FISCAL", "RNE"];
+  const noIds = { ...prod, RNE: "", MATRICULE_FISCAL: "", LICENCE_ONTT: "", INPDP_DECLARATION: "" } as NodeJS.ProcessEnv;
+
+  it("Konnect sandbox : la production passe sans RNE, matricule fiscal, licence ONTT ni INPDP", () => {
+    expect(names(noIds)).toEqual([]);
+    expect(names({ ...noIds, KONNECT_MODE: "sandbox" })).toEqual([]);
+  });
+
+  it("KONNECT_MODE=production : les quatre identifiants sont obligatoires", () => {
+    expect(names({ ...noIds, KONNECT_MODE: "production" })).toEqual(LEGAL_IDS);
+    for (const name of LEGAL_IDS) expect(names({ ...prod, KONNECT_MODE: "production", [name]: " " })).toEqual([name]);
+    expect(names({ ...prod, KONNECT_MODE: "production" })).toEqual([]);
+  });
+
+  it("identité de l'entreprise : nom, adresse et téléphone restent obligatoires dans les deux modes", () => {
+    for (const mode of ["sandbox", "production"]) {
+      for (const name of ["COMPANY_NAME", "COMPANY_ADDRESS", "COMPANY_PHONE"]) {
+        expect(names({ ...prod, KONNECT_MODE: mode, [name]: "" })).toEqual([name]);
+        expect(names({ ...prod, KONNECT_MODE: mode, [name]: "   " })).toEqual([name]);
+      }
     }
-    const { COMPANY_NAME, COMPANY_ADDRESS, COMPANY_PHONE, RNE, MATRICULE_FISCAL, LICENCE_ONTT, INPDP_DECLARATION, ...none } = prod;
-    void [COMPANY_NAME, COMPANY_ADDRESS, COMPANY_PHONE, RNE, MATRICULE_FISCAL, LICENCE_ONTT, INPDP_DECLARATION];
-    expect(names(none as NodeJS.ProcessEnv)).toHaveLength(7);
     // Optional values: coordinates go together.
     expect(names({ ...prod, COMPANY_LAT: "35.77" })).toEqual(["COMPANY_LNG"]);
     expect(names({ ...prod, COMPANY_LAT: "35.77", COMPANY_LNG: "10.82", COMPANY_WECHAT: "id" })).toEqual([]);

@@ -2,7 +2,7 @@
 
 Site d’une agence de voyage privée conçu pour une clientèle chinoise, autour du concept « Trois Tunisie, un seul voyage » : le Nord (forêts de Kroumirie, Aïn Draham, Tabarka, Dougga, Bulla Regia, El Kef), le Sahel (Monastir, Sousse, Mahdia, El Jem) et le Sud (Douz, Tozeur, Chebika, Tataouine, Matmata, Djerba), avec 10 circuits. Chinois par défaut, français et anglais, guide mandarinophone et cuisine chinoise en option, paiement en ligne par Konnect (carte bancaire, e-DINAR, portefeuille Konnect ; sandbox) ou, en mode démo sans clés, paiement simulé WeChat Pay / Alipay / UnionPay / carte, contact WeChat.
 
-**Site professionnel de l’agence Jasmin Secret**, fondée par Yasmine Dhaou. Le site public ne contient aucune mention de démonstration : l’identité légale de l’entreprise (nom, adresse, téléphone, RNE, matricule fiscal, licence ONTT, déclaration INPDP) vient uniquement de variables d’environnement, rien n’est inventé, et le build de production échoue s’il en manque une (voir [Identité de l’entreprise](#identité-de-lentreprise)). Il ne contient aucun faux avis.
+**Site professionnel de l’agence Jasmin Secret**, fondée par Yasmine Dhaou. Le site public ne contient aucune mention de démonstration : l’identité légale de l’entreprise (nom, adresse, téléphone, RNE, matricule fiscal, licence ONTT, déclaration INPDP) vient uniquement de variables d’environnement, rien n’est inventé, et le build de production échoue s’il manque le nom, l’adresse ou le téléphone, ou, avec `KONNECT_MODE=production`, l’un des quatre identifiants (voir [Identité de l’entreprise](#identité-de-lentreprise)). Il ne contient aucun faux avis.
 
 ![Accueil](docs/screenshots/home-1440.png)
 
@@ -43,7 +43,7 @@ Mentions légales, CGV, pied de page, page Contact, emails et carnet de voyage a
 
 | Variable | Rôle |
 |---|---|
-| `COMPANY_NAME`, `COMPANY_ADDRESS`, `COMPANY_PHONE` | raison sociale, siège, téléphone (obligatoires en production) |
+| `COMPANY_NAME`, `COMPANY_ADDRESS`, `COMPANY_PHONE` | raison sociale, siège, téléphone (obligatoires seulement avec `KONNECT_MODE=production` ; en sandbox, les pages légales n’affichent que ce qui est renseigné) |
 | `RNE`, `MATRICULE_FISCAL`, `LICENCE_ONTT`, `INPDP_DECLARATION` | registre des entreprises, matricule fiscal, licence d’agence de voyages, référence INPDP (obligatoires en production) |
 | `COMPANY_EMAIL` | email public (par défaut `AGENCY_INBOX`) |
 | `COMPANY_WECHAT` | facultatif : l’identifiant WeChat n’est affiché que s’il est renseigné (aucun QR code n’est fabriqué) |
@@ -68,7 +68,7 @@ Les comptes de test (administrateur `admin@jasminsecret.tn`, client `client@demo
 
 **Konnect est le seul moyen de paiement en production.** Le paiement de remplacement n’existe que si `DEMO_MODE=true` sans clés Konnect, et l’action qui le validait refuse de confirmer une réservation dès que le mode ne l’autorise pas.
 
-**Validation des variables d’environnement** (`lib/env.ts`, zod). Elle tourne au `next build` (dans `next.config.ts`) et au démarrage du serveur (`instrumentation.ts`, qui affiche `[env] OK · production · mode démo coupé`). En production, `AUTH_SECRET` doit faire 32 caractères au moins et ne pas être `change-me` ; hors mode démo, `NEXT_PUBLIC_SITE_URL` doit être une adresse publique en `https://`, `DATABASE_URL` / `DIRECT_URL` ne peuvent pas désigner une base sur `localhost`, et `TOTP_ENCRYPTION_KEY` (32 octets aléatoires en base 64, générés comme `AUTH_SECRET`), `KONNECT_API_KEY` et `KONNECT_WALLET_ID` sont obligatoires. Partout, les deux clés Konnect vont ensemble et `KONNECT_MODE` vaut `sandbox` (défaut) ou `production`. Partout, ces deux URL doivent être des URL PostgreSQL (`postgresql://…`). Sinon, le build échoue et le serveur répond 500 sur toutes les pages, avec la liste de tous les problèmes dans les journaux :
+**Validation des variables d’environnement** (`lib/env.ts`, zod). Elle tourne au `next build` (dans `next.config.ts`) et au démarrage du serveur (`instrumentation.ts`, qui affiche `[env] OK · production · mode démo coupé`). En production, `AUTH_SECRET` doit faire 32 caractères au moins et ne pas être `change-me` ; hors mode démo, `NEXT_PUBLIC_SITE_URL` doit être une adresse publique en `https://`, `DATABASE_URL` / `DIRECT_URL` ne peuvent pas désigner une base sur `localhost`, et `TOTP_ENCRYPTION_KEY` (32 octets aléatoires en base 64, générés comme `AUTH_SECRET`), `KONNECT_API_KEY` et `KONNECT_WALLET_ID` sont obligatoires. Partout, les deux clés Konnect vont ensemble et `KONNECT_MODE` vaut `sandbox` (défaut) ou `production`. `COMPANY_NAME`, `COMPANY_ADDRESS` et `COMPANY_PHONE` sont obligatoires en production ; `RNE`, `MATRICULE_FISCAL`, `LICENCE_ONTT` et `INPDP_DECLARATION` le sont seulement avec `KONNECT_MODE=production` (pas d’argent réel encaissé sans eux). Partout, ces deux URL doivent être des URL PostgreSQL (`postgresql://…`). Sinon, le build échoue et le serveur répond 500 sur toutes les pages, avec la liste de tous les problèmes dans les journaux :
 
 ```
 Configuration invalide, l'application ne démarre pas :
@@ -296,7 +296,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"   # 
 
 **6. Turnstile.** Cloudflare > Turnstile > *Add widget* : mode *Managed*, noms d’hôte = le domaine du site (par exemple `jasminsecret.vercel.app`, plus le domaine personnalisé s’il y en a un) → `TURNSTILE_SITE_KEY` et `TURNSTILE_SECRET_KEY`. Sans le bon nom d’hôte, les formulaires et la connexion échouent avec « vérification anti-robot ».
 
-**7. Konnect.** Dans la sandbox, copier la clé API (profil de l’organisation, affichée une seule fois) → `KONNECT_API_KEY`, et l’identifiant du portefeuille → `KONNECT_WALLET_ID`, avec `KONNECT_MODE=sandbox`. **Webhook** : rien à déclarer chez Konnect. Le site envoie avec chaque paiement l’adresse `https://<domaine>/api/konnect/webhook/<langue>` (`zh`, `fr` ou `en`), construite à partir de `NEXT_PUBLIC_SITE_URL` : cette variable doit donc être l’adresse publique définitive du site. Vérification après le déploiement : `https://<domaine>/api/konnect/webhook?payment_ref=test` répond `{"state":"unknown"}`. Pour passer en paiements réels : compte Konnect de production, nouvelles clés, `KONNECT_MODE=production`.
+**7. Konnect.** Dans la sandbox, copier la clé API (profil de l’organisation, affichée une seule fois) → `KONNECT_API_KEY`, et l’identifiant du portefeuille → `KONNECT_WALLET_ID`, avec `KONNECT_MODE=sandbox`. **Webhook** : rien à déclarer chez Konnect. Le site envoie avec chaque paiement l’adresse `https://<domaine>/api/konnect/webhook/<langue>` (`zh`, `fr` ou `en`), construite à partir de `NEXT_PUBLIC_SITE_URL` : cette variable doit donc être l’adresse publique définitive du site. Vérification après le déploiement : `https://<domaine>/api/konnect/webhook?payment_ref=test` répond `{"state":"unknown"}`. Dans la sandbox, `RNE`, `MATRICULE_FISCAL`, `LICENCE_ONTT` et `INPDP_DECLARATION` peuvent rester vides : le site se construit, la réservation et le paiement sandbox fonctionnent, et les mentions légales, les CGV et la confidentialité n’affichent que les informations renseignées (la phrase concernée disparaît, sans tiret ni valeur inventée). Pour passer en paiements réels : compte Konnect de production, nouvelles clés, `KONNECT_MODE=production` **et** les quatre identifiants renseignés, sinon le build échoue.
 
 **8. Sentry** (facultatif). Créer un projet *Next.js* → *Client Keys (DSN)* → `SENTRY_DSN` ; `SENTRY_ENVIRONMENT=production`.
 
@@ -331,7 +331,7 @@ Remove-Item Env:ADMIN_PASSWORD
 
 **11. Domaine.** L’adresse `<projet>.vercel.app` suffit ; pour un domaine personnalisé : *Settings > Domains*, puis mettre à jour `NEXT_PUBLIC_SITE_URL` et les noms d’hôte Turnstile, et **redéployer** (`NEXT_PUBLIC_SITE_URL` et le DSN Sentry sont inscrits au build).
 
-**12. Vérifications.** Pages légales complètes (toutes les variables `COMPANY_*`, `RNE`… renseignées), journal Vercel avec `[env] OK · production · mode démo coupé` ; connexion de l’administrateur, configuration du second facteur (garder les 10 codes de secours) ; message de contact reçu sur `AGENCY_INBOX` avec l’accusé au client ; inscription d’un client et email de confirmation ; réservation payée avec une carte de test de la sandbox (voir [Paiement (Konnect)](#paiement-konnect)), réservation `CONFIRMED` et emails ; si Sentry est actif, une erreur apparaît dans le projet (par exemple en consultant une page avec la base momentanément inaccessible).
+**12. Vérifications.** Pages légales (variables `COMPANY_*` renseignées ; `RNE`… obligatoires avec `KONNECT_MODE=production`, sinon leurs phrases sont absentes), journal Vercel avec `[env] OK · production · mode démo coupé` ; connexion de l’administrateur, configuration du second facteur (garder les 10 codes de secours) ; message de contact reçu sur `AGENCY_INBOX` avec l’accusé au client ; inscription d’un client et email de confirmation ; réservation payée avec une carte de test de la sandbox (voir [Paiement (Konnect)](#paiement-konnect)), réservation `CONFIRMED` et emails ; si Sentry est actif, une erreur apparaît dans le projet (par exemple en consultant une page avec la base momentanément inaccessible).
 
 ## Parcours à tester
 
@@ -461,7 +461,7 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 
 ## Limites connues
 
-- Les coordonnées et numéros légaux ne sont pas dans le code : ils viennent des variables `COMPANY_*`, `RNE`, `MATRICULE_FISCAL`, `LICENCE_ONTT`, `INPDP_DECLARATION`. Le site n’a aucun avis de voyageurs.
+- Les coordonnées et numéros légaux ne sont pas dans le code : ils viennent des variables `COMPANY_*`, `RNE`, `MATRICULE_FISCAL`, `LICENCE_ONTT`, `INPDP_DECLARATION` ; une valeur absente n’est jamais remplacée (la phrase est omise). Le site n’a aucun avis de voyageurs.
 - Konnect n’a été testé que contre un simulateur local de son API (le compte sandbox est à créer par l’agence) ; la documentation ne précise pas ce que reçoivent `successUrl` / `failUrl` (dépréciées), d’où le retour par le webhook. Les champs lus dans la réponse de Konnect (`status`, `amount`, `token`, `orderId`) sont ceux de la documentation : à vérifier au premier paiement sandbox.
 - Konnect ne propose ni WeChat Pay ni Alipay : le site ne les propose donc pas en production.
 - Les remboursements (annulation en ligne d’une réservation payée, statut `REFUNDED`) se font à la main depuis le tableau de bord Konnect.

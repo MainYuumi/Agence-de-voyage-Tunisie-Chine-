@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { missingCompany } from "./company";
+import { COMPANY_LEGAL_IDS, missingCompany } from "./company";
 import { isLocalUrl, resolveDemoMode } from "./demo-mode";
 
 /**
@@ -126,10 +126,20 @@ export function checkEnv(source: NodeJS.ProcessEnv = process.env): { env?: Env; 
     }
   }
 
-  // Company identity for the legal pages: every value is required in production (outside the
-  // automated tests): the build is the last place to notice a missing legal mention.
+  // Company identity for the legal pages: name, address and phone are required in production (outside the automated
+  // tests). RNE, matricule fiscal, ONTT licence and INPDP reference are required only with KONNECT_MODE=production:
+  // the Konnect sandbox takes no real money, so the site may be put online (and shown) without them.
   if (production && !demoMode) {
-    for (const name of missingCompany(source)) problems.push({ name, message: "obligatoire en production (mentions légales et CGV), aucune valeur n'est inventée" });
+    const legalIds = data.KONNECT_MODE === "production";
+    for (const name of missingCompany(source, legalIds)) {
+      const ids = COMPANY_LEGAL_IDS.some(([n]) => n === name);
+      problems.push({
+        name,
+        message: ids
+          ? "obligatoire avec KONNECT_MODE=production (on n'encaisse pas d'argent réel sans), aucune valeur n'est inventée"
+          : "obligatoire en production (mentions légales et CGV), aucune valeur n'est inventée",
+      });
+    }
   }
   if (Boolean(data.COMPANY_LAT) !== Boolean(data.COMPANY_LNG)) problems.push({ name: data.COMPANY_LAT ? "COMPANY_LNG" : "COMPANY_LAT", message: "COMPANY_LAT et COMPANY_LNG vont ensemble" });
 
