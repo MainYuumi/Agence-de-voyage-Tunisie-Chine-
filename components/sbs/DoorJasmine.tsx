@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { DECOR, type DecorName } from "./JasminePhotos";
+import { FRAME } from "./DoorPetals";
 
 /**
  * The jasmine around the intro door: two climbing vines, one on each side,
@@ -11,9 +12,12 @@ import { DECOR, type DecorName } from "./JasminePhotos";
  * has its centre at (50, 50) and a radius of 50; the floor is at y = FLOOR.
  * Every placement is computed once at module load from fixed seeds and rounded,
  * so server and browser render the same markup.
+ *
+ * Not used by the page any more: scripts/compose-decor.ts draws this component once into two WebP files
+ * (public/decor/composite/door-vines-*.webp, shown by DoorVinesImage) instead of ~570 <img>. Kept as the
+ * source of that picture: change it, then run the script again.
  */
 
-export const FRAME = { w: 448, h: 664 } as const;
 const FLOOR = Math.round((FRAME.h / FRAME.w) * 10000) / 100; // 148.21
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -222,9 +226,6 @@ const PIECES = [...left.pieces, ...right.pieces]
   .sort((a, b) => a.z - b.z);
 const STEMS = [...left.stems, ...right.stems];
 
-/** Decor files the vines use (preloaded by the intro). */
-export const VINE_IMAGES = [...new Set(PIECES.map((p) => p.name))].map((n) => `/decor/${n}.webp`);
-
 /** A terracotta pot, drawn; `x` is its centre in cqw, it stands on the floor. */
 function Pot({ x }: { x: number }) {
   const W = 21;
@@ -273,38 +274,6 @@ export function DoorVines() {
           />
         ))}
       </div>
-    </div>
-  );
-}
-
-/** Jasmine flowers falling very slowly across the wall. Positions in % of the screen. */
-const PETALS = (() => {
-  const rand = rng(77);
-  const names: DecorName[] = ["star-b", "star-a", "bud-white", "double-a", "star-b"];
-  return [6, 15, 24, 33, 64, 73, 82, 91, 47].map((left, i) => ({
-    name: names[i % names.length],
-    left,
-    size: r2(14 + rand() * 12),
-    fall: r2(15 + rand() * 9),
-    drift: r2(5 + rand() * 3),
-    delay: r2(-rand() * 20),
-    dx: Math.round(18 + rand() * 26),
-  }));
-})();
-
-export function FallingPetals() {
-  return (
-    <div aria-hidden className="door-petals pointer-events-none absolute inset-0">
-      {PETALS.map((p, i) => (
-        <span
-          key={i}
-          className="door-petal absolute top-0 block"
-          style={{ left: `${p.left}%`, width: p.size, "--fall": `${p.fall}s`, "--drift": `${p.drift}s`, "--delay": `${p.delay}s`, "--dx": `${p.dx}px` } as CSSProperties}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- decor piece */}
-          <img src={`/decor/${p.name}.webp`} alt="" draggable={false} decoding="async" className="door-petal-drift block w-full max-w-none select-none" />
-        </span>
-      ))}
     </div>
   );
 }

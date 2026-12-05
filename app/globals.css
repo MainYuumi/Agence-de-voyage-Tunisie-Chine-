@@ -25,7 +25,7 @@
   --color-danger: #a3243b;
   --color-ok: #23633f;
 
-  --font-serif: var(--font-instrument), var(--font-noto-serif-sc), "Songti SC", "STSong", serif;
+  --font-serif: var(--font-instrument), var(--font-noto-serif-sc), "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
   --font-sans: var(--font-manrope), var(--font-noto-sans-sc), system-ui, sans-serif;
 
   --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);

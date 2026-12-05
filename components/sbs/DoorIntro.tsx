@@ -1,11 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type AnimationEvent, type MouseEvent, type TransitionEvent } from "react";
-import { preload } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import type { PrefetchOptions } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { DoorFrameSvg, DoorLeafSvg } from "./DoorArt";
-import { DoorVines, FallingPetals, FRAME, VINE_IMAGES } from "./DoorJasmine";
+import { DoorVinesImage, FallingPetals, FRAME } from "./DoorPetals";
 
 /**
  * Runs before first paint (inline, first thing in <body>): flags <html> when
@@ -67,12 +66,6 @@ export function DoorIntro({ labels }: { labels: Labels }) {
   const shownAt = useRef(0);
   const doorButton = useRef<HTMLButtonElement>(null);
   const skipButton = useRef<HTMLButtonElement>(null);
-  VINE_IMAGES.forEach((src) => preload(src, { as: "image", fetchPriority: "high" }));
-
-  // The two jasmines are ~570 small images: left out of the page's HTML, and added once the page has
-  // loaded (they fade in anyway), so they weigh neither on the first paint nor on the main image's.
-  // Not at all when the intro is off.
-  const [vines, setVines] = useState(false);
 
   // Full load: activate only if the boot script decided the intro should play.
   useEffect(() => {
@@ -80,18 +73,8 @@ export function DoorIntro({ labels }: { labels: Labels }) {
       setPhase("done");
       return;
     }
-    let vineTimer = 0;
-    const addVines = () => {
-      vineTimer = window.setTimeout(() => setVines(true), 120);
-    };
-    if (document.readyState === "complete") addVines();
-    else window.addEventListener("load", addVines, { once: true });
     shownAt.current = performance.getEntriesByType("paint").find((e) => e.name === "first-paint")?.startTime ?? 0;
     setPhase("closed");
-    return () => {
-      window.removeEventListener("load", addVines);
-      window.clearTimeout(vineTimer);
-    };
   }, []);
 
   // Internal links: the door closes over the page first, then the route is pushed behind it.
@@ -317,7 +300,7 @@ export function DoorIntro({ labels }: { labels: Labels }) {
           {/* Doorstep. */}
           <div className="pointer-events-none absolute -bottom-[0.6cqw] left-[-4%] h-[1.6%] w-[108%] bg-plaster shadow-[0_1px_0_var(--color-rule)]" />
           <div className="door-scene-in">
-            {vines ? <DoorVines /> : null}
+            <DoorVinesImage />
           </div>
         </div>
 

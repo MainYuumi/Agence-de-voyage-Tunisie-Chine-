@@ -65,7 +65,11 @@ Commandes à garder fonctionnelles : `npm run dev`, `npm run build`, `npx prisma
   (sans lui, elles seraient prérendues avec `generateStaticParams` du layout). Un `loading.tsx` seulement sous `/compte` (jamais plus haut : 404 → 200).
 - Catalogue : toute la liste est rendue côté serveur (`getCatalogueTours`), `TourCatalogue` filtre / trie / numérote dans le navigateur avec `lib/tour-filters.ts`
   (mêmes règles que l'ancienne requête ; test `tests/unit/tour-filters.test.ts`). Filtre = `window.history.replaceState`, pas de `searchParams`.
-- Hero sans Framer Motion (`HeroLayers`, rAF) ; lianes de la porte (`DoorVines`, ~570 images) montées après `load` par `DoorIntro`. `.reveal` n'est masqué qu'une fois
+- Hero sans Framer Motion (`HeroLayers`, rAF). Jasmins pré-composés : lianes de la porte = une image (`DoorVinesImage`, `public/decor/composite/door-vines-{s,l}.webp`) ;
+  couronne du héros = arc + base en images, côtés droits et fleurs qui se balancent restent des `<img>`. Sources du dessin : `DoorJasmine.tsx` (`DoorVines`) et
+  `JasminePhotos.tsx` (`WREATH`), **non utilisées à l'exécution** pour les parties composées : après tout changement de placement ou de découpe, relancer
+  `PW_CHANNEL=msedge npx tsx scripts/compose-decor.ts` (réécrit les WebP et `composites.generated.ts`). Titres chinois : sous-ensemble `assets/fonts/NotoSerifSC-Regular-titles.woff2`
+  (461 caractères, `next/font/local`) ; un nouveau caractère de titre tombe sur la police système : le rajouter à `NotoSerifSC-titles.chars.txt` et refaire le sous-ensemble (README, « Performance »). `.reveal` n'est masqué qu'une fois
   `html.reveal-armed` posé par `RevealProvider`, et jamais pour le premier écran. Mesures et limites : README, « Performance ».
 - Requêtes de listes : `select` des colonnes utiles seulement (`TOUR_CARD`, `getArticles`) ; index `published` + tri sur `Tour`, `Experience`, `Article`.
 

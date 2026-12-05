@@ -1,4 +1,5 @@
-import { Instrument_Serif, Manrope, Noto_Serif_SC } from "next/font/google";
+import { Instrument_Serif, Manrope } from "next/font/google";
+import localFont from "next/font/local";
 
 export const instrumentSerif = Instrument_Serif({
   weight: "400",
@@ -14,12 +15,15 @@ export const manrope = Manrope({
   display: "swap",
 });
 
-// Chinese headings use Noto Serif SC (weight 400 only), split by unicode-range
-// and never preloaded. Chinese body text uses the system fonts (PingFang SC,
-// Microsoft YaHei, Noto Sans CJK SC on Android): a Noto Sans SC webfont cost
-// ~1.7 MB per page because running text touches dozens of font slices.
-export const notoSerifSC = Noto_Serif_SC({
-  weight: ["400"],
+// Chinese headings: Noto Serif SC (regular, SIL OFL), cut down to the 460 or so characters the site's headings,
+// menu and buttons use (assets/fonts/NotoSerifSC-Regular-titles.woff2, 80 kB, one file instead of the ~18 slices
+// of ~40 kB that Google's version fetched per page). Any other character, e.g. in a title typed later in the back
+// office, falls back to the system serif (see --font-serif in globals.css). Never preloaded: only Chinese pages use it.
+// How it was made, and how to redo it: README, « Polices ».
+export const notoSerifSC = localFont({
+  src: "../assets/fonts/NotoSerifSC-Regular-titles.woff2",
+  weight: "400",
+  style: "normal",
   variable: "--font-noto-serif-sc",
   display: "swap",
   preload: false,

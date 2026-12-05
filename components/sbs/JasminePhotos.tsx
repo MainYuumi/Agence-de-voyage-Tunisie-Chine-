@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
+import { COMPOSITES } from "./composites.generated";
 
 /**
  * Photographed jasmine, cut out (rembg) and saved as transparent WebP in
@@ -66,7 +67,7 @@ function rng(seed: number) {
   };
 }
 
-type Piece = {
+export type Piece = {
   key: string;
   name: DecorName;
   left: string;
@@ -189,7 +190,14 @@ function buildWreath(): Piece[] {
   return pieces.sort((a, b) => a.z - b.z);
 }
 
-const WREATH = buildWreath();
+export const WREATH = buildWreath();
+
+/** Which part of the garland a piece belongs to (read back from where it was placed). */
+export function wreathSegment(p: Piece): "arc" | "side" | "base" {
+  if (p.top.startsWith("calc(100% +")) return "base";
+  if (p.top.startsWith("calc(50cqw +")) return "side";
+  return "arc";
+}
 
 function PieceImg({ piece, loading }: { piece: Piece; loading: Loading }) {
   const transform = `translate(-50%, -50%) rotate(${piece.rotate}deg)${piece.flip ? " scaleX(-1)" : ""}`;
@@ -217,14 +225,45 @@ export function JasmineWreath({ loading = "lazy", className = "" }: { loading?: 
   return (
     <div aria-hidden className={`pointer-events-none absolute inset-0 [container-type:inline-size] ${className}`}>
       <div className="decor-shadow absolute inset-0 will-change-transform">
-        {WREATH.filter((p) => !p.sway).map((p) => (
+        {/* The half-circle top and the base are two pre-composed pictures (scripts/compose-decor.ts). */}
+        <WreathPicture part="arc" loading={loading} />
+        {WREATH.filter((p) => !p.sway && wreathSegment(p) === "side").map((p) => (
           <PieceImg key={p.key} piece={p} loading={loading} />
         ))}
+        <WreathPicture part="base" loading={loading} />
       </div>
       {WREATH.filter((p) => p.sway).map((p) => (
         <PieceImg key={p.key} piece={p} loading={loading} />
       ))}
     </div>
+  );
+}
+
+/** One composed part of the garland, placed in cqw of the frame (the base hangs from the frame's bottom edge). */
+function WreathPicture({ part, loading }: { part: "arc" | "base"; loading: Loading }) {
+  const { region, sizes } = part === "arc" ? COMPOSITES.wreath_arc : COMPOSITES.wreath_base;
+  // The frame is at most ~600 px wide on a desktop, ~280 px on a phone.
+  const shown = (px: number) => `${Math.round((region.width / 100) * px)}px`;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- pre-composed decor, two fixed sizes
+    <img
+      src={`/decor/composite/wreath-${part}-l.webp`}
+      srcSet={`/decor/composite/wreath-${part}-s.webp ${sizes.s.w}w, /decor/composite/wreath-${part}-l.webp ${sizes.l.w}w`}
+      sizes={`(min-width: 1024px) ${shown(600)}, ${shown(280)}`}
+      width={sizes.l.w}
+      height={sizes.l.h}
+      alt=""
+      draggable={false}
+      loading={loading}
+      decoding="async"
+      className="pointer-events-none absolute max-w-none select-none"
+      style={{
+        left: `${region.left}cqw`,
+        top: part === "arc" ? `${region.top}cqw` : `calc(100% + ${Math.round((region.top - 100) * 100) / 100}cqw)`,
+        width: `${region.width}cqw`,
+        height: "auto",
+      }}
+    />
   );
 }
 
