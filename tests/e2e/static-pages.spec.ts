@@ -14,6 +14,10 @@ test.describe("pages publiques en cache", () => {
     const all = await rows.count();
     expect(all).toBeGreaterThan(3);
 
+    // Every row shows its photo (a collapsed picture box was once left empty).
+    const box = await rows.first().locator("img").first().boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThan(100);
+
     await page.locator("#filter-region").selectOption("NORD");
     await expect(page).toHaveURL(/\/fr\/circuits\?region=NORD$/);
     const north = await rows.count();

@@ -85,27 +85,27 @@ export default async function ToursPage({ params }: Props) {
     featured: tour.featured,
     sortOrder: tour.sortOrder,
     media: (
-      <Link href={`/circuits/${tour.slug}`} className="block h-full" tabIndex={-1} aria-hidden>
-        <Photo src={tour.heroImage} locale={locale} sizes="(min-width: 768px) 55vw, 100vw" />
+      <Link key="media" href={`/circuits/${tour.slug}`} className="block" tabIndex={-1} aria-hidden>
+        <Photo src={tour.heroImage} locale={locale} ratio="3/2" sizes="(min-width: 768px) 55vw, 100vw" />
       </Link>
     ),
     caption: (
-      <span className="caption">
+      <span key="caption" className="caption">
         {regions(tour.region)} · {c("days", { count: tour.durationDays })}
       </span>
     ),
     main: (
-      <>
+      <div key="main">
         <h2 className="mt-6 font-serif text-4xl leading-[1.05] md:text-5xl">
           <Link href={`/circuits/${tour.slug}`} className="transition-colors hover:text-earth-deep">
             {tr(tour, "title", locale)}
           </Link>
         </h2>
         <p className="mt-5 text-muted">{tr(tour, "subtitle", locale)}</p>
-      </>
+      </div>
     ),
     foot: (
-      <div className="mt-auto flex flex-wrap items-end justify-between gap-6 pt-10">
+      <div key="foot" className="mt-auto flex flex-wrap items-end justify-between gap-6 pt-10">
         <Price amount={tour.priceEur} locale={locale} />
         <Link href={`/circuits/${tour.slug}`} className="btn btn-outline btn-sm">
           {c("viewTour")}

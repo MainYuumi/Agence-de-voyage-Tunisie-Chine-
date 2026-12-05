@@ -86,7 +86,7 @@ export function TourCatalogue({
               return (
                 <li key={tour.id} className="grid gap-8 border-t border-rule py-12 md:grid-cols-12 md:gap-10 md:py-16">
                   <div className={`img-zoom reveal md:col-span-7 ${flip ? "md:order-2 md:col-start-6" : ""}`}>
-                    <div className={i === 0 ? "aspect-[16/10]" : "aspect-[3/2]"}>{tour.media}</div>
+                    {tour.media}
                   </div>
                   <div className={`reveal flex flex-col md:col-span-5 ${flip ? "md:order-1 md:col-start-1" : ""}`}>
                     <div className="flex items-baseline justify-between gap-4">
