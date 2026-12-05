@@ -79,6 +79,13 @@ test("recherche par photo : lieu probable (pas une certitude) et circuits propos
   await expect(page.getByRole("heading", { name: "Circuits correspondants" })).toBeVisible();
   expect(await page.locator('a[href*="/circuits/"]').count()).toBeGreaterThan(0);
 
+  // The model is unsure (only "low" guesses): two or three clickable places, and the circuits follow the chosen place.
+  await expect(page.getByText("Nous ne sommes pas certains")).toBeVisible();
+  const choices = page.locator("button[aria-pressed]");
+  expect(await choices.count()).toBeGreaterThanOrEqual(2);
+  await choices.first().click();
+  await expect(page.locator('button[aria-pressed="true"]')).toHaveCount(1);
+
   // Not an image: refused by the page, and by the API if called directly (bytes are checked, not the name).
   await page.locator("#photo-file").setInputFiles({ name: "x.png", mimeType: "image/png", buffer: Buffer.from("<svg onload=alert(1)>") });
   await expect(page.getByText("n’est pas une image JPEG, PNG ou WebP lisible")).toBeVisible();

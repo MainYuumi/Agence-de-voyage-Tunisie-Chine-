@@ -630,7 +630,8 @@
     "photoLink": "有一张让您心动的照片？试试以图寻地。",
     "teaserEyebrow": "旅程构思器",
     "teaserTitle": "说说您梦想中的旅行",
-    "teaserLead": "用自己的话说，或者直接开口讲。我们用真实的线路为您拼出行程与价格。"
+    "teaserLead": "用自己的话说，或者直接开口讲。我们用真实的线路为您拼出行程与价格。",
+    "errorBusy": "服务暂时不可用，请稍后再试。"
   },
   "photoSearch": {
     "metaTitle": "以图寻地",
@@ -657,7 +658,8 @@
       "coast": "海岸与港口",
       "forest": "森林与山地",
       "island": "海岛",
-      "other": "无法确定"
+      "other": "无法确定",
+      "mountain": "山区"
     },
     "confidence": {
       "low": "不太确定",
@@ -673,6 +675,12 @@
     "errorType": "该文件不是可读取的 JPEG、PNG 或 WebP 图片。",
     "errorRateLimited": "您这一小时内已搜索 10 次，请稍后再试。",
     "errorUnavailable": "以图寻地暂时无法使用。",
-    "errorUnclear": "无法分析这张照片，请换一张试试。"
+    "errorUnclear": "无法分析这张照片，请换一张试试。",
+    "errorBusy": "服务暂时不可用，请稍后再试。",
+    "unsure": "我们不太确定：以下哪个地点最像您的照片？",
+    "unsureHint": "点击一个地点，查看途经的线路。",
+    "showAll": "查看全部推荐线路",
+    "pickPlace": "选择此地点",
+    "selected": "已选地点"
   }
 }

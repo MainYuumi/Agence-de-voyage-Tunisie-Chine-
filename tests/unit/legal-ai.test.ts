@@ -5,9 +5,9 @@ const LEGAL = buildLegal({ name: "Test SARL", address: "1 rue X", phone: "+216 1
 
 describe("page de confidentialité : IA générative", () => {
   it.each([
-    ["fr", "Fonctions d’intelligence artificielle", /Anthropic ou OpenAI/],
-    ["zh", "人工智能功能", /Anthropic 或 OpenAI/],
-    ["en", "Artificial intelligence features", /Anthropic or OpenAI/],
+    ["fr", "Fonctions d’intelligence artificielle", /Anthropic, OpenAI ou Google Gemini/],
+    ["zh", "人工智能功能", /Anthropic、OpenAI 或 Google Gemini/],
+    ["en", "Artificial intelligence features", /Anthropic, OpenAI or Google Gemini/],
   ] as const)("%s : section dédiée, fournisseur nommé, photo jamais conservée, dictée vocale du navigateur", (locale, heading, provider) => {
     const doc = LEGAL.privacy[locale];
     const section = doc.sections.find((s) => s.h === heading);
@@ -18,5 +18,8 @@ describe("page de confidentialité : IA générative", () => {
     expect(text).toMatch(/10/);
     // The sub-processor list and the transfers paragraph name the AI provider too.
     expect(JSON.stringify(doc)).toMatch(provider);
+    // Google as processor, and its use of the requests to improve its services (free tier), without personal data.
+    expect(text).toMatch(/Google AI Studio/);
+    expect(text).toMatch(/améliorer ses services|改进其服务|improve its services/);
   });
 });

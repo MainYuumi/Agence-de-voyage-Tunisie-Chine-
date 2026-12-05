@@ -50,10 +50,17 @@ function composerAnswer(wish: string): string {
   });
 }
 
-/** Photo search: the first candidate of the list, as a "probable" match. */
+/** Photo search: the first candidates of the list (three distinct places), all "low": the page then offers a choice. */
 function photoAnswer(user: string): string {
-  const first = /^- (\w+) \|/m.exec(user)?.[1];
-  return JSON.stringify({ placeType: "desert", matches: first ? [{ id: first, confidence: "low" }] : [] });
+  const seen = new Set<string>();
+  const matches: { id: string; confidence: "low" }[] = [];
+  for (const [, id, place] of user.matchAll(/^- (\w+) \| ([^|]+) \|/gm)) {
+    if (seen.has(place)) continue;
+    seen.add(place);
+    matches.push({ id, confidence: "low" });
+    if (matches.length === 3) break;
+  }
+  return JSON.stringify({ placeType: "desert", matches });
 }
 
 export const fakeProvider: AiProvider = {

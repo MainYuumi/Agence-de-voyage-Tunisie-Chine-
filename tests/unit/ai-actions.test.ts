@@ -19,7 +19,10 @@ vi.mock("@/lib/rate-limit", () => ({
   isRateLimited: async () => state.limited,
   recordHit: async () => void state.hits++,
 }));
-vi.mock("@/lib/ai/provider", () => ({ getProvider: () => state.provider }));
+vi.mock("@/lib/ai/provider", () => ({
+  getProvider: () => state.provider,
+  AiBusyError: class AiBusyError extends Error {},
+}));
 
 import { understandWish } from "@/lib/actions/ai";
 import { fakeProvider } from "@/lib/ai/fake";
@@ -66,6 +69,12 @@ describe("understandWish", () => {
     state.provider = { complete: async () => { throw new Error("HTTP 500"); } };
     expect(await understandWish("huit jours dans le désert")).toEqual({ ok: false, error: "unavailable" });
     expect(state.hits).toBe(1);
+  });
+
+  it("quota exceeded (429) or overloaded provider: a calm 'busy' answer, never an exception", async () => {
+    const { AiBusyError } = await import("@/lib/ai/provider");
+    state.provider = { complete: async () => { throw new AiBusyError("HTTP 429"); } };
+    expect(await understandWish("huit jours dans le désert")).toEqual({ ok: false, error: "busy" });
   });
 
   it("does not call the provider for a sentence that is too short", async () => {

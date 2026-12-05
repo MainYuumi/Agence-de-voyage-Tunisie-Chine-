@@ -112,8 +112,22 @@ describe("IA générative (lib/ai)", () => {
     expect(aiSettings({ AI_PROVIDER: "openai", AI_API_KEY: "k", AI_BASE_URL: "https://llm.example/v1/" } as unknown as NodeJS.ProcessEnv)).toMatchObject({ provider: "openai", model: "gpt-4o-mini", baseUrl: "https://llm.example/v1" });
     expect(aiEnabled({ AI_PROVIDER: "fake" } as unknown as NodeJS.ProcessEnv)).toBe(true);
   });
+  it("Gemini : GEMINI_API_KEY d'abord, AI_API_KEY en repli, modèle Flash par défaut, adresse de l'API Google", () => {
+    const env = (vars: Record<string, string>) => vars as unknown as NodeJS.ProcessEnv;
+    expect(aiSettings(env({ AI_PROVIDER: "gemini", GEMINI_API_KEY: "g", AI_API_KEY: "a" }))).toEqual({
+      provider: "gemini",
+      apiKey: "g",
+      model: "gemini-3.1-flash-lite",
+      baseUrl: "https://generativelanguage.googleapis.com/v1beta",
+    });
+    expect(aiSettings(env({ AI_PROVIDER: "gemini", AI_API_KEY: "a", AI_MODEL: "gemini-3.6-flash" }))).toMatchObject({ apiKey: "a", model: "gemini-3.6-flash" });
+    expect(aiSettings(env({ AI_PROVIDER: "gemini" }))).toBeNull();
+    // The Gemini key does not serve the other providers.
+    expect(aiSettings(env({ AI_PROVIDER: "openai", GEMINI_API_KEY: "g" }))).toBeNull();
+  });
   it("valeurs refusées : fournisseur inconnu, faux fournisseur en production hors démo, adresse non https", () => {
-    expect(names({ ...prod, AI_PROVIDER: "gemini" })).toContain("AI_PROVIDER");
+    expect(names({ ...prod, AI_PROVIDER: "mistral" })).toContain("AI_PROVIDER");
+    expect(names({ ...prod, AI_PROVIDER: "gemini", GEMINI_API_KEY: "k" })).toEqual([]);
     expect(names({ ...prod, AI_PROVIDER: "fake" })).toContain("AI_PROVIDER");
     expect(names({ ...prod, AI_API_KEY: "k", AI_BASE_URL: "http://llm.example" })).toContain("AI_BASE_URL");
     expect(names({ ...prod, AI_API_KEY: "k", AI_PROVIDER: "openai", AI_BASE_URL: "https://llm.example/v1" })).toEqual([]);

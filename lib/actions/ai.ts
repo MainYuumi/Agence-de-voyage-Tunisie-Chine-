@@ -7,7 +7,7 @@ import { loadCatalogue } from "@/lib/ai/catalogue";
 import { aiEnabled } from "@/lib/ai/config";
 import { budgetBand, composeTrip, normalizeParams, paramsFromCriteria, type ComposeParams } from "@/lib/ai/compose";
 import { COMPOSER_SYSTEM, composerUser, parseCriteria, sanitizeDescription } from "@/lib/ai/criteria";
-import { getProvider } from "@/lib/ai/provider";
+import { AiBusyError, getProvider } from "@/lib/ai/provider";
 import { guard } from "@/lib/form-guard";
 import { formatEur } from "@/lib/format";
 import { LOCALES } from "@/lib/constants";
@@ -16,10 +16,10 @@ import { prisma } from "@/lib/prisma";
 import { AI_COMPOSE_LIMIT, clientIp, isRateLimited, recordHit } from "@/lib/rate-limit";
 
 /**
- * `unavailable`: AI off or the provider failed; `unclear`: the answer did not fit the criteria; `rateLimited`: 10 compositions
+ * `unavailable`: AI off or the provider failed; `busy`: the provider answered 429 / 503 (free quota used up, overloaded); `unclear`: the answer did not fit the criteria; `rateLimited`: 10 compositions
  * already this hour; `invalid`: too short.
  */
-export type UnderstandResult = { ok: true; params: ComposeParams } | { ok: false; error: "invalid" | "unavailable" | "unclear" | "rateLimited" };
+export type UnderstandResult = { ok: true; params: ComposeParams } | { ok: false; error: "invalid" | "unavailable" | "busy" | "unclear" | "rateLimited" };
 
 /**
  * Turns the visitor's sentence into composer parameters. This is the only call to the AI: the sentence is cleaned of
@@ -42,7 +42,7 @@ export async function understandWish(text: string): Promise<UnderstandResult> {
     return criteria ? { ok: true, params: paramsFromCriteria(criteria) } : { ok: false, error: "unclear" };
   } catch (err) {
     console.error(JSON.stringify({ event: "ai.compose.failed", message: err instanceof Error ? err.message : String(err) }));
-    return { ok: false, error: "unavailable" };
+    return { ok: false, error: err instanceof AiBusyError ? "busy" : "unavailable" };
   }
 }
 

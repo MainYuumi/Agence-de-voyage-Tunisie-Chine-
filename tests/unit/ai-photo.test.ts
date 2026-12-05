@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { PHOTOS } from "@/lib/images";
-import { matchTours, parsePhotoGuess, photoUserPrompt, prepareImage, sniffImage } from "@/lib/ai/photo";
+import { isUncertain, matchTours, parsePhotoGuess, photoUserPrompt, prepareImage, sniffImage } from "@/lib/ai/photo";
 
 describe("parsePhotoGuess: the model cannot invent a place", () => {
   it("keeps ids of the photo library only, at most three, without duplicates", () => {
@@ -71,13 +71,27 @@ describe("matchTours", () => {
     { slug: "c-desert", theme: "desert", photoSrcs: [] },
     { slug: "d-coast", theme: "coast", photoSrcs: [] },
   ];
-  it("puts circuits that show a recognised photo first, then circuits of the same kind of place", () => {
+  it("the type of place decides: circuits of that kind first (the recognised photo only orders them), then the others", () => {
     const out = matchTours({ placeType: "desert", matches: [{ id: "douzDune", confidence: "medium" }] }, tours);
     expect(out).toEqual([
-      { slug: "b-with-douz", reason: "photo" },
       { slug: "a-desert", reason: "type" },
       { slug: "c-desert", reason: "type" },
+      { slug: "b-with-douz", reason: "photo" },
     ]);
+  });
+  it("a beach leads to the coast then island circuits, even if the name matches a desert photo", () => {
+    const list = [...tours, { slug: "e-island", theme: "island", photoSrcs: [] }];
+    const out = matchTours({ placeType: "coast", matches: [{ id: "douzDune", confidence: "low" }] }, list);
+    expect(out.map((o) => o.slug)).toEqual(["d-coast", "e-island", "b-with-douz"]);
+  });
+  it("a wrong name does not outweigh the type: a desert photo never offers the coast first", () => {
+    const out = matchTours({ placeType: "desert", matches: [{ id: "djerbaPalms", confidence: "high" }] }, tours);
+    expect(out[0].slug).toBe("a-desert");
+  });
+  it("flags a guess with no match, or only low ones, as uncertain", () => {
+    expect(isUncertain({ placeType: "coast", matches: [] })).toBe(true);
+    expect(isUncertain({ placeType: "coast", matches: [{ id: "douzDune", confidence: "low" }] })).toBe(true);
+    expect(isUncertain({ placeType: "coast", matches: [{ id: "douzDune", confidence: "medium" }] })).toBe(false);
   });
   it("proposes nothing when the place is unknown", () => {
     expect(matchTours({ placeType: "other", matches: [] }, tours)).toEqual([]);

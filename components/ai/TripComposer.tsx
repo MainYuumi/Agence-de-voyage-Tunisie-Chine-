@@ -84,7 +84,7 @@ export function TripComposer({ catalogue, turnstileSiteKey, aiNote = true }: { c
     startTransition(async () => {
       const res = await understandWish(text);
       if (!res.ok) {
-        const key = { invalid: "errorInvalid", unavailable: "errorUnavailable", unclear: "errorUnclear", rateLimited: "errorRateLimited" } as const;
+        const key = { invalid: "errorInvalid", unavailable: "errorUnavailable", busy: "errorBusy", unclear: "errorUnclear", rateLimited: "errorRateLimited" } as const;
         return setError(t(key[res.error]));
       }
       setParams(res.params);

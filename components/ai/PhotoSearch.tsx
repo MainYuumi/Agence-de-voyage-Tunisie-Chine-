@@ -11,8 +11,9 @@ const MAX_BYTES = 5 * 1024 * 1024;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 type Result = {
-  placeType: "desert" | "oasis" | "ksar" | "medina" | "roman" | "coast" | "forest" | "island" | "other";
-  places: { name: string; confidence: "low" | "medium" | "high" }[];
+  placeType: "desert" | "oasis" | "ksar" | "medina" | "roman" | "coast" | "mountain" | "forest" | "island" | "other";
+  uncertain: boolean;
+  places: { name: string; confidence: "low" | "medium" | "high"; tours: string[] }[];
   tours: { slug: string; reason: "photo" | "type"; title: string; subtitle: string; region: string; days: number; priceEur: number; photo: { src: string; alt: string } }[];
 };
 
@@ -39,17 +40,20 @@ export function PhotoSearch() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [over, setOver] = useState(false);
+  // Uncertain guess: the visitor picks one of the proposed places (null = the overall answer).
+  const [chosen, setChosen] = useState<string | null>(null);
 
   // The preview only lives in this tab's memory.
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
 
   const errorText = (code: string) =>
-    ({ tooLarge: t("errorTooLarge"), type: t("errorType"), rateLimited: t("errorRateLimited"), unclear: t("errorUnclear") })[code] ?? t("errorUnavailable");
+    ({ tooLarge: t("errorTooLarge"), type: t("errorType"), rateLimited: t("errorRateLimited"), busy: t("errorBusy"), unclear: t("errorUnclear") })[code] ?? t("errorUnavailable");
 
   const analyse = async (file: File | undefined) => {
     if (!file) return;
     setError(null);
     setResult(null);
+    setChosen(null);
     if (!TYPES.includes(file.type)) return setError(t("errorType"));
     if (file.size > MAX_BYTES) return setError(t("errorTooLarge"));
     setPreview(URL.createObjectURL(file));
@@ -69,6 +73,10 @@ export function PhotoSearch() {
       if (input.current) input.current.value = "";
     }
   };
+
+  // The circuits of the chosen place, else of the overall answer (the type of place decides).
+  const chosenTours = result?.places.find((p) => p.name === chosen)?.tours;
+  const visible = result ? (chosenTours ? result.tours.filter((x) => chosenTours.includes(x.slug)) : result.tours.slice(0, 3)) : [];
 
   return (
     <div>
@@ -113,7 +121,26 @@ export function PhotoSearch() {
           ) : null}
           <div className="md:col-span-8">
             <h2 className="caption">{t("resultTitle")}</h2>
-            {result.places.length ? (
+            {result.uncertain && result.places.length > 1 ? (
+              <div className="mt-3">
+                <p className="text-muted">{t("unsure")}</p>
+                <ul className="mt-4 flex flex-wrap gap-3">
+                  {result.places.map((p) => (
+                    <li key={p.name}>
+                      <button
+                        type="button"
+                        aria-pressed={chosen === p.name}
+                        onClick={() => setChosen(chosen === p.name ? null : p.name)}
+                        className={`border px-5 py-3 font-serif text-2xl transition-colors ${chosen === p.name ? "border-blue-deep bg-blue-deep text-chaux" : "border-blue-deep/50 bg-surface hover:bg-plaster"}`}
+                      >
+                        {p.name}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-xs text-muted">{t("unsureHint")}</p>
+              </div>
+            ) : result.places.length ? (
               <ul className="mt-3 space-y-1">
                 {result.places.map((p) => (
                   <li key={p.name} className="font-serif text-3xl">
@@ -130,9 +157,9 @@ export function PhotoSearch() {
             <p className="mt-2 text-sm text-muted">{t("disclaimer")}</p>
 
             <h2 className="mt-10 font-serif text-2xl">{t("toursTitle")}</h2>
-            {result.tours.length ? (
+            {visible.length ? (
               <ul className="mt-5 grid gap-6 sm:grid-cols-2">
-                {result.tours.map((tour) => (
+                {visible.map((tour) => (
                   <li key={tour.slug} className="border border-rule bg-surface">
                     <div className="relative aspect-[4/3] bg-rule/40">
                       <Image src={tour.photo.src} alt={tour.photo.alt} fill sizes="(min-width: 768px) 30vw, 100vw" className="object-cover" />

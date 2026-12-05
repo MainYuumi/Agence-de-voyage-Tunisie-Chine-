@@ -146,17 +146,17 @@ const RAW: Docs = {
           h: "Destinataires et sous-traitants",
           p: [
             "Seules l’équipe de l’agence et, pour ce qui les concerne, nos prestataires de voyage en Tunisie (hébergements, guides, chauffeurs) reçoivent vos données.",
-            "Prestataires techniques : Vercel (hébergement du site), Neon (base de données), Google Gmail (envoi et réception des emails), Cloudflare Turnstile (vérification anti-robot des formulaires), Konnect (paiement en ligne, Tunisie), Sentry (signalement des erreurs techniques, sans cookies, en-têtes, adresses IP ni contenu des formulaires), et, si ses fonctions sont activées, un fournisseur d’IA (Anthropic ou OpenAI : voir « Fonctions d’intelligence artificielle »).",
+            "Prestataires techniques : Vercel (hébergement du site), Neon (base de données), Google Gmail (envoi et réception des emails), Cloudflare Turnstile (vérification anti-robot des formulaires), Konnect (paiement en ligne, Tunisie), Sentry (signalement des erreurs techniques, sans cookies, en-têtes, adresses IP ni contenu des formulaires), et, si ses fonctions sont activées, un fournisseur d’IA (Anthropic, OpenAI ou Google Gemini : voir « Fonctions d’intelligence artificielle »).",
           ],
         },
         {
           h: "Fonctions d’intelligence artificielle",
           p: [
-            "Si elles sont activées sur le site, deux fonctions utilisent un fournisseur d’IA (Anthropic ou OpenAI, selon la configuration) : le composeur de voyage et la recherche par photo. Elles ne reposent pas sur un agent conversationnel et ne servent qu’à comprendre une demande : l’itinéraire, les étapes et les prix sont toujours assemblés par nos serveurs à partir de nos circuits et expériences réels.",
+            "Si elles sont activées sur le site, deux fonctions utilisent un fournisseur d’IA (Anthropic, OpenAI ou Google Gemini, selon la configuration) : le composeur de voyage et la recherche par photo. Elles ne reposent pas sur un agent conversationnel et ne servent qu’à comprendre une demande : l’itinéraire, les étapes et les prix sont toujours assemblés par nos serveurs à partir de nos circuits et expériences réels.",
             "Composeur de voyage : la phrase que vous écrivez ou dictez est nettoyée (adresses email, numéros de téléphone, liens et longues suites de chiffres sont retirés) avant d’être transmise au fournisseur, seule, sans votre nom, vos coordonnées, votre adresse IP ni aucune donnée de compte. Elle n’est pas enregistrée par nos serveurs. Les réponses de l’IA sont limitées à quelques critères (régions, durée, mois, rythme, centres d’intérêt, budget) vérifiés avant d’être utilisés. Le nombre de compositions est limité à 10 par visiteur et par heure, au moyen de l’empreinte chiffrée de l’adresse IP décrite plus haut. Si vous cliquez sur « Recevoir ce voyage », vos coordonnées et l’itinéraire composé nous sont transmis comme une demande sur mesure (voir plus haut), jamais au fournisseur d’IA.",
             "Recherche par photo : l’image que vous déposez (5 Mo au maximum) est réduite et débarrassée de ses métadonnées (position GPS, appareil) dans votre navigateur puis sur notre serveur, transmise une seule fois au fournisseur d’IA pour y reconnaître un lieu probable parmi les photos de notre photothèque, puis oubliée : elle n’est jamais enregistrée, ni sur disque ni en base. Le résultat est une estimation, pas une certitude.",
             "Dictée vocale : le bouton microphone utilise la reconnaissance vocale de votre navigateur (Web Speech API). Selon le navigateur (Chrome, Edge, Safari), l’audio est traité par le service de reconnaissance de son éditeur, sans passer par notre site. Elle n’a lieu qu’après votre clic, et vous pouvez écrire à la place.",
-            "Le fournisseur d’IA peut traiter ces données hors de Tunisie, notamment aux États-Unis (voir « Transferts hors de Tunisie »). Si aucune clé n’est configurée, ces fonctions n’existent pas sur le site et aucune donnée n’est transmise.",
+            "Si le fournisseur est Google (Gemini, offre gratuite de Google AI Studio), Google est notre prestataire pour ces fonctions et, conformément aux conditions de cette offre, les requêtes qui lui sont envoyées (phrase nettoyée ou image réduite, sans aucune donnée personnelle) peuvent être utilisées par Google pour améliorer ses services. Le fournisseur d’IA peut traiter ces données hors de Tunisie, notamment aux États-Unis (voir « Transferts hors de Tunisie »). Si aucune clé n’est configurée, ces fonctions n’existent pas sur le site et aucune donnée n’est transmise.",
           ],
         },
         {
@@ -216,17 +216,17 @@ const RAW: Docs = {
           h: "接收方与服务商",
           p: [
             "只有旅行社团队，以及与您行程相关的突尼斯当地合作方（住宿、导游、司机）会收到您的数据。",
-            "技术服务商：Vercel（网站托管）、Neon（数据库）、Google Gmail（收发邮件）、Cloudflare Turnstile（表单人机验证）、Konnect（突尼斯在线支付）、Sentry（技术错误报告，不含 Cookie、请求头、IP 地址或表单内容），以及（如已启用 AI 功能）AI 服务商（Anthropic 或 OpenAI：见「人工智能功能」）。",
+            "技术服务商：Vercel（网站托管）、Neon（数据库）、Google Gmail（收发邮件）、Cloudflare Turnstile（表单人机验证）、Konnect（突尼斯在线支付）、Sentry（技术错误报告，不含 Cookie、请求头、IP 地址或表单内容），以及（如已启用 AI 功能）AI 服务商（Anthropic、OpenAI 或 Google Gemini：见「人工智能功能」）。",
           ],
         },
         {
           h: "人工智能功能",
           p: [
-            "如已启用，本网站有两项功能使用 AI 服务商（Anthropic 或 OpenAI，视配置而定）：旅程构思器与以图寻地。它们不是聊天机器人，只用于理解您的需求：行程、景点与价格始终由我们的服务器根据真实的线路和体验拼出。",
+            "如已启用，本网站有两项功能使用 AI 服务商（Anthropic、OpenAI 或 Google Gemini，视配置而定）：旅程构思器与以图寻地。它们不是聊天机器人，只用于理解您的需求：行程、景点与价格始终由我们的服务器根据真实的线路和体验拼出。",
             "旅程构思器：您输入或口述的那句话在发送前会先清理（移除邮箱地址、电话号码、链接与长串数字），并且单独发送，不含您的姓名、联系方式、IP 地址或任何账户数据。我们的服务器不保存这句话。AI 的回答只限于少数条件（地区、天数、月份、节奏、兴趣、预算），经核验后才会使用。每位访客每小时最多构思 10 次，依靠前文所述的 IP 地址加密指纹实现。如果您点击「接收此行程」，您的联系方式与所构思的行程会作为定制需求发送给我们（见前文），绝不会发送给 AI 服务商。",
             "以图寻地：您上传的图片（最大 5 MB）会先在您的浏览器、随后在我们的服务器上缩小并清除元数据（GPS 位置、设备信息），仅一次发送给 AI 服务商，在我们图库的照片中识别可能的地点，之后即被丢弃：绝不保存，无论在磁盘还是数据库。结果只是推测，并不确定。",
             "语音输入：麦克风按钮使用您浏览器的语音识别功能（Web Speech API）。视浏览器（Chrome、Edge、Safari）而定，音频由其厂商的识别服务处理，不经过本网站。仅在您点击后才会进行，您也可以改为手动输入。",
-            "AI 服务商可能在突尼斯境外（尤其是美国）处理这些数据（见「向突尼斯境外传输」）。如未配置密钥，这些功能在网站上不存在，也不会传输任何数据。",
+            "如服务商为 Google（Gemini，Google AI Studio 免费方案），Google 即为我们这些功能的服务商，并且按该方案的条款，发送给它的请求（经过清理的文字或缩小的图片，不含任何个人数据）可能被 Google 用于改进其服务。AI 服务商可能在突尼斯境外（尤其是美国）处理这些数据（见「向突尼斯境外传输」）。如未配置密钥，这些功能在网站上不存在，也不会传输任何数据。",
           ],
         },
         {
@@ -286,17 +286,17 @@ const RAW: Docs = {
           h: "Recipients and processors",
           p: [
             "Only the agency team and, for what concerns them, our travel partners in Tunisia (accommodation, guides, drivers) receive your data.",
-            "Technical processors: Vercel (site hosting), Neon (database), Google Gmail (sending and receiving emails), Cloudflare Turnstile (anti-bot check on forms), Konnect (online payment, Tunisia), Sentry (technical error reports, without cookies, headers, IP addresses or form contents) and, if its features are enabled, an AI provider (Anthropic or OpenAI: see “Artificial intelligence features”).",
+            "Technical processors: Vercel (site hosting), Neon (database), Google Gmail (sending and receiving emails), Cloudflare Turnstile (anti-bot check on forms), Konnect (online payment, Tunisia), Sentry (technical error reports, without cookies, headers, IP addresses or form contents) and, if its features are enabled, an AI provider (Anthropic, OpenAI or Google Gemini: see “Artificial intelligence features”).",
           ],
         },
         {
           h: "Artificial intelligence features",
           p: [
-            "When enabled on the site, two features use an AI provider (Anthropic or OpenAI, depending on the configuration): the trip composer and the photo search. They are not a chatbot and only serve to understand a request: the itinerary, the stops and the prices are always assembled by our servers from our real circuits and experiences.",
+            "When enabled on the site, two features use an AI provider (Anthropic, OpenAI or Google Gemini, depending on the configuration): the trip composer and the photo search. They are not a chatbot and only serve to understand a request: the itinerary, the stops and the prices are always assembled by our servers from our real circuits and experiences.",
             "Trip composer: the sentence you write or dictate is cleaned (email addresses, phone numbers, links and long strings of digits are removed) before it is sent to the provider, alone, without your name, contact details, IP address or any account data. Our servers do not store it. The AI’s answers are limited to a few criteria (regions, length, month, pace, interests, budget) that are checked before use. The number of compositions is limited to 10 per visitor and per hour, using the encrypted IP fingerprint described above. If you click “Receive this trip”, your contact details and the composed itinerary reach us as a tailor-made request (see above), never the AI provider.",
             "Photo search: the image you drop (5 MB at most) is shrunk and stripped of its metadata (GPS position, device) in your browser and then on our server, sent once to the AI provider to recognise a probable place among the photos of our library, then forgotten: it is never stored, neither on disk nor in the database. The result is an estimate, not a certainty.",
             "Voice dictation: the microphone button uses your browser’s speech recognition (Web Speech API). Depending on the browser (Chrome, Edge, Safari), the audio is processed by its maker’s recognition service, without going through our site. It only starts after your click, and you can type instead.",
-            "The AI provider may process this data outside Tunisia, notably in the United States (see “Transfers outside Tunisia”). If no key is configured, these features do not exist on the site and no data is sent.",
+            "If the provider is Google (Gemini, the free Google AI Studio tier), Google is our processor for these features and, under the terms of that tier, the requests sent to it (cleaned sentence or reduced image, never any personal data) may be used by Google to improve its services. The AI provider may process this data outside Tunisia, notably in the United States (see “Transfers outside Tunisia”). If no key is configured, these features do not exist on the site and no data is sent.",
           ],
         },
         {

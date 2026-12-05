@@ -630,7 +630,8 @@
     "photoLink": "Vous avez une photo qui vous inspire ? Cherchez le lieu par photo.",
     "teaserEyebrow": "Composeur de voyage",
     "teaserTitle": "Décrivez le voyage dont vous rêvez",
-    "teaserLead": "Dites-le avec vos mots, ou à voix haute. Nous assemblons un itinéraire et son prix à partir de nos vrais circuits."
+    "teaserLead": "Dites-le avec vos mots, ou à voix haute. Nous assemblons un itinéraire et son prix à partir de nos vrais circuits.",
+    "errorBusy": "Service momentanément indisponible, réessayez plus tard."
   },
   "photoSearch": {
     "metaTitle": "Recherche par photo",
@@ -657,7 +658,8 @@
       "coast": "Côte et port",
       "forest": "Forêt et montagne",
       "island": "Île",
-      "other": "Lieu non déterminé"
+      "other": "Lieu non déterminé",
+      "mountain": "Montagne"
     },
     "confidence": {
       "low": "peu sûr",
@@ -673,6 +675,12 @@
     "errorType": "Ce fichier n’est pas une image JPEG, PNG ou WebP lisible.",
     "errorRateLimited": "Vous avez déjà fait 10 recherches cette heure-ci. Réessayez plus tard.",
     "errorUnavailable": "La recherche par photo est indisponible pour le moment.",
-    "errorUnclear": "Je n’ai pas pu analyser cette photo. Essayez-en une autre."
+    "errorUnclear": "Je n’ai pas pu analyser cette photo. Essayez-en une autre.",
+    "errorBusy": "Service momentanément indisponible, réessayez plus tard.",
+    "unsure": "Nous ne sommes pas certains : laquelle de ces propositions ressemble à votre photo ?",
+    "unsureHint": "Cliquez sur un lieu pour voir ses circuits.",
+    "showAll": "Voir tous les circuits proposés",
+    "pickPlace": "Choisir ce lieu",
+    "selected": "Lieu choisi"
   }
 }

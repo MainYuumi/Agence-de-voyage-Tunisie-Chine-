@@ -44,7 +44,7 @@ installation, contenus vérifiés, limites). Aucune modification n'est terminée
 - Recharts (graphiques du tableau de bord admin)
 - Framer Motion (animations de la direction artistique Sidi Bou Saïd)
 - Emails : Nodemailer, SMTP Gmail (`SMTP_*`, `AGENCY_INBOX`) ; sans `SMTP_USER` hors production, les emails ne partent pas (échec journalisé)
-- IA générative (facultative) : fournisseur configurable (Anthropic par défaut, OpenAI), `AI_API_KEY` ; `pdf-lib` + `sharp`
+- IA générative (facultative) : fournisseur configurable (Anthropic par défaut, OpenAI, Gemini), `AI_API_KEY` / `GEMINI_API_KEY` ; `pdf-lib` + `sharp`
 - Anti-spam : Cloudflare Turnstile (`TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`, clés de test si vides)
 
 Build local : `next build` applique les règles de production (SMTP, Konnect, `COMPANY_*`…) ; pour le vérifier sans les
@@ -126,7 +126,7 @@ légales (loi 2004-63, INPDP), guide de déploiement (fait).
 
 ## IA générative (composeur, recherche par photo, carnet)
 Pas de chatbot. L'IA ne fait que **comprendre** (critères structurés, ou lieu probable d'une photo) : jamais de lieu ni de prix inventé.
-- Configuration : `lib/ai/config.ts` (`aiSettings()` / `aiEnabled()`), variables `AI_PROVIDER` (`anthropic` | `openai` | `fake`), `AI_API_KEY`,
+- Configuration : `lib/ai/config.ts` (`aiSettings()` / `aiEnabled()`), variables `AI_PROVIDER` (`anthropic` | `openai` | `gemini` | `fake`), `AI_API_KEY` (`GEMINI_API_KEY` d'abord pour Gemini),
   `AI_MODEL`, `AI_BASE_URL` (validées dans `lib/env.ts`, documentées dans `.env.example`). **Sans `AI_API_KEY` tout est masqué** : lien d'en-tête,
   section d'accueil, sitemap, `/composer`, `/recherche-photo` et `/api/ai/photo` en 404. `fake` (`lib/ai/fake.ts`) : tests automatisés, refusé en
   production. Fournisseurs : `lib/ai/provider.ts` (interface `AiProvider`, `getProvider()`), erreurs journalisées sans contenu.
@@ -134,6 +134,9 @@ Pas de chatbot. L'IA ne fait que **comprendre** (critères structurés, ou lieu 
   `paramsFromCriteria`. Assemblage dans `lib/ai/compose.ts` (`composeTrip`, **pur et déterministe**, importé aussi par le navigateur : les curseurs
   recomposent sans rappeler l'IA ; prix par `computePrice` + `avoidFour`). Catalogue réel : `lib/ai/catalogue.ts`. « Recevoir ce voyage » :
   `submitComposedTrip` **recompose côté serveur** (jamais le plan du navigateur), honeypot + Turnstile + limite `form:bespoke` partagée.
+- Gemini (`lib/ai/provider.ts`) : `generateContent`, clé dans `x-goog-api-key`, modèle par défaut `gemini-3.1-flash-lite` (3.8 trop lent en offre gratuite ; vérifier les noms avec `GET /v1beta/models`). HTTP 429 / 503 / délai dépassé = `AiBusyError` → code `busy` →
+  « Service momentanément indisponible, réessayez plus tard ». Toute erreur de fournisseur reste un message calme, jamais une exception visible.
+- Recherche par photo : le type de lieu pèse plus que le nom (`PLACE_THEMES`, `matchTours`) ; IA peu sûre (`isUncertain`) = 2 ou 3 lieux cliquables.
 - Sécurité : 10 compositions / visiteur / heure (`AI_COMPOSE_LIMIT`, comptée avant l'appel) et 10 recherches par photo (`AI_PHOTO_LIMIT`) ;
   **aucune donnée personnelle envoyée** (phrase nettoyée, jamais de nom, email, IP, compte ; image réduite sans métadonnées) ; **toute sortie de l'IA
   validée** (enums, bornes, identifiants de photo contre la photothèque) ; **injection de prompt** : phrase entre `<wish>`, déclarée donnée, réponse JSON

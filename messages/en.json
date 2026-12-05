@@ -630,7 +630,8 @@
     "photoLink": "Have a photo that inspires you? Look for the place by photo.",
     "teaserEyebrow": "Trip composer",
     "teaserTitle": "Describe the trip you dream of",
-    "teaserLead": "Say it in your own words, or aloud. We assemble an itinerary and its price from our real circuits."
+    "teaserLead": "Say it in your own words, or aloud. We assemble an itinerary and its price from our real circuits.",
+    "errorBusy": "Service temporarily unavailable, please try again later."
   },
   "photoSearch": {
     "metaTitle": "Photo search",
@@ -657,7 +658,8 @@
       "coast": "Coast and harbour",
       "forest": "Forest and mountain",
       "island": "Island",
-      "other": "Place not determined"
+      "other": "Place not determined",
+      "mountain": "Mountains"
     },
     "confidence": {
       "low": "unsure",
@@ -673,6 +675,12 @@
     "errorType": "This file is not a readable JPEG, PNG or WebP image.",
     "errorRateLimited": "You have already searched 10 times this hour. Try again later.",
     "errorUnavailable": "Photo search is unavailable right now.",
-    "errorUnclear": "I could not analyse this photo. Try another one."
+    "errorUnclear": "I could not analyse this photo. Try another one.",
+    "errorBusy": "Service temporarily unavailable, please try again later.",
+    "unsure": "We are not sure: which of these places looks like your photo?",
+    "unsureHint": "Click a place to see its circuits.",
+    "showAll": "Show all suggested circuits",
+    "pickPlace": "Choose this place",
+    "selected": "Chosen place"
   }
 }

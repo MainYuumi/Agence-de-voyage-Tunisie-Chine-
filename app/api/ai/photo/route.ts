@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { aiEnabled } from "@/lib/ai/config";
-import { MAX_PHOTO_BYTES, PHOTO_SYSTEM, matchTours, parsePhotoGuess, photoUserPrompt, prepareImage } from "@/lib/ai/photo";
-import { getProvider } from "@/lib/ai/provider";
+import { MAX_PHOTO_BYTES, PHOTO_SYSTEM, isUncertain, matchTours, parsePhotoGuess, photoUserPrompt, prepareImage } from "@/lib/ai/photo";
+import { AiBusyError, getProvider } from "@/lib/ai/provider";
 import { PHOTOS, photoSrc, resolvePhoto } from "@/lib/images";
 import { LOCALES } from "@/lib/constants";
 import { pick, tr } from "@/lib/localized";
@@ -46,7 +46,8 @@ export async function POST(req: NextRequest) {
     guess = parsePhotoGuess(await provider.complete({ system: PHOTO_SYSTEM, user: photoUserPrompt(), image }));
   } catch (err) {
     console.error(JSON.stringify({ event: "ai.photo.failed", message: err instanceof Error ? err.message : String(err) }));
-    return fail("unavailable", 502);
+    // Free quota used up or provider overloaded: a calm "come back later", never a crash.
+    return err instanceof AiBusyError ? fail("busy", 503) : fail("unavailable", 502);
   }
   if (!guess) return fail("unclear", 502);
 
@@ -55,18 +56,27 @@ export async function POST(req: NextRequest) {
     orderBy: { sortOrder: "asc" },
     include: { images: { select: { url: true } } },
   });
-  const matched = matchTours(
-    guess,
-    tours.map((t) => ({ slug: t.slug, theme: t.theme, photoSrcs: [t.heroImage, ...t.images.map((i) => i.url)].map(photoSrc) })),
-  );
+  const matched = matchTours(guess, tours.map((t) => ({ slug: t.slug, theme: t.theme, photoSrcs: [t.heroImage, ...t.images.map((i) => i.url)].map(photoSrc) })));
   const bySlug = new Map(tours.map((t) => [t.slug, t]));
+  const forMatch = tours.map((t) => ({ slug: t.slug, theme: t.theme, photoSrcs: [t.heroImage, ...t.images.map((i) => i.url)].map(photoSrc) }));
+  // One entry per probable place, with the circuits it leads to: the visitor can pick one when the guess is uncertain.
+  const perPlace = [...new Map(guess.matches.map((m) => [PHOTOS[m.id].place.en, m])).values()].map((m) => ({
+    name: pick(PHOTOS[m.id].place, locale),
+    confidence: m.confidence,
+    matched: matchTours({ placeType: guess.placeType, matches: [m] }, forMatch),
+  }));
+  const places = perPlace.map((p) => ({ name: p.name, confidence: p.confidence, tours: p.matched.map((x) => x.slug) }));
+  // Every circuit that may be shown: the overall answer first, then those only a chosen place leads to.
+  const shown = new Map(matched.map((x) => [x.slug, x.reason]));
+  for (const p of perPlace) for (const x of p.matched) if (!shown.has(x.slug)) shown.set(x.slug, x.reason);
 
   return NextResponse.json({
     ok: true,
     placeType: guess.placeType,
     // Probable places: the library's own names, never a certainty.
-    places: [...new Map(guess.matches.map((m) => [PHOTOS[m.id].place.en, { name: pick(PHOTOS[m.id].place, locale), confidence: m.confidence }])).values()],
-    tours: matched.flatMap(({ slug, reason }) => {
+    uncertain: isUncertain(guess),
+    places,
+    tours: [...shown].flatMap(([slug, reason]) => {
       const t = bySlug.get(slug);
       if (!t) return [];
       const known = resolvePhoto(t.heroImage);

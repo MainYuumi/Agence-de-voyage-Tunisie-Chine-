@@ -60,8 +60,10 @@ const baseSchema = z.object({
   KONNECT_MODE: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["sandbox", "production"], { message: "doit valoir sandbox ou production" }).default("sandbox")),
   // Generative AI (trip composer, photo search; lib/ai). No AI_API_KEY: those features are hidden. `fake`: local stand-in
   // for the automated tests, refused in production.
-  AI_PROVIDER: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["anthropic", "openai", "fake"], { message: "doit valoir anthropic, openai ou fake" }).optional()),
+  AI_PROVIDER: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["anthropic", "openai", "gemini", "fake"], { message: "doit valoir anthropic, openai, gemini ou fake" }).optional()),
   AI_API_KEY: optional,
+  // Gemini (Google AI Studio, free tier): used instead of AI_API_KEY when AI_PROVIDER=gemini.
+  GEMINI_API_KEY: optional,
   AI_MODEL: optional,
   AI_BASE_URL: optional.pipe(z.string().url("URL attendue (https://…)").optional()),
   // Company identity (lib/company.ts): required in production, never invented.

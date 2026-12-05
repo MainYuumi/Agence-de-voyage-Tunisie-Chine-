@@ -34,6 +34,8 @@ const serverEnv = {
   // Local stand-in for the AI provider (lib/ai/fake.ts). The Konnect server below has none: the features are hidden there.
   AI_PROVIDER: "fake",
   AI_API_KEY: "",
+  GEMINI_API_KEY: "",
+  AI_MODEL: "",
 };
 
 export default defineConfig({
