@@ -6,6 +6,9 @@ import { aiEnabled } from "@/lib/ai/config";
 import { PHOTOS } from "@/lib/images";
 import { buildMetadata } from "@/lib/site";
 
+// The feature exists only when an AI key is configured: decided on each request, not frozen at build time.
+export const dynamic = "force-dynamic";
+
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

@@ -32,6 +32,8 @@ const baseSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.string().url("doit être une URL complète (https://…)").default("http://localhost:3000"),
   DEMO_MODE: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["true", "false"], { message: "doit valoir true, false ou rester vide (vide = coupé)" }).optional()),
   AUTH_TRUST_HOST: optional,
+  // Admin second factor: "email" (default, 6-digit code sent by email) or "totp" (authenticator app). The unused one stays off.
+  ADMIN_2FA_METHOD: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["email", "totp"], { message: "doit valoir email ou totp" }).optional()),
   // Outgoing mail (Gmail SMTP). Without SMTP_USER (development): emails are not sent, the failure is logged.
   SMTP_HOST: optional,
   SMTP_PORT: optional.pipe(z.string().regex(/^\d+$/, "nombre attendu (465 ou 587)").optional()),
@@ -187,6 +189,11 @@ export function konnectSettings(source: NodeJS.ProcessEnv = process.env) {
     source.KONNECT_API_URL?.trim() || (mode === "production" ? "https://api.konnect.network/api/v2" : "https://api.sandbox.konnect.network/api/v2")
   ).replace(/\/$/, "");
   return { apiKey, walletId, mode, apiUrl } as const;
+}
+
+/** Admin second factor in use: "email" unless ADMIN_2FA_METHOD says "totp". */
+export function admin2faMethod(source: NodeJS.ProcessEnv = process.env): "email" | "totp" {
+  return source.ADMIN_2FA_METHOD?.trim().toLowerCase() === "totp" ? "totp" : "email";
 }
 
 /** Mail settings with their defaults (Gmail over SSL). `smtp` is null when Ethereal stands in. */

@@ -1,14 +1,15 @@
 import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
-import { COMPANY_FIXTURE, KONNECT_URL, MOCK_URL, OUTBOX, SIMULATED_URL } from "./tests/support/constants";
+import { COMPANY_FIXTURE, TOTP_URL, KONNECT_URL, MOCK_URL, OUTBOX, SIMULATED_URL } from "./tests/support/constants";
 
 /**
  * End-to-end tests (tests/e2e), on the production build, against the test database (DATABASE_URL_TEST).
  * Before: `npm run db:up` (local), then `npm run build:e2e` (build whose site address is the Konnect
  * server below: the Konnect webhook and the return from the payment page go there).
- * Two servers on the same build and database:
+ * Three servers on the same build and database:
  *   - http://localhost:3100: demo mode, simulated payment (projet « simule »);
- *   - http://localhost:3101: demo mode, Konnect wired to the local stand-in tests/support/konnect-mock.ts (projet « konnect »).
+ *   - http://localhost:3101: demo mode, Konnect wired to the local stand-in tests/support/konnect-mock.ts (projet « konnect »);
+ *   - http://localhost:3102: demo mode, admin second factor by authenticator app (ADMIN_2FA_METHOD=totp, projet « totp »).
  * Emails are written to test-results/outbox (MAIL_OUTBOX) instead of being sent.
  */
 if (existsSync(".env")) process.loadEnvFile(".env");
@@ -20,6 +21,8 @@ const serverEnv = {
   DATABASE_URL: testDatabase,
   DIRECT_URL: testDatabase,
   DEMO_MODE: "true",
+  NEXT_DIST_DIR: ".next-e2e",
+  ADMIN_2FA_METHOD: "email",
   ...COMPANY_FIXTURE,
   MAIL_OUTBOX: OUTBOX,
   AUTH_SECRET: process.env.AUTH_SECRET ?? "e2e-secret-e2e-secret-e2e-secret-0123456789",
@@ -59,10 +62,13 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "simule", testIgnore: /konnect\.spec\.ts/, use: { baseURL: SIMULATED_URL } },
+    { name: "simule", testIgnore: /(konnect|admin)\.spec\.ts/, use: { baseURL: SIMULATED_URL } },
     { name: "konnect", testMatch: /konnect\.spec\.ts/, use: { baseURL: KONNECT_URL } },
+    // The authenticator-app second factor (ADMIN_2FA_METHOD=totp): the back office journey of admin.spec.ts.
+    { name: "totp", testMatch: /admin\.spec\.ts/, use: { baseURL: TOTP_URL } },
   ],
   webServer: [
+    { command: "npx next start -p 3102", url: `${TOTP_URL}/fr`, env: { ...serverEnv, ADMIN_2FA_METHOD: "totp" }, reuseExistingServer: !process.env.CI, timeout: 120_000 },
     { command: "npx tsx tests/support/konnect-mock.ts 3199", url: `${MOCK_URL}/__health`, reuseExistingServer: !process.env.CI },
     { command: "npx next start -p 3100", url: `${SIMULATED_URL}/fr`, env: serverEnv, reuseExistingServer: !process.env.CI, timeout: 120_000 },
     {
@@ -75,7 +81,8 @@ export default defineConfig({
         KONNECT_MODE: "sandbox",
         KONNECT_API_URL: `${MOCK_URL}/api/v2`,
         // No AI there: composer and photo search must be hidden.
-        AI_PROVIDER: "",
+        // Anthropic without AI_API_KEY (an empty value would be dropped on Windows and .env would fill it back in).
+        AI_PROVIDER: "anthropic",
       },
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

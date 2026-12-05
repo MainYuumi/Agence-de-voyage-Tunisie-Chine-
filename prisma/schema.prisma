@@ -75,6 +75,7 @@ model User {
   customRequests  CustomRequest[]
   wishlist        Wishlist[]
   backupCodes     BackupCode[]
+  loginCode       AdminLoginCode?
 }
 
 /// Single-use recovery codes for the admin second factor (keyed hash only).
@@ -87,6 +88,17 @@ model BackupCode {
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+/// Admin sign-in code sent by email (second factor `email`): at most one row per admin, so a new code replaces the old
+/// one. Only a keyed hash is stored (lib/admin-otp.ts). The row is deleted when the code is used, expires, or fails 5 times.
+model AdminLoginCode {
+  userId    String   @id
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 /// Who did what, when, in the back office (and admin sign-ins). Kept when the account is deleted.

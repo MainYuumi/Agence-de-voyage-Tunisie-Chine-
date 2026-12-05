@@ -425,3 +425,24 @@ ${body}`,
     attachments: [{ filename: input.filename, content: input.pdf, contentType: "application/pdf" }],
   };
 }
+
+/** Admin sign-in code (second factor by email). The back office is in French. */
+export function adminLoginCodeEmail(input: { to: string; name: string; code: string; minutes: number }): MailInput {
+  const subject = "Votre code de connexion";
+  const intro = `Bonjour ${input.name}, voici votre code pour accéder à l’administration de Jasmin Secret.`;
+  const validity = `Ce code est valable ${input.minutes} minutes et ne peut servir qu’une fois.`;
+  const warning = "Si ce n’est pas vous, changez votre mot de passe.";
+  return {
+    to: input.to,
+    subject: `${subject} · Jasmin Secret`,
+    text: `${subject}\n\n${intro}\n\nCode : ${input.code}\n\n${validity}\n\n${warning}`,
+    html: layout(
+      "fr",
+      subject,
+      paragraph(intro) +
+        `<p style="margin:8px 0 24px;padding:20px 0;text-align:center;border:1px solid #D6E2EE;background:#FBF1E6;font-family:'Courier New',monospace;font-size:34px;letter-spacing:.35em;color:#0B3D6E">${escape(input.code)}</p>` +
+        `<p style="font-size:14px;line-height:1.7;margin:0 0 12px">${escape(validity)}</p>` +
+        `<p style="font-size:13px;line-height:1.6;color:#4B6584;margin:0">${escape(warning)}</p>`,
+    ),
+  };
+}

@@ -10,6 +10,8 @@ const ACTIONS: Record<string, string> = {
   "auth.login.failed": "Connexion : mot de passe refusé",
   "auth.login.2fa": "Connexion : second facteur accepté",
   "auth.2fa.failed": "Second facteur refusé",
+  "auth.2fa.code.sent": "Code de connexion envoyé par email",
+  "auth.2fa.code.resent": "Code de connexion renvoyé par email",
   "auth.2fa.setup.failed": "Configuration du second facteur : code refusé",
   "auth.2fa.enabled": "Double authentification activée",
   "auth.2fa.backup.regenerated": "Nouveaux codes de secours",

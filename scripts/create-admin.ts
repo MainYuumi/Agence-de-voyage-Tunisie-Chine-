@@ -44,6 +44,7 @@ async function main() {
           data: { passwordHash, role: "ADMIN", emailVerified: new Date(), totpSecret: null, totpEnabledAt: null, totpLastStep: null },
         }),
         prisma.backupCode.deleteMany({ where: { userId: existing.id } }),
+        prisma.adminLoginCode.deleteMany({ where: { userId: existing.id } }),
         // Lifts this address's sign-in lockout (same key as lib/rate-limit.ts, scope "login:fail").
         prisma.rateLimitHit.deleteMany({ where: { key: createHmac("sha256", process.env.AUTH_SECRET ?? "").update(`login:fail\n${email}`).digest("hex") } }),
         prisma.auditLog.create({ data: { actorId: existing.id, actorEmail: email, action: "admin.script.reset" } }),

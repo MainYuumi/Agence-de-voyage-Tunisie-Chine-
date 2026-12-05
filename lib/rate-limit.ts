@@ -42,6 +42,9 @@ export const MAIL_ADDRESS_LIMIT = { scope: "account-mail:address", max: 3, windo
 /** AI features (trip composer, photo search): 10 calls to the provider per visitor (IP fingerprint) and per hour, each. */
 export const AI_COMPOSE_LIMIT = { scope: "ai:compose", max: 10, windowMs: 60 * MIN } as const;
 export const AI_PHOTO_LIMIT = { scope: "ai:photo", max: 10, windowMs: 60 * MIN } as const;
+/** Admin sign-in code by email: one send per minute and five per hour, per account (a new send cancels the previous code). */
+export const OTP_SEND_MINUTE_LIMIT = { scope: "mfa:otp:minute", max: 1, windowMs: MIN } as const;
+export const OTP_SEND_HOUR_LIMIT = { scope: "mfa:otp:hour", max: 5, windowMs: 60 * MIN } as const;
 /** Wrong second-factor codes per admin account. */
 export const MFA_FAIL_LIMIT = { scope: "mfa:fail", max: 5, windowMs: 15 * MIN } as const;
 

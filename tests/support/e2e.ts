@@ -64,6 +64,34 @@ export async function mails(match: (m: OutboxMail) => boolean, count = 1): Promi
   return found;
 }
 
+const isAdminCode = (m: OutboxMail) => m.to === DEMO_ADMIN.email && m.subject.startsWith("Votre code de connexion");
+
+/** How many admin sign-in code emails the outbox holds now. */
+export function adminCodeCount(): number {
+  if (!existsSync(OUTBOX)) return 0;
+  return readdirSync(OUTBOX).filter((f) => isAdminCode(JSON.parse(readFileSync(join(OUTBOX, f), "utf8")) as OutboxMail)).length;
+}
+
+/** The newest admin sign-in code, once the outbox holds more than `before` of them. */
+export async function adminCodeAfter(before: number): Promise<string> {
+  const sent = await mails(isAdminCode, before + 1);
+  const code = /Code : (\d{6})/.exec(sent.at(-1)!.text)?.[1];
+  if (!code) throw new Error("no code in the admin sign-in email");
+  return code;
+}
+
+/** Admin sign-in by the code sent by email (the default second factor): password, then the code from the outbox. */
+export async function adminEmailLogin(page: Page) {
+  // A code still waiting from an earlier journey would be reused instead of sending a new one.
+  await db.adminLoginCode.deleteMany();
+  const before = adminCodeCount();
+  await signIn(page, DEMO_ADMIN.email, DEMO_ADMIN.password, "/connexion?callbackUrl=/admin");
+  await expect(page).toHaveURL(/\/admin\/2fa$/);
+  await page.locator("#mfa-code").fill(await adminCodeAfter(before));
+  await page.getByRole("button", { name: "Valider" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+}
+
 /** First link of an email whose path contains `path`, made relative to the site. */
 export function linkIn(mail: OutboxMail, path: string): string {
   const m = mail.text.match(new RegExp(`https?://[^\\s]*${path}[^\\s]*`));

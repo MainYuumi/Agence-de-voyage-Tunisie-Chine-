@@ -1,16 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { DEMO_ADMIN, db, resetLimits, signIn, totp } from "../support/e2e";
-
-/** Sign in as the demo admin and complete the second-factor setup (the phase 4 gate in front of /admin). */
-async function adminSession(page: Page) {
-  await signIn(page, DEMO_ADMIN.email, DEMO_ADMIN.password, "/connexion?callbackUrl=/admin");
-  await expect(page).toHaveURL(/\/admin\/2fa$/);
-  const secret = ((await page.locator("p.font-mono").textContent()) ?? "").replace(/\s/g, "");
-  await page.locator("#setup-code").fill(totp(secret));
-  await page.getByRole("button", { name: /Activer/ }).click();
-  await page.getByRole("button", { name: /continuer/ }).click();
-  await expect(page).toHaveURL(/\/admin$/);
-}
+import { DEMO_ADMIN, adminEmailLogin, db, resetLimits } from "../support/e2e";
 
 const LANGS = [
   { tab: "中文", sfx: "Zh" },
@@ -51,7 +40,8 @@ const status = (page: Page, value: "draft" | "published") => page.locator("selec
 test.beforeEach(async ({ page }) => {
   await resetLimits();
   await db.user.update({ where: { email: DEMO_ADMIN.email }, data: { totpSecret: null, totpEnabledAt: null, totpLastStep: null, backupCodes: { deleteMany: {} } } });
-  await adminSession(page);
+  // Second factor by email (default): the code comes from the test outbox.
+  await adminEmailLogin(page);
 });
 
 test("éditeur : article, brouillon puis publication, langue vide bloquée, suppression", async ({ page }) => {

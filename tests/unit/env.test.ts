@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aiEnabled, aiSettings } from "@/lib/ai/config";
-import { checkEnv, konnectSettings } from "@/lib/env";
+import { admin2faMethod, checkEnv, konnectSettings } from "@/lib/env";
 
 /** A complete production configuration (test mode off). */
 const prod = {
@@ -70,6 +70,15 @@ describe("validation des variables d'environnement", () => {
   it("DEMO_MODE=true refusé sur le déploiement Vercel de production", () => {
     expect(names({ ...prod, DEMO_MODE: "true", VERCEL_ENV: "production" } as NodeJS.ProcessEnv)).toEqual(["DEMO_MODE"]);
     expect(names({ ...prod, DEMO_MODE: "true", VERCEL_ENV: "preview" } as NodeJS.ProcessEnv)).toEqual([]);
+  });
+
+  it("ADMIN_2FA_METHOD : email par défaut, totp possible, autre valeur refusée", () => {
+    expect(admin2faMethod({} as unknown as NodeJS.ProcessEnv)).toBe("email");
+    expect(admin2faMethod({ ADMIN_2FA_METHOD: "" } as unknown as NodeJS.ProcessEnv)).toBe("email");
+    expect(admin2faMethod({ ADMIN_2FA_METHOD: "email" } as unknown as NodeJS.ProcessEnv)).toBe("email");
+    expect(admin2faMethod({ ADMIN_2FA_METHOD: "TOTP" } as unknown as NodeJS.ProcessEnv)).toBe("totp");
+    expect(names({ ...prod, ADMIN_2FA_METHOD: "totp" })).toEqual([]);
+    expect(names({ ...prod, ADMIN_2FA_METHOD: "sms" })).toEqual(["ADMIN_2FA_METHOD"]);
   });
 
   it("hors production (développement) : l'identité n'est pas exigée", () => {

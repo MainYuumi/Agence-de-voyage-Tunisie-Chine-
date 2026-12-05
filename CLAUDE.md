@@ -95,10 +95,13 @@ légales (loi 2004-63, INPDP), guide de déploiement (fait).
   compte comprises) → bcrypt → email confirmé. Refus = `SignInRefused` avec un `code` (`SignInCode`).
 - Inscription : compte `CLIENT` seulement, pas de connexion avant confirmation (`lib/email-verification.ts`, lien 24 h).
   Jetons sans table : `lib/signed-token.ts` (`signToken(purpose, data, ttl)` / `readToken`), le `purpose` est signé.
-- Admin : `app/admin/2fa` (hors espace protégé) et `app/admin/(espace)/…` (guard + navigation). TOTP `lib/totp.ts`, secret
-  chiffré (`TOTP_ENCRYPTION_KEY`), 10 codes de secours (`BackupCode`), session admin 4 h (`ADMIN_SESSION_MS`).
+- Admin : `app/admin/2fa` (hors espace protégé) et `app/admin/(espace)/…` (guard + navigation). `ADMIN_2FA_METHOD` = `email`
+  (défaut) | `totp` (l'autre est coupé, code conservé ; `admin2faMethod()` dans `lib/env.ts`). Email : `lib/admin-otp.ts`, code à 6 chiffres
+  (`randomInt`), haché HMAC en base (`AdminLoginCode`, une ligne par admin), 10 min, usage unique, 5 essais, envoi 1/min et 5/h
+  (`OTP_SEND_*_LIMIT`), envoyé par la page `/admin/2fa` si aucun code valable n'attend ; `resendLoginCode`. TOTP `lib/totp.ts`, secret
+  chiffré (`TOTP_ENCRYPTION_KEY`), 10 codes de secours (`BackupCode`, valables dans les deux méthodes), session admin 4 h (`ADMIN_SESSION_MS`).
   `mfaPending` dans le JWT ; seul un jeton signé `mfa` (1 min) le lève dans le callback `jwt` (`/api/auth/session` est
-  appelable par le navigateur). Gardes : `requireAdminPage` / `requireAdminPasswordStep` / `requireAdminAction` (`lib/admin.ts`).
+  appelable par le navigateur). Gardes : `requireAdminPage` / `requireAdminPasswordStep` / `requireAdminAction` (`lib/admin.ts`, `mode` = `setup` | `verify` | `email`).
   Ne pas appeler `unstable_update` dans une action dont la page doit rester affichée : la page est re-rendue et son guard
   redirige (d'où `finishTotpSetup` séparé, après l'affichage des codes de secours). Après le mot de passe, un admin est
   envoyé directement sur `/admin/2fa` (la redirection d'une action est rendue sans passer par le middleware).
@@ -152,8 +155,8 @@ Pas de chatbot. L'IA ne fait que **comprendre** (critères structurés, ou lieu 
   `vi.setSystemTime`, jamais d'attente réelle. Règles de réservation partagées dans `lib/booking-rules.ts` (`isBookableStart`,
   `canCancelOnline`), à réutiliser plutôt que de recopier les seuils.
 - Parcours : `tests/e2e` (Playwright, `playwright.config.ts`) sur le build de production : `npm run build:e2e` (adresse
-  `http://localhost:3101` inscrite au build, pour le webhook Konnect) puis `npm run test:e2e` ; refaire `npm run build` ensuite.
-  Serveurs 3100 (paiement simulé, `AI_PROVIDER=fake`) et 3101 (Konnect → simulateur `tests/support/konnect-mock.ts`, port 3199, sans IA), base
+  `http://localhost:3101` inscrite au build, pour le webhook Konnect) puis `npm run test:e2e`. Le build e2e vit dans `.next-e2e` (`NEXT_DIST_DIR`) : il ne gêne pas `npm run build` ni `npm run dev`. Les pages `/composer` et `/recherche-photo` sont `force-dynamic` (clé IA lue à chaque requête) ; la section d'accueil et le lien d'en-tête suivent la clé présente au build.
+  Serveurs 3100 (paiement simulé, `AI_PROVIDER=fake`, 2FA par email), 3102 (`ADMIN_2FA_METHOD=totp`, `admin.spec.ts`) et 3101 (Konnect → simulateur `tests/support/konnect-mock.ts`, port 3199, sans IA), base
   `DATABASE_URL_TEST` remise à zéro par `global-setup`. Emails : `MAIL_OUTBOX` (`DEMO_MODE=true` seulement) écrit un JSON par email dans
   `test-results/outbox` (`mails()` dans `tests/support/e2e.ts`). `resetLimits()` vide `RateLimitHit` avant chaque test
   (20 connexions / IP / 15 min). `reducedMotion: "reduce"` saute l'intro. En local : `PW_CHANNEL=msedge`.

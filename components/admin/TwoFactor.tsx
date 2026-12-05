@@ -1,12 +1,17 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { confirmTotpSetup, finishTotpSetup, regenerateBackupCodes, verifySecondFactor } from "@/lib/actions/two-factor";
+import { useEffect } from "react";
+import { confirmTotpSetup, finishTotpSetup, regenerateBackupCodes, resendLoginCode, verifySecondFactor } from "@/lib/actions/two-factor";
 
 const ERRORS = {
   invalid: "Code incorrect. Vérifiez l’heure de votre téléphone et saisissez le code affiché maintenant.",
   locked: "Trop de codes incorrects. Par sécurité, réessayez dans 15 minutes.",
+  expired: "Ce code a expiré ou a déjà servi. Demandez-en un nouveau.",
+  exhausted: "Trop d’essais avec ce code : il est annulé. Demandez-en un nouveau.",
 } as const;
+
+const EMAIL_ERRORS = { ...ERRORS, invalid: "Code incorrect. Vérifiez le dernier email reçu : seul le code le plus récent est valable." } as const;
 
 /** One-time code field (6 digits, or a backup code when `backup`). */
 function CodeField({ id, label, backup, value, onChange }: { id: string; label: string; backup?: boolean; value: string; onChange: (v: string) => void }) {
@@ -168,8 +173,105 @@ export function TwoFactorVerify() {
   );
 }
 
+/**
+ * Sign-in, second step by email: the 6-digit code, or a backup code if the mailbox is out of reach.
+ * "Resend": one per minute (the button counts down), five per hour; a new code cancels the old one.
+ */
+export function EmailCodeVerify({ maskedEmail, resendIn }: { maskedEmail: string; resendIn: number }) {
+  const [code, setCode] = useState("");
+  const [backup, setBackup] = useState(false);
+  const [error, setError] = useState<keyof typeof EMAIL_ERRORS | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [wait, setWait] = useState(resendIn);
+  const [pending, start] = useTransition();
+
+  // One interval per countdown (not a timeout per second): it also keeps time when the tab is throttled or the clock is faked.
+  const counting = wait > 0;
+  useEffect(() => {
+    if (!counting) return;
+    const timer = setInterval(() => setWait((w) => Math.max(0, w - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [counting]);
+
+  const resend = () =>
+    start(async () => {
+      setError(null);
+      const res = await resendLoginCode();
+      if (res.ok) {
+        setNotice("Un nouveau code vient d’être envoyé. L’ancien ne fonctionne plus.");
+        setWait(60);
+        setCode("");
+      } else if (res.error === "tooSoon") {
+        setNotice(null);
+        setWait(res.resendIn ?? 60);
+        setError(null);
+      } else {
+        setNotice(res.error === "rateLimited" ? "Trop de codes demandés cette heure-ci. Réessayez plus tard, ou utilisez un code de secours." : "Impossible d’envoyer un code pour le moment.");
+      }
+    });
+
+  return (
+    <form
+      className="mt-6 space-y-6"
+      onSubmit={(e) => {
+        e.preventDefault();
+        start(async () => {
+          const res = await verifySecondFactor(code);
+          if (res.ok) window.location.assign("/admin");
+          else {
+            setNotice(null);
+            setError(res.error ?? "invalid");
+            setCode("");
+          }
+        });
+      }}
+    >
+      <p className="text-sm leading-relaxed">
+        {backup ? (
+          "Saisissez l’un de vos codes de secours. Il ne servira plus ensuite."
+        ) : (
+          <>
+            Nous avons envoyé un code à 6 chiffres à <strong>{maskedEmail}</strong>. Il est valable 10 minutes et ne sert qu’une fois.
+          </>
+        )}
+      </p>
+      <CodeField id="mfa-code" label={backup ? "Code de secours" : "Code reçu par email"} backup={backup} value={code} onChange={setCode} />
+      <div aria-live="polite" className="space-y-2">
+        {error ? (
+          <p role="alert" className="field-error">
+            {EMAIL_ERRORS[error]}
+          </p>
+        ) : null}
+        {notice ? <p className="text-sm text-muted">{notice}</p> : null}
+      </div>
+      <div className="flex flex-wrap items-center gap-6">
+        <button type="submit" className="btn btn-primary" disabled={pending || code.length < 6}>
+          {pending ? "Vérification…" : "Valider"}
+        </button>
+        {backup ? null : (
+          <button type="button" className="link-line text-sm text-blue-deep disabled:opacity-60" onClick={resend} disabled={pending || wait > 0}>
+            {wait > 0 ? `Renvoyer le code (${wait} s)` : "Renvoyer le code"}
+          </button>
+        )}
+        <button
+          type="button"
+          className="link-line text-sm text-blue-deep"
+          onClick={() => {
+            setBackup((b) => !b);
+            setCode("");
+            setError(null);
+            setNotice(null);
+          }}
+        >
+          {backup ? "Utiliser le code reçu par email" : "Email inaccessible ? Utiliser un code de secours"}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 /** Security page: new backup codes after a current code from the app. */
-export function RegenerateBackupCodes() {
+export function RegenerateBackupCodes({ method = "totp" }: { method?: "email" | "totp" }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState<keyof typeof ERRORS | null>(null);
   const [codes, setCodes] = useState<string[] | null>(null);
@@ -187,13 +289,22 @@ export function RegenerateBackupCodes() {
         });
       }}
     >
-      <CodeField id="regen-code" label="Code actuel de l’application" value={code} onChange={setCode} />
+      {method === "email" ? (
+        <div>
+          <label htmlFor="regen-password" className="field-label">
+            Votre mot de passe
+          </label>
+          <input id="regen-password" type="password" className="field mt-2" autoComplete="current-password" required value={code} onChange={(e) => setCode(e.target.value)} />
+        </div>
+      ) : (
+        <CodeField id="regen-code" label="Code actuel de l’application" value={code} onChange={setCode} />
+      )}
       {error ? (
         <p role="alert" className="field-error">
           {ERRORS[error]}
         </p>
       ) : null}
-      <button type="submit" className="btn btn-outline" disabled={pending || code.length !== 6}>
+      <button type="submit" className="btn btn-outline" disabled={pending || (method === "email" ? code.length === 0 : code.length !== 6)}>
         Générer de nouveaux codes de secours
       </button>
     </form>

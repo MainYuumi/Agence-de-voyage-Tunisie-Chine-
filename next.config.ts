@@ -31,7 +31,8 @@ const nextConfig: NextConfig = {
   // `next dev` and `next build`/`next start` must not share a build folder:
   // when they do, each overwrites the other's assets (the production server then
   // serves pages without their stylesheet), and every build wipes the dev cache.
-  distDir: process.env.NODE_ENV === "development" ? ".next-dev" : ".next",
+  // NEXT_DIST_DIR: the end-to-end build lives in its own folder, so that `npm run build` elsewhere cannot overwrite it.
+  distDir: process.env.NEXT_DIST_DIR || (process.env.NODE_ENV === "development" ? ".next-dev" : ".next"),
   // Keep the production build from tracing through the (large) dev build folder.
   outputFileTracingExcludes: { "*": [".next-dev/**/*"] },
   images: {
