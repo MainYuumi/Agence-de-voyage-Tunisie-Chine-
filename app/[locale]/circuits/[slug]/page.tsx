@@ -10,6 +10,7 @@ import { RouteMap } from "@/components/map/RouteMap";
 import { Photo } from "@/components/ui/Photo";
 import { Price } from "@/components/ui/Price";
 import { MIN_LEAD_DAYS } from "@/lib/constants";
+import { onlineBooking } from "@/lib/payments";
 import { RichText } from "@/components/ui/RichText";
 import { addDays, formatEur, pad2, splitLines, toDateInput, todayUtc } from "@/lib/format";
 import { photoSrc, pickUnused, resolvePhoto } from "@/lib/images";
@@ -304,6 +305,7 @@ export default async function TourPage({ params }: Props) {
             <BookingWidget
               tour={{ slug: tour.slug, priceEur: tour.priceEur, singleSupplementEur: tour.singleSupplementEur, durationDays: tour.durationDays }}
               minDate={minDate}
+              quote={!onlineBooking()}
             />
             <p className="mt-4 text-xs leading-relaxed text-muted">{c("indicativeNote")}</p>
           </div>

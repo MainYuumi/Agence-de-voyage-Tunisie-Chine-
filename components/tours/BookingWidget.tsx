@@ -7,17 +7,20 @@ import { useRouter } from "@/i18n/navigation";
 import { computePrice, OPTION_PRICES } from "@/lib/pricing";
 import { formatCny, formatEur } from "@/lib/format";
 import { MAX_TRAVELERS, MIN_LEAD_DAYS } from "@/lib/constants";
+import { quoteQuery } from "@/lib/quote";
 
 type Props = {
   tour: { slug: string; priceEur: number; singleSupplementEur: number; durationDays: number };
   minDate: string;
+  /** Online booking is closed (no payment keys): the same choices lead to a quote request. */
+  quote?: boolean;
 };
 
 /**
  * Live price preview. The amount is recomputed on the server at every step;
  * this widget only builds the query string for the summary page.
  */
-export function BookingWidget({ tour, minDate }: Props) {
+export function BookingWidget({ tour, minDate, quote = false }: Props) {
   const t = useTranslations("bookingWidget");
   const o = useTranslations("options");
   const c = useTranslations("common");
@@ -62,6 +65,10 @@ export function BookingWidget({ tour, minDate }: Props) {
       return;
     }
     setError(null);
+    if (quote) {
+      router.push(`/sur-mesure?${quoteQuery({ tour: tour.slug, date, travelers, guide, singles, transfer, cuisine })}`);
+      return;
+    }
     const params = new URLSearchParams({ tour: tour.slug, date, travelers: String(travelers) });
     if (guide) params.set("guide", "1");
     if (singles > 0) params.set("singles", String(singles));
@@ -79,7 +86,7 @@ export function BookingWidget({ tour, minDate }: Props) {
   return (
     <form onSubmit={submit} noValidate className="border border-rule bg-surface p-6 md:p-8" aria-labelledby="booking-title">
       <h2 id="booking-title" className="font-serif text-3xl">
-        {t("title")}
+        {quote ? t("quoteTitle") : t("title")}
       </h2>
 
       <div className="mt-6">
@@ -189,10 +196,10 @@ export function BookingWidget({ tour, minDate }: Props) {
       </div>
 
       <button type="submit" className="btn btn-primary mt-6 w-full">
-        {t("continue")}
+        {quote ? t("quoteContinue") : t("continue")}
         <ArrowRight size={16} strokeWidth={1.25} aria-hidden />
       </button>
-      <p className="mt-3 text-center text-xs text-muted">{t("noCharge")}</p>
+      <p className="mt-3 text-center text-xs text-muted">{quote ? t("quoteNote") : t("noCharge")}</p>
     </form>
   );
 }

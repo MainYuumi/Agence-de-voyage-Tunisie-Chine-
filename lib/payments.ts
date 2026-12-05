@@ -11,13 +11,19 @@ import { LOCALES, type Locale, type PaymentMethod } from "./constants";
  * How bookings are paid:
  * - "konnect": KONNECT_API_KEY and KONNECT_WALLET_ID are set (sandbox or production);
  * - "simulated": no keys, demo mode only (WeChat Pay, Alipay, UnionPay, card: nothing is charged);
- * - "unavailable": neither (lib/env.ts refuses to start like this outside demo mode).
+ * - "unavailable": neither. The build passes: online booking and payment are closed and the tour page offers
+ *   a quote request instead (`onlineBooking()`). Adding the keys and redeploying reopens them.
  */
 export type PaymentMode = "konnect" | "simulated" | "unavailable";
 
 export function paymentMode(): PaymentMode {
   if (konnectSettings()) return "konnect";
   return DEMO_MODE ? "simulated" : "unavailable";
+}
+
+/** Online booking and payment are open (Konnect keys present, or the stand-in checkout in test mode). */
+export function onlineBooking(): boolean {
+  return paymentMode() !== "unavailable";
 }
 
 /** Payment links stay valid this long; an unpaid link is reused until then. */

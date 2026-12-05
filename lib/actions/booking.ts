@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { resolveBooking } from "@/lib/booking";
 import { makeReference } from "@/lib/reference";
 import { initKonnectPayment, KonnectError } from "@/lib/konnect";
-import { KONNECT_LIFESPAN_MINUTES, markBookingPaid, paymentMode, reconcileKonnectPayment } from "@/lib/payments";
+import { KONNECT_LIFESPAN_MINUTES, markBookingPaid, onlineBooking, paymentMode, reconcileKonnectPayment } from "@/lib/payments";
 import { SITE_URL } from "@/lib/site";
 import { LOCALES, type Locale } from "@/lib/constants";
 import { canCancelOnline } from "@/lib/booking-rules";
@@ -19,6 +19,7 @@ const asLocale = (l: string): Locale => ((LOCALES as readonly string[]).includes
 export async function createBooking(input: CreateBookingInput, locale: string): Promise<{ error: string } | void> {
   const session = await auth();
   if (!session?.user) return { error: "auth" };
+  if (!onlineBooking()) return { error: "invalid" };
 
   const parsed = createBookingSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "invalid" };

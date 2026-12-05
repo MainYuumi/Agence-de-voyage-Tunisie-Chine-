@@ -15,6 +15,7 @@ import { Turnstile, type TurnstileHandle } from "@/components/forms/Turnstile";
 import { BUDGETS, GUIDE_LANGUAGES, INTERESTS, MAX_TRAVELERS } from "@/lib/constants";
 import { pad2 } from "@/lib/format";
 import { bespokeSchema, type BespokeInput } from "@/lib/validators";
+import { readQuote } from "@/lib/quote";
 
 const STEPS: { key: "stepDates" | "stepTravelers" | "stepInterests" | "stepBudget" | "stepContact"; fields: FieldPath<BespokeInput>[] }[] = [
   { key: "stepDates", fields: ["startDate", "endDate", "flexibleDates"] },
@@ -27,16 +28,20 @@ const STEPS: { key: "stepDates" | "stepTravelers" | "stepInterests" | "stepBudge
 export function BespokeForm({
   minDate,
   experiences,
+  tours,
   turnstileSiteKey,
 }: {
   minDate: string;
   /** Slug → "title · place" of every published experience, for the `?experience=` link. */
   experiences: Record<string, string>;
+  /** Slug → title and length of every published tour, for the quote request (`?tour=&date=&travelers=`). */
+  tours: Record<string, { label: string; days: number }>;
   turnstileSiteKey: string;
 }) {
   const signedIn = Boolean(useVisitor());
   const profile = useProfilePrefill();
-  const experience = useSearchParams().get("experience");
+  const searchParams = useSearchParams();
+  const experience = searchParams.get("experience");
   const t = useTranslations("bespoke");
   const c = useTranslations("common");
   const ti = useTranslations("interests");
@@ -78,6 +83,17 @@ export function BespokeForm({
     const label = experience ? experiences[experience] : undefined;
     if (label && !getValues("message")) setValue("message", label);
   }, [experience, experiences, getValues, setValue]);
+
+  // Arriving from a tour while online booking is closed ("Demander un devis"): tour, dates and travellers are filled in.
+  useEffect(() => {
+    const quote = readQuote(searchParams, tours);
+    if (!quote) return;
+    setValue("flexibleDates", false);
+    setValue("startDate", quote.startDate);
+    setValue("endDate", quote.endDate);
+    setValue("adults", quote.adults);
+    if (!getValues("message")) setValue("message", quote.message);
+  }, [searchParams, tours, getValues, setValue]);
 
   // Move focus to the step title when the step changes (keyboard and screen-reader users).
   useEffect(() => {

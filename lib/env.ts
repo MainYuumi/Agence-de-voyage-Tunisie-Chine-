@@ -154,11 +154,11 @@ export function checkEnv(source: NodeJS.ProcessEnv = process.env): { env?: Env; 
   }
 
   // Payments: Konnect in production; the stand-in checkout only exists in test mode (DEMO_MODE=true).
+  // Without Konnect keys the build still passes: online booking and payment are closed and the booking
+  // module becomes "Demander un devis" (lib/quote.ts); the keys, once added, reopen them.
   if (Boolean(data.KONNECT_API_KEY) !== Boolean(data.KONNECT_WALLET_ID)) {
     const name = data.KONNECT_API_KEY ? "KONNECT_WALLET_ID" : "KONNECT_API_KEY";
     problems.push({ name, message: "KONNECT_API_KEY et KONNECT_WALLET_ID vont ensemble" });
-  } else if (production && !demoMode && !data.KONNECT_API_KEY) {
-    for (const name of ["KONNECT_API_KEY", "KONNECT_WALLET_ID"] as const) problems.push({ name, message: "obligatoire en production (paiement Konnect, seul moyen de paiement)" });
   }
   if (production && !demoMode && data.AI_PROVIDER === "fake") problems.push({ name: "AI_PROVIDER", message: "« fake » est réservé aux tests automatisés" });
   if (data.AI_BASE_URL && production && !data.AI_BASE_URL.startsWith("https://")) problems.push({ name: "AI_BASE_URL", message: "adresse en https:// attendue en production" });

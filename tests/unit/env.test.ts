@@ -47,8 +47,10 @@ describe("validation des variables d'environnement", () => {
     expect(names({ ...prod, SMTP_PASS: "" })).toContain("SMTP_PASS");
   });
 
-  it("Konnect : obligatoire en production, les deux clés ensemble, mode sandbox ou production", () => {
-    expect(names({ ...prod, KONNECT_API_KEY: "", KONNECT_WALLET_ID: "" })).toEqual(["KONNECT_API_KEY", "KONNECT_WALLET_ID"]);
+  it("Konnect : facultatif en production (réservation fermée, devis), les deux clés ensemble, mode sandbox ou production", () => {
+    expect(names({ ...prod, KONNECT_API_KEY: "", KONNECT_WALLET_ID: "" })).toEqual([]);
+    expect(names({ ...prod, KONNECT_API_KEY: "", KONNECT_WALLET_ID: "", KONNECT_MODE: "production" })).toEqual([]);
+    expect(names({ ...prod, KONNECT_API_KEY: "" })).toEqual(["KONNECT_API_KEY"]);
     expect(names({ ...prod, KONNECT_WALLET_ID: "" })).toEqual(["KONNECT_WALLET_ID"]);
     expect(names({ ...prod, KONNECT_MODE: "live" })).toEqual(["KONNECT_MODE"]);
     expect(names({ ...prod, KONNECT_API_URL: "http://localhost:3199/api/v2" })).toEqual(["KONNECT_API_URL"]);

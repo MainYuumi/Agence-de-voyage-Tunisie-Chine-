@@ -244,7 +244,10 @@
     "noCharge": "Nothing is charged at this stage.",
     "decrease": "Remove a traveller",
     "increase": "Add a traveller",
-    "errorDate": "Choose a date at least {days} days from today."
+    "errorDate": "Choose a date at least {days} days from today.",
+    "quoteTitle": "Request a quote",
+    "quoteContinue": "Request a quote",
+    "quoteNote": "Online booking is not open yet: your request is pre-filled and we will reply with a personalised quote."
   },
   "booking": {
     "metaTitle": "Booking summary",

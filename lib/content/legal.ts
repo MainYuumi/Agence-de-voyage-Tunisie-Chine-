@@ -26,7 +26,7 @@ const RAW: Docs = {
             "Directrice de la publication : Yasmine Dhaou.",
           ],
         },
-        { h: "Hébergement", p: ["Le site est hébergé par Vercel Inc., États-Unis (vercel.com). Les données sont stockées chez Neon, Inc. (neon.tech)."] },
+        { h: "Hébergement", p: ["Le site est hébergé par Vercel Inc., États-Unis (vercel.com). Les données sont stockées chez Neon, Inc. (neon.tech), aux États-Unis (région US East 2, Ohio)."] },
         {
           h: "Propriété intellectuelle",
           p: [
@@ -41,7 +41,7 @@ const RAW: Docs = {
       updated: UPDATED,
       sections: [
         { h: "网站发布者", p: ["{{name}}，旅行社。[[总部：{{address}}。]][[电话：{{phone}}。]][[邮箱：{{email}}。]]", "[[国家企业登记册（RNE）：{{rne}}。]][[税务识别号：{{matriculeFiscal}}。]][[旅行社执照（ONTT）：{{licenceOntt}}。]]", "发布负责人：雅斯敏·达乌。"] },
-        { h: "托管", p: ["本网站由 Vercel Inc.（美国，vercel.com）托管，数据存储于 Neon, Inc.（neon.tech）。"] },
+        { h: "托管", p: ["本网站由 Vercel Inc.（美国，vercel.com）托管，数据存储于 Neon, Inc.（neon.tech），位于美国俄亥俄州（US East 2 区域）。"] },
         { h: "知识产权", p: ["文字与版式归发布者所有。图片来自 Unsplash（Unsplash 许可）和维基共享资源（CC BY、CC BY-SA 或 CC0，并注明许可）。每张图片下方注明摄影师。", "地图底图由 OpenStreetMap 及其贡献者提供（ODbL 许可）。", "装饰用的茉莉花与茉莉花束（machmoum）图片来自维基共享资源，经抠图与修饰：Habib M’henni、Sami Mlouhi、David J. Stang、Sneha Jayaraman（CC BY-SA 3.0 / 4.0），B. Traeger、Forest 与 Kim Starr（CC BY 3.0）。衍生图片按相同许可发布。"] },
       ],
     },
@@ -49,7 +49,7 @@ const RAW: Docs = {
       updated: UPDATED,
       sections: [
         { h: "Publisher", p: ["{{name}}, travel agency. [[ Registered office: {{address}}.]][[ Telephone: {{phone}}.]][[ Email: {{email}}.]]", "[[National Business Register (RNE): {{rne}}. ]][[Tax identification number: {{matriculeFiscal}}. ]][[Travel agency licence (ONTT): {{licenceOntt}}.]]", "Publication director: Yasmine Dhaou."] },
-        { h: "Hosting", p: ["The site is hosted by Vercel Inc., United States (vercel.com). Data is stored with Neon, Inc. (neon.tech)."] },
+        { h: "Hosting", p: ["The site is hosted by Vercel Inc., United States (vercel.com). Data is stored with Neon, Inc. (neon.tech), in the United States (US East 2 region, Ohio)."] },
         { h: "Intellectual property", p: ["Texts and layout belong to the publisher. Photographs come from Unsplash (Unsplash License) and Wikimedia Commons (CC BY, CC BY-SA or CC0, licence stated). Each photographer is credited under the image.", "Map tiles are provided by OpenStreetMap and its contributors (ODbL licence).", "The decorative jasmine flowers and machmoums are Wikimedia Commons photographs, cut out and retouched: Habib M’henni, Sami Mlouhi, David J. Stang and Sneha Jayaraman (CC BY-SA 3.0 / 4.0), B. Traeger, Forest and Kim Starr (CC BY 3.0). These derived images are shared under the same licences."] },
       ],
     },
@@ -147,7 +147,7 @@ const RAW: Docs = {
           h: "Destinataires et sous-traitants",
           p: [
             "Seules l’équipe de l’agence et, pour ce qui les concerne, nos prestataires de voyage en Tunisie (hébergements, guides, chauffeurs) reçoivent vos données.",
-            "Prestataires techniques : Vercel (hébergement du site), Neon (base de données), Google Gmail (envoi et réception des emails), Cloudflare Turnstile (vérification anti-robot des formulaires), Konnect (paiement en ligne, Tunisie), Sentry (signalement des erreurs techniques, sans cookies, en-têtes, adresses IP ni contenu des formulaires), et, si ses fonctions sont activées, un fournisseur d’IA (Anthropic, OpenAI ou Google Gemini : voir « Fonctions d’intelligence artificielle »).",
+            "Prestataires techniques : Vercel (hébergement du site), Neon (base de données, hébergée aux États-Unis, région US East 2, Ohio), Google Gmail (envoi et réception des emails), Cloudflare Turnstile (vérification anti-robot des formulaires), Konnect (paiement en ligne, Tunisie), Sentry (signalement des erreurs techniques, sans cookies, en-têtes, adresses IP ni contenu des formulaires), et, si ses fonctions sont activées, un fournisseur d’IA (Anthropic, OpenAI ou Google Gemini : voir « Fonctions d’intelligence artificielle »).",
           ],
         },
         {
@@ -217,7 +217,7 @@ const RAW: Docs = {
           h: "接收方与服务商",
           p: [
             "只有旅行社团队，以及与您行程相关的突尼斯当地合作方（住宿、导游、司机）会收到您的数据。",
-            "技术服务商：Vercel（网站托管）、Neon（数据库）、Google Gmail（收发邮件）、Cloudflare Turnstile（表单人机验证）、Konnect（突尼斯在线支付）、Sentry（技术错误报告，不含 Cookie、请求头、IP 地址或表单内容），以及（如已启用 AI 功能）AI 服务商（Anthropic、OpenAI 或 Google Gemini：见「人工智能功能」）。",
+            "技术服务商：Vercel（网站托管）、Neon（数据库，托管于美国俄亥俄州，US East 2 区域）、Google Gmail（收发邮件）、Cloudflare Turnstile（表单人机验证）、Konnect（突尼斯在线支付）、Sentry（技术错误报告，不含 Cookie、请求头、IP 地址或表单内容），以及（如已启用 AI 功能）AI 服务商（Anthropic、OpenAI 或 Google Gemini：见「人工智能功能」）。",
           ],
         },
         {
@@ -287,7 +287,7 @@ const RAW: Docs = {
           h: "Recipients and processors",
           p: [
             "Only the agency team and, for what concerns them, our travel partners in Tunisia (accommodation, guides, drivers) receive your data.",
-            "Technical processors: Vercel (site hosting), Neon (database), Google Gmail (sending and receiving emails), Cloudflare Turnstile (anti-bot check on forms), Konnect (online payment, Tunisia), Sentry (technical error reports, without cookies, headers, IP addresses or form contents) and, if its features are enabled, an AI provider (Anthropic, OpenAI or Google Gemini: see “Artificial intelligence features”).",
+            "Technical processors: Vercel (site hosting), Neon (database, hosted in the United States, US East 2 region, Ohio), Google Gmail (sending and receiving emails), Cloudflare Turnstile (anti-bot check on forms), Konnect (online payment, Tunisia), Sentry (technical error reports, without cookies, headers, IP addresses or form contents) and, if its features are enabled, an AI provider (Anthropic, OpenAI or Google Gemini: see “Artificial intelligence features”).",
           ],
         },
         {

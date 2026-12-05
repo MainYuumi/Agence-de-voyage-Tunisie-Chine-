@@ -244,7 +244,10 @@
     "noCharge": "Aucun montant n’est débité à cette étape.",
     "decrease": "Retirer un voyageur",
     "increase": "Ajouter un voyageur",
-    "errorDate": "Choisissez une date au moins {days} jours après aujourd’hui."
+    "errorDate": "Choisissez une date au moins {days} jours après aujourd’hui.",
+    "quoteTitle": "Demander un devis",
+    "quoteContinue": "Demander un devis",
+    "quoteNote": "La réservation en ligne n’est pas encore ouverte : votre demande est préremplie, nous vous répondons avec un devis personnalisé."
   },
   "booking": {
     "metaTitle": "Récapitulatif de réservation",

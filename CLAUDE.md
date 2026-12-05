@@ -142,7 +142,7 @@ légales (loi 2004-63, INPDP), guide de déploiement (fait).
   `Booking.*Tnd`, `BookingOption.*Tnd`, `Payment.amountTnd`). `computePrice` (EUR) et `computePriceTnd` partagent les mêmes
   règles (`lib/pricing.ts`) ; options en TND au taux fixe `TND_PER_EUR` (`eurToMillimes`, même formule que la migration).
 - Mode (`paymentMode()`, `lib/payments.ts`) : `konnect` si `KONNECT_API_KEY` + `KONNECT_WALLET_ID`, sinon `simulated` seulement si
-  `DEMO_MODE=true` (tests), sinon `unavailable` (refusé en production par `lib/env.ts`). Konnect est le seul paiement en production. `confirmPayment` (simulé) refuse hors mode `simulated`.
+  `DEMO_MODE=true` (tests), sinon `unavailable` : le build passe, la réservation et le paiement sont fermés (`onlineBooking()`), le module de la fiche circuit devient « Demander un devis » (`BookingWidget quote`, `lib/quote.ts` : lien `/sur-mesure?tour=&date=&travelers=…`, `BespokeForm` prérempli, `/reservation` et `createBooking` refusent). Les clés ajoutées + redéploiement (pages statiques) rouvrent tout. Konnect est le seul paiement en production. `confirmPayment` (simulé) refuse hors mode `simulated`.
 - Konnect (`lib/konnect.ts`) : `x-api-key`, `POST /payments/init-payment` (millimes, `token: "TND"`, `orderId` = référence,
   webhook `/api/konnect/webhook/<langue>`), `GET /payments/:ref`. Webhook non signé : ne confirmer que via
   `reconcileKonnectPayment` (référence connue → statut redemandé à Konnect → `completed` + montant + devise + orderId).

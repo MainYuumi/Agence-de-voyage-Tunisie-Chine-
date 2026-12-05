@@ -25,11 +25,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BespokePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, home, experiences] = await Promise.all([
+  const [t, home, experiences, tourRows] = await Promise.all([
     getTranslations({ locale, namespace: "bespoke" }),
     getTranslations({ locale, namespace: "home" }),
     prisma.experience.findMany({ where: { published: true }, select: { slug: true, titleZh: true, titleFr: true, titleEn: true, placeZh: true, placeFr: true, placeEn: true } }),
+    prisma.tour.findMany({ where: { published: true }, select: { slug: true, durationDays: true, titleZh: true, titleFr: true, titleEn: true } }),
   ]);
+  const tours = Object.fromEntries(tourRows.map((x) => [x.slug, { label: tr(x, "title", locale), days: x.durationDays }]));
   const labels = Object.fromEntries(experiences.map((e) => [e.slug, `${tr(e, "title", locale)} · ${tr(e, "place", locale)}`]));
 
   return (
@@ -51,7 +53,7 @@ export default async function BespokePage({ params }: Props) {
       </div>
       <div className="lg:col-span-7 lg:col-start-6">
         <Suspense fallback={null}>
-          <BespokeForm turnstileSiteKey={turnstileKeys().siteKey} minDate={toDateInput(addDays(todayUtc(), 14))} experiences={labels} />
+          <BespokeForm turnstileSiteKey={turnstileKeys().siteKey} minDate={toDateInput(addDays(todayUtc(), 14))} experiences={labels} tours={tours} />
         </Suspense>
       </div>
     </div>

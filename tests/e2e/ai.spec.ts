@@ -95,3 +95,28 @@ test("recherche par photo : lieu probable (pas une certitude) et circuits propos
   const big = await page.request.post("/api/ai/photo", { multipart: { photo: { name: "big.jpg", mimeType: "image/jpeg", buffer: Buffer.alloc(5 * 1024 * 1024 + 1, 0xff) }, locale: "fr" } });
   expect(big.status()).toBe(413);
 });
+
+test("devis : le lien du module de réservation préremplit le formulaire sur-mesure et la demande arrive à l'agence avec le circuit", async ({ page }) => {
+  // (Online booking is open on this server; the link is the one the "Demander un devis" button builds when payment keys are absent.)
+  const tour = await db.tour.findFirstOrThrow({ where: { published: true }, select: { slug: true } });
+  const date = new Date(Date.now() + 40 * 86_400_000).toISOString().slice(0, 10);
+  await page.goto(`/fr/sur-mesure?tour=${tour.slug}&date=${date}&travelers=3&guide=1`, { waitUntil: "load" });
+  await expect(page.locator("#startDate")).toHaveValue(date);
+  await expect(page.locator("#endDate")).not.toHaveValue("");
+  await page.getByRole("button", { name: "Suivant" }).click();
+  await expect(page.locator("output").first()).toHaveText("3");
+  await page.getByRole("button", { name: "Suivant" }).click();
+  await page.getByText("Désert et bivouac").click();
+  await page.getByRole("button", { name: "Suivant" }).click();
+  await page.getByText("3 000 à 5 000 €").click();
+  await page.getByRole("button", { name: "Suivant" }).click();
+  const email = `devis.${Date.now()}@example.cn`;
+  await page.locator("#name").fill("Visiteuse Devis");
+  await page.locator("#email").fill(email);
+  await expect(page.locator("#message")).toHaveValue(new RegExp(String.raw`\(${tour.slug}\)[\s\S]*3 voyageurs[\s\S]*guide mandarinophone`));
+  await humanCheckDone(page);
+  await page.getByRole("button", { name: "Envoyer ma demande" }).click();
+  await expect(page.getByText("Demande envoyée")).toBeVisible();
+  const [agency] = await mails((m) => m.subject.startsWith("[Jasmin Secret] Nouvelle demande") && m.replyTo === email);
+  expect(agency.text).toContain(`(${tour.slug})`);
+});

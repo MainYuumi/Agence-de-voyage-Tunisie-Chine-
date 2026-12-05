@@ -7,6 +7,7 @@ import { BookingSummary } from "@/components/booking/BookingSummary";
 import { ConfirmBookingForm } from "@/components/booking/ConfirmBookingForm";
 import { Photo } from "@/components/ui/Photo";
 import { resolveBooking } from "@/lib/booking";
+import { onlineBooking } from "@/lib/payments";
 import { tr } from "@/lib/localized";
 import { buildMetadata, localePath } from "@/lib/site";
 import { bookingRequestSchema } from "@/lib/validators";
@@ -29,6 +30,13 @@ export default async function ReservationPage({ params, searchParams }: Props) {
   const { locale } = await params;
   const raw = await searchParams;
   const flat = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
+
+  // Online booking closed (no payment keys): the same choices go to the quote request.
+  if (!onlineBooking()) {
+    const { tour, date, travelers, guide, singles, transfer, cuisine } = flat as Record<string, string | undefined>;
+    const qs = new URLSearchParams(Object.entries({ tour, date, travelers, guide, singles, transfer, cuisine }).filter(([, v]) => v) as [string, string][]).toString();
+    redirect({ href: `/sur-mesure${qs ? `?${qs}` : ""}`, locale });
+  }
 
   // The middleware already requires a session; this is a second guard.
   const session = await auth();

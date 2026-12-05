@@ -244,7 +244,10 @@
     "noCharge": "此步骤不会扣款。",
     "decrease": "减少一位旅客",
     "increase": "增加一位旅客",
-    "errorDate": "请选择 {days} 天之后的日期。"
+    "errorDate": "请选择 {days} 天之后的日期。",
+    "quoteTitle": "申请报价",
+    "quoteContinue": "申请报价",
+    "quoteNote": "在线预订尚未开通：您的选择已自动填入申请表，我们会回复专属报价。"
   },
   "booking": {
     "metaTitle": "预订确认",
