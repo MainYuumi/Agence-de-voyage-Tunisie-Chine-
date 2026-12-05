@@ -301,7 +301,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"   # 
 
 **8. Sentry** (facultatif). Créer un projet *Next.js* → *Client Keys (DSN)* → `SENTRY_DSN` ; `SENTRY_ENVIRONMENT=production`.
 
-**9. Vercel.** *Add New > Project*, importer le dépôt GitHub (framework Next.js détecté ; commande de build `npm run build`, le client Prisma est généré par `npm install`). Dans *Settings > Functions*, choisir une région proche de Neon (Frankfurt, `fra1`). Variables d’environnement (*Production*) :
+**9. Vercel.** *Add New > Project*, importer le dépôt GitHub (framework Next.js détecté ; commande de build `npm run build`, le client Prisma est généré par `npm install`). Dans *Settings > Functions*, choisir une région proche de Neon (base en US East 2, Ohio : Washington D.C., `iad1`). Variables d’environnement (*Production*) :
 
 | Variable | Valeur |
 |---|---|
@@ -309,6 +309,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"   # 
 | `DEMO_MODE` | `false` |
 | `AUTH_SECRET`, `TOTP_ENCRYPTION_KEY` | générées à l’étape 4 |
 | `AUTH_TRUST_HOST` | `true` |
+| `ADMIN_2FA_METHOD` | `email` (code à 6 chiffres envoyé par email ; c’est aussi la valeur par défaut) |
 | `DATABASE_URL`, `DIRECT_URL` | Neon, étape 3 |
 | `SMTP_HOST`, `SMTP_PORT` | `smtp.gmail.com`, `465` |
 | `SMTP_USER`, `SMTP_PASS`, `AGENCY_INBOX`, `MAIL_FROM` | étape 5 |
