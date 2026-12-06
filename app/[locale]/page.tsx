@@ -20,7 +20,9 @@ import { formatCny, formatEur, pad2 } from "@/lib/format";
 import { PHOTOS, creditLine, photoSrc, pickUnused, resolvePhoto, type PhotoKey } from "@/lib/images";
 import { pick, tr } from "@/lib/localized";
 import { buildMetadata } from "@/lib/site";
-import { getExperiences, getFeaturedTours } from "@/lib/queries";
+import { getExperiences, getFeaturedTours, getMapTours } from "@/lib/queries";
+import { MAP_PLACES } from "@/lib/map/places";
+import { project, toursByPlace } from "@/lib/map/stops";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -48,6 +50,13 @@ const THREE = [
   { region: "SAHEL", key: "sahel", photo: "mahdiaBeach" },
   { region: "SUD", key: "sud", photo: "douzDunes" },
 ] as const;
+
+/** Where each region's name sits on the map (inside the land, away from the dots). */
+const REGION_LABEL_AT = {
+  NORD: project(35.85, 9.55),
+  SAHEL: project(34.85, 9.6),
+  SUD: project(32.55, 9.25),
+} as const;
 
 /** Fixed photos of the home page (each one used once on the page). */
 const MANIFESTO_PHOTO: PhotoKey = "tozeurScarves";
@@ -82,12 +91,13 @@ function WithAccent({ text }: { text: string }) {
 export default async function HomePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, c, regions, tours, experiences] = await Promise.all([
+  const [t, c, regions, tours, experiences, mapTours] = await Promise.all([
     getTranslations({ locale, namespace: "home" }),
     getTranslations({ locale, namespace: "common" }),
     getTranslations({ locale, namespace: "regions" }),
     getFeaturedTours(),
     getExperiences(),
+    getMapTours(),
   ]);
   // No photo twice on the page: the featured cards fall back on their gallery when
   // their cover already appears elsewhere (region panels, mosaic, experiences...).
@@ -106,6 +116,31 @@ export default async function HomePage({ params }: Props) {
   const hero = PHOTOS.sidiBouSaid;
   const cp = await getTranslations({ locale, namespace: "composer" });
   const [titleA, titleB] = splitTitle(t("heroTitle"));
+
+  // The map: each main place with the circuits that go through it (computed once, at build time).
+  const goesThrough = toursByPlace(MAP_PLACES, mapTours);
+  const tourById = new Map(mapTours.map((tour) => [tour.slug, { slug: tour.slug, title: tr(tour, "title", locale), days: c("days", { count: tour.durationDays }) }]));
+  const mapPoints = MAP_PLACES.map((p) => {
+    const name = pick(p.name, locale);
+    const list = goesThrough[p.id].map((slug) => tourById.get(slug)!);
+    return {
+      id: p.id,
+      name,
+      ...project(p.lat, p.lng),
+      region: p.region,
+      main: Boolean(p.main),
+      labelLeft: p.labelLeft,
+      aria: `${name} : ${list.length > 0 ? t("mapToursHere", { count: list.length }) : t("mapNoTour")}`,
+      tours: list,
+    };
+  });
+  const mapRegions = THREE.map(({ region, key }) => ({
+    region,
+    name: t(`${key}Name`),
+    href: `/circuits?region=${region}`,
+    label: t(`${key}Link`),
+    ...REGION_LABEL_AT[region],
+  }));
 
   return (
     <>
@@ -147,7 +182,12 @@ export default async function HomePage({ params }: Props) {
           </div>
           <div className="mt-14 md:mt-20">
             <ThreeTunisias
-              labels={{ season: t("threeSeason"), mapLabel: t("threeMapLabel") }}
+              labels={{ season: t("threeSeason") }}
+              map={{
+                points: mapPoints,
+                regions: mapRegions,
+                labels: { map: t("threeMapLabel"), hint: t("mapHint"), noTour: t("mapNoTour"), close: t("mapClose"), attribution: t("mapAttribution") },
+              }}
               panels={THREE.map(({ region, key, photo }) => ({
                 region,
                 name: t(`${key}Name`),

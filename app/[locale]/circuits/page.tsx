@@ -6,7 +6,7 @@ import { TourCatalogue, type CatalogueField, type CatalogueTour } from "@/compon
 import { Photo } from "@/components/ui/Photo";
 import { Price } from "@/components/ui/Price";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { REGIONS, THEMES } from "@/lib/constants";
+import { REGIONS, SEASONS, THEMES } from "@/lib/constants";
 import { tr } from "@/lib/localized";
 import { PHOTOS } from "@/lib/images";
 import { getCatalogueTours } from "@/lib/queries";
@@ -24,11 +24,12 @@ export default async function ToursPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const [t, c, regions, themes, all] = await Promise.all([
+  const [t, c, regions, themes, seasons, all] = await Promise.all([
     getTranslations({ locale, namespace: "tours" }),
     getTranslations({ locale, namespace: "common" }),
     getTranslations({ locale, namespace: "regions" }),
     getTranslations({ locale, namespace: "themes" }),
+    getTranslations({ locale, namespace: "seasons" }),
     getCatalogueTours(),
   ]);
 
@@ -37,6 +38,11 @@ export default async function ToursPage({ params }: Props) {
       name: "region",
       label: c("region"),
       options: [{ value: "", label: t("allRegions") }, ...REGIONS.map((r) => ({ value: r, label: regions(r) }))],
+    },
+    {
+      name: "season",
+      label: c("season"),
+      options: [{ value: "", label: t("allSeasons") }, ...SEASONS.map((se) => ({ value: se, label: seasons(se) }))],
     },
     {
       name: "duration",
@@ -80,6 +86,7 @@ export default async function ToursPage({ params }: Props) {
     id: tour.id,
     region: tour.region,
     theme: tour.theme,
+    seasons: tour.seasons,
     durationDays: tour.durationDays,
     priceEur: tour.priceEur,
     featured: tour.featured,

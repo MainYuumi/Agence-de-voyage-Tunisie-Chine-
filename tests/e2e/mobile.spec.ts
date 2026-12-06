@@ -28,9 +28,9 @@ async function overflow(page: Page, width = 375) {
   }, width);
 }
 
-async function expectFits(page: Page, label: string) {
-  const o = await overflow(page);
-  expect(o, `${label} déborde à 375 px`).toMatchObject({ scrollWidth: 375, innerWidth: 375, wide: [] });
+async function expectFits(page: Page, label: string, width = 375) {
+  const o = await overflow(page, width);
+  expect(o, `${label} déborde à ${width} px`).toMatchObject({ scrollWidth: width, innerWidth: width, wide: [] });
 }
 
 test("aucune page publique ne déborde à 375 px, dans les trois langues", async ({ page }) => {
@@ -47,6 +47,19 @@ test("aucune page publique ne déborde à 375 px, dans les trois langues", async
   }
 });
 
+test("chaque fiche circuit et le catalogue filtré tiennent dans l'écran à 375 px", async ({ page }) => {
+  const tours = await db.tour.findMany({ where: { published: true }, select: { slug: true } });
+  for (const prefix of ["", "/fr", "/en"]) {
+    for (const { slug } of tours) {
+      await page.goto(`${prefix}/circuits/${slug}`, { waitUntil: "load" });
+      await expectFits(page, `${prefix}/circuits/${slug}`);
+    }
+    await page.goto(`${prefix}/circuits?season=snow`, { waitUntil: "load" });
+    await page.waitForTimeout(250);
+    await expectFits(page, `${prefix}/circuits?season=snow`);
+  }
+});
+
 test("composeur : l'itinéraire, la carte, la frise des jours et le prix tiennent dans l'écran", async ({ page }) => {
   await page.goto("/fr/composer", { waitUntil: "load" });
   await page.getByLabel("Décrivez le voyage dont vous rêvez").fill("8 jours calmes dans le désert, en octobre");
@@ -58,4 +71,17 @@ test("composeur : l'itinéraire, la carte, la frise des jours et le prix tiennen
   const strip = await page.locator('ol[aria-label="Votre itinéraire"]').evaluate((el) => ({ client: el.clientWidth, scroll: el.scrollWidth }));
   expect(strip.client).toBeLessThanOrEqual(375);
   expect(strip.scroll).toBeGreaterThan(strip.client);
+});
+
+test("360 px : accueil (carte), catalogue et fiches de chaque région, dans les trois langues", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  const slugs = ["chaambi-thala-sbeitla-neige", "kroumirie-forets-et-neige"];
+  for (const prefix of ["", "/fr", "/en"]) {
+    for (const path of ["", "/circuits", "/circuits?season=snow", "/circuits?region=SAHEL", ...slugs.map((s) => `/circuits/${s}`)]) {
+      const url = `${prefix}${path}` || "/";
+      await page.goto(url, { waitUntil: "load" });
+      await page.waitForTimeout(250);
+      await expectFits(page, url, 360);
+    }
+  }
 });

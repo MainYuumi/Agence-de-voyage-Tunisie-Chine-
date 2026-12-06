@@ -31,7 +31,7 @@ const RAW: Docs = {
           h: "Propriété intellectuelle",
           p: [
             "Les textes et la mise en page sont la propriété de l’éditeur. Les photographies proviennent d’Unsplash (licence Unsplash) et de Wikimedia Commons (CC BY, CC BY-SA ou CC0, licence indiquée). Le nom de chaque photographe figure sous l’image.",
-            "Les fonds de carte sont fournis par OpenStreetMap et ses contributeurs (licence ODbL).",
+            "Les fonds de carte sont fournis par OpenStreetMap et ses contributeurs (licence ODbL). Les contours de la carte de la Tunisie viennent de geoBoundaries (données OpenStreetMap, licence ODbL), les coordonnées des lieux de Wikidata (CC0).",
             "Les fleurs de jasmin et les machmoums décoratifs sont des photographies de Wikimedia Commons, détourées et retouchées : Habib M’henni, Sami Mlouhi, David J. Stang et Sneha Jayaraman (CC BY-SA 3.0 / 4.0), B. Traeger, Forest et Kim Starr (CC BY 3.0). Ces images dérivées sont diffusées sous les mêmes licences.",
           ],
         },
@@ -42,7 +42,7 @@ const RAW: Docs = {
       sections: [
         { h: "网站发布者", p: ["{{name}}，旅行社。[[总部：{{address}}。]][[电话：{{phone}}。]][[邮箱：{{email}}。]]", "[[国家企业登记册（RNE）：{{rne}}。]][[税务识别号：{{matriculeFiscal}}。]][[旅行社执照（ONTT）：{{licenceOntt}}。]]", "发布负责人：雅斯敏·达乌。"] },
         { h: "托管", p: ["本网站由 Vercel Inc.（美国，vercel.com）托管，数据存储于 Neon, Inc.（neon.tech），位于美国俄亥俄州（US East 2 区域）。"] },
-        { h: "知识产权", p: ["文字与版式归发布者所有。图片来自 Unsplash（Unsplash 许可）和维基共享资源（CC BY、CC BY-SA 或 CC0，并注明许可）。每张图片下方注明摄影师。", "地图底图由 OpenStreetMap 及其贡献者提供（ODbL 许可）。", "装饰用的茉莉花与茉莉花束（machmoum）图片来自维基共享资源，经抠图与修饰：Habib M’henni、Sami Mlouhi、David J. Stang、Sneha Jayaraman（CC BY-SA 3.0 / 4.0），B. Traeger、Forest 与 Kim Starr（CC BY 3.0）。衍生图片按相同许可发布。"] },
+        { h: "知识产权", p: ["文字与版式归发布者所有。图片来自 Unsplash（Unsplash 许可）和维基共享资源（CC BY、CC BY-SA 或 CC0，并注明许可）。每张图片下方注明摄影师。", "地图底图由 OpenStreetMap 及其贡献者提供（ODbL 许可）。突尼斯地图的轮廓来自 geoBoundaries（OpenStreetMap 数据，ODbL 许可），地点坐标来自 Wikidata（CC0）。", "装饰用的茉莉花与茉莉花束（machmoum）图片来自维基共享资源，经抠图与修饰：Habib M’henni、Sami Mlouhi、David J. Stang、Sneha Jayaraman（CC BY-SA 3.0 / 4.0），B. Traeger、Forest 与 Kim Starr（CC BY 3.0）。衍生图片按相同许可发布。"] },
       ],
     },
     en: {
@@ -50,7 +50,7 @@ const RAW: Docs = {
       sections: [
         { h: "Publisher", p: ["{{name}}, travel agency. [[ Registered office: {{address}}.]][[ Telephone: {{phone}}.]][[ Email: {{email}}.]]", "[[National Business Register (RNE): {{rne}}. ]][[Tax identification number: {{matriculeFiscal}}. ]][[Travel agency licence (ONTT): {{licenceOntt}}.]]", "Publication director: Yasmine Dhaou."] },
         { h: "Hosting", p: ["The site is hosted by Vercel Inc., United States (vercel.com). Data is stored with Neon, Inc. (neon.tech), in the United States (US East 2 region, Ohio)."] },
-        { h: "Intellectual property", p: ["Texts and layout belong to the publisher. Photographs come from Unsplash (Unsplash License) and Wikimedia Commons (CC BY, CC BY-SA or CC0, licence stated). Each photographer is credited under the image.", "Map tiles are provided by OpenStreetMap and its contributors (ODbL licence).", "The decorative jasmine flowers and machmoums are Wikimedia Commons photographs, cut out and retouched: Habib M’henni, Sami Mlouhi, David J. Stang and Sneha Jayaraman (CC BY-SA 3.0 / 4.0), B. Traeger, Forest and Kim Starr (CC BY 3.0). These derived images are shared under the same licences."] },
+        { h: "Intellectual property", p: ["Texts and layout belong to the publisher. Photographs come from Unsplash (Unsplash License) and Wikimedia Commons (CC BY, CC BY-SA or CC0, licence stated). Each photographer is credited under the image.", "Map tiles are provided by OpenStreetMap and its contributors (ODbL licence). The outlines of the map of Tunisia come from geoBoundaries (OpenStreetMap data, ODbL licence) and the coordinates of places from Wikidata (CC0).", "The decorative jasmine flowers and machmoums are Wikimedia Commons photographs, cut out and retouched: Habib M’henni, Sami Mlouhi, David J. Stang and Sneha Jayaraman (CC BY-SA 3.0 / 4.0), B. Traeger, Forest and Kim Starr (CC BY 3.0). These derived images are shared under the same licences."] },
       ],
     },
   },

@@ -141,6 +141,8 @@ model Tour {
   whyLoveFr           String
   whyLoveEn           String
   region              String // NORD | SAHEL | SUD | TROIS (the grand tour across all three)
+  /// Best times of year, comma-separated: snow | spring | summer | autumn | winter | desert (lib/constants.ts SEASONS).
+  seasons             String      @default("")
   theme               String // ksour | desert | oasis | heritage | island | forest | coast | grand
   durationDays        Int
   priceEur            Int // per traveller, shared room
@@ -176,9 +178,41 @@ model TourDay {
   place         String
   lat           Float
   lng           Float
-  tour          Tour   @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  /// Recommended address for the night of this stage (only real, verified places: docs/hebergements.md).
+  lodgingId     String?
+  tour          Tour     @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  lodging       Lodging? @relation(fields: [lodgingId], references: [id], onDelete: SetNull)
 
   @@index([tourId])
+  @@index([lodgingId])
+}
+
+/// A guesthouse or charm hotel we recommend for a night. No price, no review: name, place, official site and a short text.
+model Lodging {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  name          String
+  city          String
+  /// Macro-region: NORD | SAHEL | SUD.
+  region        String
+  /// GUESTHOUSE (maison d'hôtes) | CHARM_HOTEL (hôtel de charme).
+  kind          String    @default("GUESTHOUSE")
+  /// Official site when it exists (https only), otherwise null.
+  website       String?
+  /// Page that proves the place exists (official site or a recognised publication), kept in docs/hebergements.md too.
+  sourceUrl     String
+  lat           Float
+  lng           Float
+  descriptionZh String
+  descriptionFr String
+  descriptionEn String
+  published     Boolean   @default(true)
+  sortOrder     Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  days          TourDay[]
+
+  @@index([published, sortOrder])
 }
 
 model TourImage {

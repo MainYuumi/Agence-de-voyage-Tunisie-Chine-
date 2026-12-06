@@ -55,6 +55,15 @@ Commandes à garder fonctionnelles : `npm run dev`, `npm run build`, `npx prisma
 `npm run admin:create`, `npm run lint`, `npm run typecheck`, `npm run db:up`, `npm run db:down`, `npm run db:migrate`,
 `npm run db:deploy`, `npm run db:test:reset`, `npm run test:unit`, `npm run build:e2e`, `npm run test:e2e`.
 
+## Offre : toute la Tunisie (21 circuits en base, 20 publiés)
+- Régions `NORD | SAHEL | SUD | TROIS`, plus `Tour.seasons` (virgules : `snow, spring, summer, autumn, winter, desert`, `SEASONS` dans `lib/constants.ts`) : filtre région + saison de `/circuits` (`lib/tour-filters.ts`). Carte : NORD = Grand Tunis, Cap Bon, Bizerte, Nord-Ouest, Dorsale, Kasserine ; SAHEL = Kairouan, Sidi Bouzid, Sousse, Monastir, Mahdia, Sfax ; SUD = le reste.
+- Circuits : `prisma/seed-data/tours.ts` (type `TourSeed`, `retired`), `tours-nord-sahel.ts`, `tours-nord-ouest.ts`, `tours-sahel-sud.ts`. Prix avec des 8, jamais de 4. Tout circuit « neige » écrit « neige certains hivers, non garantie » (3 langues, test `seed-tours`). `tunisie-romaine-et-kairouan` est dépublié (doublon), pas supprimé (réservation de test).
+- Seed idempotent : `db:seed:prod` crée l'absent, complète `sortOrder` / `seasons` / `lodgingId` vides, dépublie les circuits `retired` ; `--refresh=slug,slug` réécrit ceux-là ; `--overwrite` tout.
+- `Lodging` + `TourDay.lodgingId` : uniquement des maisons d'hôtes réelles vérifiées en ligne, une source chacune dans `docs/hebergements.md`, jamais de prix, d'avis ni de photo d'établissement, jamais le mot « partenaires » (« nos adresses recommandées »). Une région sans adresse vérifiée n'en a pas.
+- Carte (`components/map/TunisiaMap.tsx`, `lib/map/`) : contours générés par `python scripts/geo/build-map.py` (geoBoundaries ADM1, ODbL) dans `tunisia-shapes.generated.ts` (ne pas éditer à la main) ; lieux dans `places.ts` (Wikidata P625), liaison lieu-circuit par `toursByPlace` (rayon). Points au clavier (`role=button`), régions = liens. Tout nouveau lieu : coordonnées vérifiées, test `tests/unit/map.test.ts`.
+- Photos des nouveaux lieux : `lib/images.ts` + `docs/credits.md`, une photo = un propriétaire.
+- Anciens débordements : tout texte long sans espace (hashtag du bloc Xiaohongshu) prend `[overflow-wrap:anywhere]`. Tests de largeur : 375 px (toutes les fiches) et 360 px.
+
 ## Pages publiques statiques (performance)
 - Le layout `[locale]` n'est plus `force-dynamic` : accueil, circuits (+ fiches), expériences, journal (+ articles), à propos, FAQ, contact, sur-mesure,
   pages légales sont construites au build (`generateStaticParams` : langues, slugs publiés) et mises en cache. `revalidateSite()` (`revalidatePath("/", "layout")`)

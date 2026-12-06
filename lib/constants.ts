@@ -44,6 +44,13 @@ export type TourRegion = (typeof TOUR_REGIONS)[number];
 /** Region names in the (French-only) back office. */
 export const REGION_FR: Record<string, string> = { NORD: "Le Nord", SAHEL: "Le Sahel", SUD: "Le Sud", TROIS: "Les trois Tunisie" };
 
+/**
+ * Best times of year, for the catalogue filter. `snow` = winters when snow may settle on the mountains (never guaranteed);
+ * `desert` = the dunes in the mild months (October to April); the others are the usual four seasons.
+ */
+export const SEASONS = ["snow", "spring", "summer", "autumn", "winter", "desert"] as const;
+export type Season = (typeof SEASONS)[number];
+
 export const THEMES = ["ksour", "desert", "oasis", "heritage", "island", "forest", "coast", "grand"] as const;
 export type Theme = (typeof THEMES)[number];
 

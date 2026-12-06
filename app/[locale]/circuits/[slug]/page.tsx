@@ -61,6 +61,11 @@ export default async function TourPage({ params }: Props) {
   const heroPhoto = resolvePhoto(tour.heroImage);
   const heroAlt = heroPhoto ? pick(heroPhoto.alt, locale) : tour.heroAlt || title;
   const whyLove = splitLines(tr(tour, "whyLove", locale));
+  // Recommended addresses of this journey: each one once, with the days it is used.
+  const lodgings = [...new Map(tour.days.filter((d) => d.lodging && d.lodging.published).map((d) => [d.lodging!.id, d.lodging!])).values()].map((l) => ({
+    ...l,
+    nights: tour.days.filter((d) => d.lodgingId === l.id).map((d) => d.dayNumber),
+  }));
   // The gallery skips the cover photo and the one used in the vertical card.
   const coverSrc = photoSrc(tour.heroImage);
   // The vertical card never repeats the cover photo.
@@ -176,7 +181,7 @@ export default async function TourPage({ params }: Props) {
                       </li>
                     ))}
                   </ol>
-                  <p className="mt-auto pt-6 text-xs text-muted">
+                  <p className="mt-auto break-words pt-6 text-xs text-muted [overflow-wrap:anywhere]">
                     #{title.replace(/\s+/g, "")} #Tunisia #JasminSecret
                   </p>
                 </div>
@@ -296,6 +301,38 @@ export default async function TourPage({ params }: Props) {
               })}
             </ul>
             <p className="mt-6 text-sm text-muted">{t("singleSupplement", { amount: formatEur(tour.singleSupplementEur, locale) })}</p>
+
+            {lodgings.length > 0 ? (
+              <div className="mt-14">
+                <h3 className="font-serif text-2xl">{t("whereToSleep")}</h3>
+                <ul className="mt-6 border-t border-rule">
+                  {lodgings.map((l) => (
+                    <li key={l.id} className="grid gap-2 border-b border-rule py-5 sm:grid-cols-[12rem_1fr] sm:gap-6">
+                      <div>
+                        <p className="font-serif text-xl">{l.name}</p>
+                        <p className="caption mt-1">
+                          {l.city} · {t(l.kind === "CHARM_HOTEL" ? "kindCharmHotel" : "kindGuesthouse")}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-muted">{pick({ zh: l.descriptionZh, fr: l.descriptionFr, en: l.descriptionEn }, locale)}</p>
+                        <p className="mt-2 text-sm">
+                          {t("lodgingNights", { days: l.nights.join(", ") })}
+                          {l.website ? (
+                            <>
+                              {" · "}
+                              <a href={l.website} target="_blank" rel="noopener noreferrer" className="link-line">
+                                {t("officialSite")}
+                              </a>
+                            </>
+                          ) : null}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </section>
         </div>
 

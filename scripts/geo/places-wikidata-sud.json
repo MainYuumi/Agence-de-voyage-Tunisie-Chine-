@@ -1,0 +1,332 @@
+{
+ "mides": {
+  "name": "Midès",
+  "area": "SUD_OUEST",
+  "candidates": [
+   {
+    "id": "Q3312748",
+    "label": "Midès",
+    "desc": "village tunisien",
+    "lat": 34.38333,
+    "lng": 7.88333
+   }
+  ]
+ },
+ "chott-el-jerid": {
+  "name": "Chott el-Jérid",
+  "area": "SUD_OUEST",
+  "candidates": [
+   {
+    "id": "Q849143",
+    "label": "Chott el-Jérid",
+    "desc": "chott en Tunisie",
+    "lat": 33.7,
+    "lng": 8.43333
+   }
+  ]
+ },
+ "douz": {
+  "name": "Douz",
+  "area": "SUD_OUEST",
+  "candidates": [
+   {
+    "id": "Q1009268",
+    "label": "Douz",
+    "desc": "ville tunisienne",
+    "lat": 33.45722,
+    "lng": 9.025
+   }
+  ]
+ },
+ "ksar-ghilane": {
+  "name": "Ksar Ghilane",
+  "area": "SUD_OUEST",
+  "candidates": [
+   {
+    "id": "Q60023862",
+    "label": "Ksar Ghilane",
+    "desc": "oasis en Tunisie",
+    "lat": 32.97998,
+    "lng": 9.63574
+   },
+   {
+    "id": "Q14612528",
+    "label": "Tisavar",
+    "desc": "fortin romain en Tunisie",
+    "lat": 33.0086,
+    "lng": 9.61622
+   },
+   {
+    "id": "Q104524248",
+    "label": "Ksar Ghilane 002",
+    "desc": "meteorite",
+    "lat": 32.80611,
+    "lng": 9.83278
+   },
+   {
+    "id": "Q38370405",
+    "label": "Ksar Ghilane 010",
+    "desc": "meteorite",
+    "lat": 32.806,
+    "lng": 9.833
+   }
+  ]
+ },
+ "gabes": {
+  "name": "Gabès",
+  "area": "SUD_EST",
+  "candidates": [
+   {
+    "id": "Q215661",
+    "label": "Gabès",
+    "desc": "ville tunisienne",
+    "lat": 33.88139,
+    "lng": 10.09833
+   },
+   {
+    "id": "Q242263",
+    "label": "Gabès",
+    "desc": "gouvernorat de Tunisie",
+    "lat": 33.88333,
+    "lng": 10.11667
+   }
+  ]
+ },
+ "matmata": {
+  "name": "Matmata",
+  "area": "SUD_EST",
+  "candidates": [
+   {
+    "id": "Q338512",
+    "label": "Matmata",
+    "desc": "ville tunisienne",
+    "lat": 33.54264,
+    "lng": 9.96681
+   },
+   {
+    "id": "Q3299183",
+    "label": "délégation de Matmata",
+    "desc": "délégation tunisienne",
+    "lat": 33.66601,
+    "lng": 9.88517
+   },
+   {
+    "id": "Q123182850",
+    "label": "synagogue de Matmata",
+    "desc": "synagogue tunisienne, située à Matmata",
+    "lat": 33.54921,
+    "lng": 9.95544
+   }
+  ]
+ },
+ "toujane": {
+  "name": "Toujane",
+  "area": "SUD_EST",
+  "candidates": [
+   {
+    "id": "Q3108075",
+    "label": "Toujane",
+    "desc": "village tunisien",
+    "lat": 33.46667,
+    "lng": 10.13333
+   }
+  ]
+ },
+ "medenine": {
+  "name": "Médenine",
+  "area": "SUD_EST",
+  "candidates": [
+   {
+    "id": "Q327087",
+    "label": "Médenine",
+    "desc": "gouvernorat de Tunisie",
+    "lat": 33.35472,
+    "lng": 10.50528
+   },
+   {
+    "id": "Q846653",
+    "label": "Médenine",
+    "desc": "ville tunisienne",
+    "lat": 33.35472,
+    "lng": 10.50528
+   },
+   {
+    "id": "Q3332488",
+    "label": "délégation de Médenine Nord",
+    "desc": "délégation tunisienne",
+    "lat": 33.36081,
+    "lng": 10.46843
+   },
+   {
+    "id": "Q49099860",
+    "label": "délégation de Médenine",
+    "desc": "délégation tunisienne",
+    "lat": 33.38605,
+    "lng": 10.64496
+   },
+   {
+    "id": "Q15252636",
+    "label": "aérodrome de Médenine",
+    "desc": "aérodrome en Tunisie",
+    "lat": 33.34985,
+    "lng": 10.44242
+   }
+  ]
+ },
+ "tataouine": {
+  "name": "Tataouine",
+  "area": "SUD_EST",
+  "candidates": [
+   {
+    "id": "Q817149",
+    "label": "Tataouine",
+    "desc": "ville tunisienne",
+    "lat": 32.93333,
+    "lng": 10.45
+   },
+   {
+    "id": "Q327045",
+    "label": "Tataouine",
+    "desc": "gouvernorat de Tunisie",
+    "lat": 32.92556,
+    "lng": 10.44417
+   },
+   {
+    "id": "Q3516011",
+    "label": "délégation de Tataouine Sud",
+    "desc": "délégation tunisienne",
+    "lat": 32.78766,
+    "lng": 10.18933
+   }
+  ]
+ },
+ "chenini": {
+  "name": "Chenini",
+  "area": "SUD_EST",
+  "candidates": [
+   {
+    "id": "Q2317502",
+    "label": "Chenini",
+    "desc": "village tunisien",
+    "lat": 32.91167,
+    "lng": 10.26194
+   },
+   {
+    "id": "Q2053798",
+    "label": "Chenini Nahal",
+    "desc": "ville tunisienne",
+    "lat": 33.9,
+    "lng": 10.08
+   },
+   {
+    "id": "Q5091401",
+    "label": "Formation de Chenini",
+    "desc": "formation géologique en Tunisie",
+    "lat": 33.2,
+    "lng": 10.3
+   }
+  ]
+ },
+ "ksar-ouled-soltane": {
+  "name": "Ksar Ouled Soltane",
+  "area": "SUD_EST",
+  "candidates": [
+   {
+    "id": "Q2670896",
+    "label": "Ksar Ouled Soltane",
+    "desc": "ksar en Tunisie",
+    "lat": 32.78853,
+    "lng": 10.51457
+   }
+  ]
+ },
+ "djerba": {
+  "name": "Djerba",
+  "area": "SUD_EST",
+  "candidates": [
+   {
+    "id": "Q188938",
+    "label": "Djerba",
+    "desc": "île tunisienne",
+    "lat": 33.7837,
+    "lng": 10.8833
+   },
+   {
+    "id": "Q1425537",
+    "label": "aéroport international de Djerba-Zarzis",
+    "desc": "aéroport desservant Djerba, Tunisie",
+    "lat": 33.875,
+    "lng": 10.77528
+   },
+   {
+    "id": "Q3032895",
+    "label": "délégation de Djerba - Ajim",
+    "desc": "délégation tunisienne",
+    "lat": 33.76593,
+    "lng": 10.82375
+   },
+   {
+    "id": "Q18785534",
+    "label": "Djerbahood",
+    "desc": "art de rue en Tunisie",
+    "lat": 33.8231,
+    "lng": 10.854
+   },
+   {
+    "id": "Q47069667",
+    "label": "musée du patrimoine traditionnel de Djerba",
+    "desc": "musée de Djerba, Tunisie",
+    "lat": 33.87979,
+    "lng": 10.86257
+   },
+   {
+    "id": "Q3110157",
+    "label": "golf Djerba Club",
+    "desc": "terrain de golf en Tunisie",
+    "lat": 33.82628,
+    "lng": 11.01123
+   }
+  ]
+ },
+ "zarzis": {
+  "name": "Zarzis",
+  "area": "SUD_EST",
+  "candidates": [
+   {
+    "id": "Q148142",
+    "label": "Zarzis",
+    "desc": "ville tunisienne",
+    "lat": 33.5,
+    "lng": 11.11667
+   },
+   {
+    "id": "Q1425537",
+    "label": "aéroport international de Djerba-Zarzis",
+    "desc": "aéroport desservant Djerba, Tunisie",
+    "lat": 33.875,
+    "lng": 10.77528
+   },
+   {
+    "id": "Q3329761",
+    "label": "musée de Zarzis",
+    "desc": "musée de Zarzis, Tunisie",
+    "lat": 33.50377,
+    "lng": 11.11532
+   },
+   {
+    "id": "Q123989776",
+    "label": "Zarzis Nord",
+    "desc": "municipalité de Tunisie",
+    "lat": 33.58501,
+    "lng": 11.02559
+   },
+   {
+    "id": "Q2730940",
+    "label": "synagogue de Zarzis",
+    "desc": "synagogue tunisienne, située à Zarzis",
+    "lat": 33.50916,
+    "lng": 11.10657
+   }
+  ]
+ }
+}

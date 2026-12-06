@@ -1,0 +1,11 @@
+[
+["tunis-medina","Médina de Tunis","GRAND_TUNIS"],["carthage","Carthage","GRAND_TUNIS"],["sidi-bou-said","Sidi Bou Saïd","GRAND_TUNIS"],["bardo","Musée national du Bardo","GRAND_TUNIS"],
+["hammamet","Hammamet","CAP_BON"],["nabeul","Nabeul","CAP_BON"],["kelibia","Kélibia","CAP_BON"],["el-haouaria","El Haouaria","CAP_BON"],["kerkouane","Kerkouane","CAP_BON"],
+["bizerte","Bizerte","NORD"],["ghar-el-melh","Ghar El Melh","NORD"],["ichkeul","Parc national de l'Ichkeul","NORD"],
+["tabarka","Tabarka","NORD_OUEST"],["ain-draham","Aïn Draham","NORD_OUEST"],["beja","Béja","NORD_OUEST"],["dougga","Dougga","NORD_OUEST"],["testour","Testour","NORD_OUEST"],["bulla-regia","Bulla Regia","NORD_OUEST"],["chemtou","Chemtou","NORD_OUEST"],["le-kef","Le Kef","NORD_OUEST"],["table-de-jugurtha","Table de Jugurtha","NORD_OUEST"],
+["zaghouan","Zaghouan","DORSALE"],["temple-des-eaux","Temple des Eaux de Zaghouan","DORSALE"],["makthar","Makthar","DORSALE"],["sbeitla","Sbeïtla","DORSALE"],["kasserine","Kasserine","DORSALE"],["chaambi","Djebel Chaambi","DORSALE"],["thala","Thala","DORSALE"],
+["sousse","Sousse","SAHEL"],["monastir","Monastir","SAHEL"],["mahdia","Mahdia","SAHEL"],["el-jem","El Jem","SAHEL"],["kairouan","Kairouan","SAHEL"],
+["sfax","Sfax","SFAX"],["kerkennah","Îles Kerkennah","SFAX"],
+["gafsa","Gafsa","SUD_OUEST"],["tozeur","Tozeur","SUD_OUEST"],["nefta","Nefta","SUD_OUEST"],["chebika","Chebika","SUD_OUEST"],["tamerza","Tamerza","SUD_OUEST"],["mides","Midès","SUD_OUEST"],["chott-el-jerid","Chott el-Jérid","SUD_OUEST"],["douz","Douz","SUD_OUEST"],["ksar-ghilane","Ksar Ghilane","SUD_OUEST"],
+["gabes","Gabès","SUD_EST"],["matmata","Matmata","SUD_EST"],["toujane","Toujane","SUD_EST"],["medenine","Médenine","SUD_EST"],["tataouine","Tataouine","SUD_EST"],["chenini","Chenini","SUD_EST"],["ksar-ouled-soltane","Ksar Ouled Soltane","SUD_EST"],["djerba","Djerba","SUD_EST"],["zarzis","Zarzis","SUD_EST"]
+]

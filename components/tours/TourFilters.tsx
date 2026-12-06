@@ -33,7 +33,7 @@ export function TourFilters({
   const hasFilters = fields.some((f) => f.name !== "sort" && f.value);
 
   return (
-    <form ref={formRef} method="get" aria-label={labels.filters} className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-5">
+    <form ref={formRef} method="get" aria-label={labels.filters} className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
       {fields.map((f) => (
         <div key={f.name}>
           <label htmlFor={`filter-${f.name}`} className="field-label">
@@ -48,7 +48,7 @@ export function TourFilters({
           </select>
         </div>
       ))}
-      <div className="flex items-end gap-4 sm:col-span-2 lg:col-span-5">
+      <div className="flex items-end gap-4 sm:col-span-2 lg:col-span-3 xl:col-span-6">
         <noscript>
           <button type="submit" className="btn btn-outline btn-sm">
             {labels.apply}

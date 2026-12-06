@@ -1,8 +1,9 @@
-import { REGIONS, THEMES } from "./constants";
+import { REGIONS, SEASONS, THEMES } from "./constants";
 
 export type TourFilterValues = {
   region?: string;
   theme?: string;
+  season?: string; // one of SEASONS
   duration?: string; // short | medium | long
   budget?: string; // low | mid | high
   sort?: string; // featured | price-asc | price-desc | duration
@@ -12,6 +13,8 @@ export type TourFilterValues = {
 export type TourFacts = {
   region: string;
   theme: string;
+  /** Comma-separated SEASONS (empty = no indication). */
+  seasons?: string;
   durationDays: number;
   priceEur: number;
   featured: boolean;
@@ -31,6 +34,7 @@ export function parseTourFilters(params: URLSearchParams): TourFilterValues {
   return {
     region: one("region", REGIONS),
     theme: one("theme", THEMES),
+    season: one("season", SEASONS),
     duration: one("duration", DURATIONS),
     budget: one("budget", BUDGETS),
     sort: one("sort", SORTS),
@@ -41,6 +45,7 @@ function matches(t: TourFacts, f: TourFilterValues): boolean {
   // A region also lists the grand tour that crosses all three.
   if (f.region && t.region !== f.region && t.region !== "TROIS") return false;
   if (f.theme && t.theme !== f.theme) return false;
+  if (f.season && !(t.seasons ?? "").split(",").includes(f.season)) return false;
   if (f.duration === "short" && t.durationDays > 6) return false;
   if (f.duration === "medium" && (t.durationDays < 7 || t.durationDays > 8)) return false;
   if (f.duration === "long" && t.durationDays < 9) return false;

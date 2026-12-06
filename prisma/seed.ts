@@ -10,7 +10,7 @@ import { seedDemo } from "./seed-demo";
  *   with contents, test accounts and bookings (prisma/seed-demo.ts);
  * - otherwise, or with --production (`npm run db:seed:prod`): contents only (circuits,
  *   experiences, articles), added when missing, no account, no booking, nothing deleted.
- *   `--overwrite` also rewrites the existing contents from the seed files.
+ *   `--overwrite` also rewrites the existing contents from the seed files; `--refresh=slug,slug` only those circuits.
  * The first administrator is created by `npm run admin:create`.
  */
 
@@ -22,7 +22,8 @@ const prisma = new PrismaClient();
 async function main() {
   if (production) {
     console.log("Seed de production : contenus seulement (aucun compte, aucune réservation).");
-    await seedAllContent(prisma, { overwrite: args.has("--overwrite") });
+    const refresh = process.argv.find((a) => a.startsWith("--refresh="))?.slice(10).split(",").filter(Boolean);
+    await seedAllContent(prisma, { overwrite: args.has("--overwrite"), refresh });
   } else {
     console.log("Seed de test (DEMO_MODE=true) : la base est vidée puis recréée.");
     await seedDemo(prisma);

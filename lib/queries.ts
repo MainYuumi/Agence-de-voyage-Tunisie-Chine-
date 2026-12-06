@@ -8,6 +8,7 @@ const TOUR_CARD = {
   slug: true,
   region: true,
   theme: true,
+  seasons: true,
   durationDays: true,
   priceEur: true,
   featured: true,
@@ -37,6 +38,15 @@ export function getCatalogueTours() {
   return prisma.tour.findMany({ where: { published: true }, orderBy: [{ featured: "desc" }, { sortOrder: "asc" }], select: TOUR_CARD });
 }
 
+/** Published tours with their stages' coordinates and titles: which circuits go through each place of the map. */
+export function getMapTours() {
+  return prisma.tour.findMany({
+    where: { published: true },
+    orderBy: [{ featured: "desc" }, { sortOrder: "asc" }],
+    select: { slug: true, titleZh: true, titleFr: true, titleEn: true, durationDays: true, days: { select: { lat: true, lng: true } } },
+  });
+}
+
 export async function getPublishedTourSlugs() {
   return (await prisma.tour.findMany({ where: { published: true }, select: { slug: true } })).map((t) => t.slug);
 }
@@ -50,7 +60,7 @@ export const getTourBySlug = cache((slug: string) =>
   prisma.tour.findFirst({
     where: { slug, published: true },
     include: {
-      days: { orderBy: { dayNumber: "asc" } },
+      days: { orderBy: { dayNumber: "asc" }, include: { lodging: true } },
       images: { orderBy: { sortOrder: "asc" } },
     },
   }),

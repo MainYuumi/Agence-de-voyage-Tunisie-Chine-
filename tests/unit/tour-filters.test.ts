@@ -30,6 +30,22 @@ describe("filterTours", () => {
     expect(ids(filterTours(catalogue, { region: "SUD" }))).toEqual(["sud", "trois"]);
   });
 
+  it("filters by season (a tour lists the seasons it suits, comma-separated)", () => {
+    const seasonal = [
+      tour("kef", { region: "NORD", seasons: "snow,winter,spring", sortOrder: 1 }),
+      tour("coast", { region: "SAHEL", seasons: "spring,summer,autumn", sortOrder: 2 }),
+      tour("dunes", { region: "SUD", seasons: "autumn,winter,spring,desert", sortOrder: 3 }),
+      tour("untagged", { sortOrder: 4 }),
+    ];
+    expect(ids(filterTours(seasonal, { season: "snow" }))).toEqual(["kef"]);
+    expect(ids(filterTours(seasonal, { season: "summer" }))).toEqual(["coast"]);
+    expect(ids(filterTours(seasonal, { season: "desert" }))).toEqual(["dunes"]);
+    expect(ids(filterTours(seasonal, { season: "spring" }))).toEqual(["kef", "coast", "dunes"]);
+    // Region and season combine; "winter" does not match "snow" nor the reverse.
+    expect(ids(filterTours(seasonal, { region: "SUD", season: "winter" }))).toEqual(["dunes"]);
+    expect(ids(filterTours(seasonal, { season: "winter" }))).toEqual(["kef", "dunes"]);
+  });
+
   it("duration and budget bands", () => {
     expect(ids(filterTours(catalogue, { duration: "short" }))).toEqual(["nord"]);
     expect(ids(filterTours(catalogue, { duration: "medium" }))).toEqual(["sahel"]);
@@ -54,7 +70,8 @@ describe("filterTours", () => {
 
 describe("parseTourFilters", () => {
   it("keeps known values and drops the rest", () => {
-    const f = parseTourFilters(new URLSearchParams("region=SUD&theme=nope&duration=long&budget=x&sort=price-asc"));
-    expect(f).toEqual({ region: "SUD", theme: undefined, duration: "long", budget: undefined, sort: "price-asc" });
+    const f = parseTourFilters(new URLSearchParams("region=SUD&theme=nope&season=snow&duration=long&budget=x&sort=price-asc"));
+    expect(f).toEqual({ region: "SUD", theme: undefined, season: "snow", duration: "long", budget: undefined, sort: "price-asc" });
+    expect(parseTourFilters(new URLSearchParams("season=monsoon")).season).toBeUndefined();
   });
 });

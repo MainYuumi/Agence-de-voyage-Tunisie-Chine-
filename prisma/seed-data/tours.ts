@@ -1,7 +1,15 @@
 import type { PhotoKey } from "../../lib/images";
 
 type L3 = { zh: string; fr: string; en: string };
-type Day = { place: string; lat: number; lng: number; title: L3; text: L3 };
+type Day = {
+  place: string;
+  lat: number;
+  lng: number;
+  title: L3;
+  text: L3;
+  /** Slug of a recommended address (prisma/seed-data/lodgings.ts) for this night. */
+  lodging?: string;
+};
 
 export type TourSeed = {
   slug: string;
@@ -14,6 +22,10 @@ export type TourSeed = {
   whyLove: L3;
   region: string; // NORD | SAHEL | SUD | TROIS (crosses all three)
   theme: string;
+  /** Best times of year, comma-separated (SEASONS in lib/constants.ts). */
+  seasons: string;
+  /** Withdrawn from sale: kept in the database (bookings point at it) but unpublished. */
+  retired?: boolean;
   durationDays: number;
   priceEur: number;
   singleSupplementEur: number;
@@ -63,6 +75,7 @@ export const TOURS: TourSeed[] = [
     },
     region: "SUD",
     theme: "ksour",
+    seasons: "autumn,winter,spring,desert",
     durationDays: 8,
     priceEur: 5880,
     singleSupplementEur: 880,
@@ -187,6 +200,7 @@ export const TOURS: TourSeed[] = [
     },
     region: "SUD",
     theme: "oasis",
+    seasons: "autumn,winter,spring,desert",
     durationDays: 5,
     priceEur: 3880,
     singleSupplementEur: 580,
@@ -278,6 +292,7 @@ export const TOURS: TourSeed[] = [
     },
     region: "SUD",
     theme: "desert",
+    seasons: "autumn,winter,spring,desert",
     durationDays: 6,
     priceEur: 6880,
     singleSupplementEur: 980,
@@ -380,6 +395,8 @@ export const TOURS: TourSeed[] = [
     },
     region: "NORD",
     theme: "heritage",
+    retired: true,
+    seasons: "spring,autumn",
     durationDays: 7,
     priceEur: 3680,
     singleSupplementEur: 680,
@@ -493,6 +510,7 @@ export const TOURS: TourSeed[] = [
     },
     region: "SUD",
     theme: "desert",
+    seasons: "autumn,winter,spring,desert",
     durationDays: 10,
     priceEur: 8880,
     singleSupplementEur: 1280,
@@ -639,6 +657,7 @@ export const TOURS: TourSeed[] = [
     },
     region: "SUD",
     theme: "island",
+    seasons: "spring,summer,autumn,winter",
     durationDays: 5,
     priceEur: 2980,
     singleSupplementEur: 580,
