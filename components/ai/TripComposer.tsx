@@ -164,7 +164,7 @@ export function TripComposer({ catalogue, turnstileSiteKey, aiNote = true }: { c
               <TraceRouteMap stops={stops} visible={revealing ? shown : total} label={t("mapLabel")} />
             </div>
 
-            <ol className="-mx-6 mt-10 flex snap-x gap-5 overflow-x-auto px-6 pb-4 md:mx-0 md:px-0" aria-label={t("planTitle")}>
+            <ol className="-mx-5 mt-10 flex snap-x gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 md:mx-0 md:px-0" aria-label={t("planTitle")}>
               {plan.days.map((d, i) => (
                 <motion.li
                   key={`${revealKey}-${d.tourSlug}-${d.day}`}

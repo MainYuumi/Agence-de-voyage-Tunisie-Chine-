@@ -204,7 +204,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Manifesto: a quiet lane between two doors. */}
-      <section className="relative">
+      <section className="relative overflow-x-clip">
         <CornerSprig corner="tr" />
         <div className="container-x relative grid gap-12 py-24 md:grid-cols-12 md:py-36">
           <div className="md:col-span-7">
@@ -335,7 +335,7 @@ export default async function HomePage({ params }: Props) {
       {/* Our commitments: the patio. (No traveller reviews: nothing invented.) */}
       <section className="mt-24 md:mt-36" aria-labelledby="pledges-title">
         <TileBand />
-        <div className="bg-scarf-jaune relative py-20 md:py-28">
+        <div className="bg-scarf-jaune relative overflow-x-clip py-20 md:py-28">
           <CornerSprig corner="bl" variant="b" />
           <div className="container-x relative">
             <SectionHeading index="05" eyebrow={t("pledgesLabel")} title={<span id="pledges-title">{t("pledgesTitle")}</span>} size="md" />

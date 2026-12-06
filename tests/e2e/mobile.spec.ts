@@ -1,0 +1,61 @@
+import { expect, test, type Page } from "@playwright/test";
+import { db, resetLimits } from "../support/e2e";
+
+/**
+ * Phone layout: no public page may be wider than the screen. A page wider than its viewport makes Chrome on Android zoom
+ * out (tiny text in a left column), so the check is made on a mobile-emulated 375 px screen, in the three languages.
+ */
+test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+test.beforeEach(resetLimits);
+
+/** Elements that stick out of the screen, outside a horizontal scroller (a strip the finger scrolls is fine). */
+async function overflow(page: Page, width = 375) {
+  return page.evaluate((w) => {
+    const scroller = (el: Element) => {
+      for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
+        if (["auto", "scroll", "hidden", "clip"].includes(getComputedStyle(e).overflowX)) return true;
+      }
+      return false;
+    };
+    const wide: string[] = [];
+    for (const el of document.querySelectorAll("body *")) {
+      const cs = getComputedStyle(el);
+      if (cs.position === "fixed" || cs.display === "none" || cs.visibility === "hidden") continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.right > w + 1 && !scroller(el)) wide.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 60)} (droite ${Math.round(r.right)})`);
+    }
+    return { scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth, wide: wide.slice(0, 5) };
+  }, width);
+}
+
+async function expectFits(page: Page, label: string) {
+  const o = await overflow(page);
+  expect(o, `${label} déborde à 375 px`).toMatchObject({ scrollWidth: 375, innerWidth: 375, wide: [] });
+}
+
+test("aucune page publique ne déborde à 375 px, dans les trois langues", async ({ page }) => {
+  const tour = await db.tour.findFirstOrThrow({ where: { published: true }, select: { slug: true } });
+  const article = await db.article.findFirstOrThrow({ where: { published: true }, select: { slug: true } });
+  const paths = ["", "/circuits", `/circuits/${tour.slug}`, "/experiences", "/journal", `/journal/${article.slug}`, "/a-propos", "/faq", "/contact", "/sur-mesure", "/composer", "/recherche-photo", "/connexion", "/inscription", "/mentions-legales", "/cgv", "/confidentialite"];
+  for (const prefix of ["", "/fr", "/en"]) {
+    for (const path of paths) {
+      const url = `${prefix}${path}` || "/";
+      await page.goto(url, { waitUntil: "load" });
+      await page.waitForTimeout(250);
+      await expectFits(page, url);
+    }
+  }
+});
+
+test("composeur : l'itinéraire, la carte, la frise des jours et le prix tiennent dans l'écran", async ({ page }) => {
+  await page.goto("/fr/composer", { waitUntil: "load" });
+  await page.getByLabel("Décrivez le voyage dont vous rêvez").fill("8 jours calmes dans le désert, en octobre");
+  await page.getByRole("button", { name: "Composer mon voyage" }).click();
+  await expect(page.locator('ol[aria-label="Votre itinéraire"] > li')).toHaveCount(8);
+  await page.waitForTimeout(600);
+  await expectFits(page, "/fr/composer (résultat)");
+  // The strip of days scrolls under the finger instead of widening the page.
+  const strip = await page.locator('ol[aria-label="Votre itinéraire"]').evaluate((el) => ({ client: el.clientWidth, scroll: el.scrollWidth }));
+  expect(strip.client).toBeLessThanOrEqual(375);
+  expect(strip.scroll).toBeGreaterThan(strip.client);
+});

@@ -26,7 +26,8 @@ export function HeroLayers({ photo, caption, children }: Props) {
 
   useEffect(() => {
     const root = section.current;
-    if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // No parallax on a phone (no mouse; a scroll handler reading layout costs frames).
+    if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches || matchMedia("(max-width: 767px)").matches) return;
 
     // Pointer position in [-1, 1]: where it is (target) and where the layers are (smoothed).
     const target = { x: 0, y: 0 };

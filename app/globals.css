@@ -50,6 +50,15 @@
     text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
   }
+  /*
+   * A grid item never has to be as wide as its content on a phone: without this, a strip that scrolls sideways
+   * (days of a trip, cards) widens the single column and the whole page, and Chrome on Android zooms out.
+   */
+  @media (max-width: 1023px) {
+    .grid > * {
+      min-width: 0;
+    }
+  }
   body {
     background: var(--color-sand);
     font-family: var(--font-sans);
@@ -927,4 +936,29 @@ html.admin-root,
 html.admin-root body {
   background: var(--color-sand);
   background-image: none;
+}
+
+/* ---------- Phones (under 768 px): lighter decor, no heavy animation, readable small text ---------- */
+@media (max-width: 767px) {
+  /* The wrought-iron pattern is a 120 px tile repainted under every section: drop it on a phone. */
+  :root {
+    --arabesque: none;
+  }
+  .jasmine-sway {
+    animation: none;
+    will-change: auto;
+  }
+  .decor-shadow,
+  .door-vines-shadow {
+    filter: none;
+  }
+  /* Small print stays legible on a small screen. */
+  .text-sm {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .text-xs {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
 }

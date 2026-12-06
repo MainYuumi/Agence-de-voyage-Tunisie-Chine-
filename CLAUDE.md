@@ -326,7 +326,7 @@ Un brouillon peut être incomplet ; `published: true` exige toutes les langues (
 serveur). Fond `/admin` : `html.admin-root` (crème uni, sans motif). Tests : `npm test` (vitest, fichiers sans JSX seulement).
 
 ## Qualité
-- Responsive : 375, 768, 1280, 1920 px
+- Responsive : 375, 768, 1280, 1920 px. Aucune page publique ne dépasse l'écran (`tests/e2e/mobile.spec.ts`, 375 px, 3 langues) : un élément de grille qui contient une frise défilante élargit toute la colonne si `min-width: 0` manque (règle globale sous 1024 px dans `globals.css`) ; les décors qui dépassent d'une section se coupent avec `overflow-x-clip` sur cette section, jamais `overflow` sur `body`
 - Accessibilité : contrastes AA, focus visible, alt sur toutes les images, navigation au clavier
 - SEO : métadonnées par page et par langue, sitemap, Open Graph, vrais codes 404
 - Performances : `next/image`, polices via `next/font`, pas de librairie inutile

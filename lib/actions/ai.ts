@@ -6,6 +6,7 @@ import { auth } from "@/auth";
 import { loadCatalogue } from "@/lib/ai/catalogue";
 import { aiEnabled } from "@/lib/ai/config";
 import { budgetBand, composeTrip, normalizeParams, paramsFromCriteria, type ComposeParams } from "@/lib/ai/compose";
+import { completeCriteria, criteriaFromText, hasSignal } from "@/lib/ai/keywords";
 import { COMPOSER_SYSTEM, composerUser, parseCriteria, sanitizeDescription } from "@/lib/ai/criteria";
 import { AiBusyError, getProvider } from "@/lib/ai/provider";
 import { guard } from "@/lib/form-guard";
@@ -36,13 +37,16 @@ export async function understandWish(text: string): Promise<UnderstandResult> {
   if (await isRateLimited(AI_COMPOSE_LIMIT, ip)) return { ok: false, error: "rateLimited" };
   await recordHit(AI_COMPOSE_LIMIT.scope, ip);
 
+  // What the words alone say: completes the provider's answer, and stands in for it when it fails.
+  const local = criteriaFromText(wish);
+  const fallback = (error: "unavailable" | "busy" | "unclear"): UnderstandResult => (hasSignal(local) ? { ok: true, params: paramsFromCriteria(local) } : { ok: false, error });
   try {
     const answer = await provider.complete({ system: COMPOSER_SYSTEM, user: composerUser(wish) });
     const criteria = parseCriteria(answer);
-    return criteria ? { ok: true, params: paramsFromCriteria(criteria) } : { ok: false, error: "unclear" };
+    return criteria ? { ok: true, params: paramsFromCriteria(completeCriteria(criteria, local)) } : fallback("unclear");
   } catch (err) {
     console.error(JSON.stringify({ event: "ai.compose.failed", message: err instanceof Error ? err.message : String(err) }));
-    return { ok: false, error: err instanceof AiBusyError ? "busy" : "unavailable" };
+    return fallback(err instanceof AiBusyError ? "busy" : "unavailable");
   }
 }
 
