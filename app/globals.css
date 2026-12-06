@@ -1087,6 +1087,8 @@ html.admin-root #admin-main > * > header:first-child .btn-outline:hover {
 /* White cards with a soft shadow. */
 html.admin-root #admin-main .bg-surface.border {
   box-shadow: 0 1px 2px rgba(11, 61, 110, 0.06), 0 10px 24px -16px rgba(11, 61, 110, 0.28);
+}
+
 /* Floating composer button: a soft halo every few seconds, transform and opacity only. */
 .composer-launcher::after {
   content: "";
