@@ -25,3 +25,4 @@ docs/rapport/build/shots/
 docs/rapport/build/__pycache__/
 mdp*.txt
 vercel.env
+images/
