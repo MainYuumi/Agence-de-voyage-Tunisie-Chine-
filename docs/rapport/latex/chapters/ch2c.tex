@@ -1,0 +1,178 @@
+\section{Modélisation UML : cas d'utilisation}
+\subsection{Diagramme de cas d'utilisation global}
+Le diagramme global donne la vue d'ensemble : trois acteurs humains reliés par héritage (le client est un visiteur identifié, l'administrateur est un client dont le rôle est relevé) et cinq systèmes extérieurs. Dix-huit cas d'utilisation (UC1 à UC18) couvrent les exigences fonctionnelles. Deux relations \emph{include} montrent des dépendances obligatoires : réserver exige de s'authentifier, payer exige d'avoir réservé. L'\emph{extend} signale les comportements facultatifs, comme la vérification en deux étapes pour un administrateur.
+
+\fig{img/diag/uc-global.pdf}{Diagramme de cas d'utilisation global}{0.92\textwidth}
+
+\subsection{Cas d'utilisation raffinés}
+Chaque acteur a ensuite son diagramme raffiné, qui décompose ses cas d'utilisation en sous-cas.
+
+\fig{img/diag/uc-visiteur.pdf}{Cas d'utilisation raffinés du visiteur}{0.95\textwidth}
+
+Les cas du visiteur décrivent tout ce qui se passe avant la connexion. Le catalogue se décompose en filtrage, carte et préremplissage. Les trois formulaires publics (contact, sur-mesure, inscription) partagent la même vérification anti-robot (UC17) et la même notification par email (UC18). Le composeur et la recherche par photo passent par le fournisseur d'IA, mais ne lui envoient jamais de donnée personnelle : la phrase est nettoyée, l'image est réduite et jamais conservée.
+
+\fig{img/diag/uc-client.pdf}{Cas d'utilisation raffinés du client}{0.95\textwidth}
+
+Le client n'existe qu'après authentification (UC7). La réservation (UC8) inclut le calcul du prix par le serveur et, si le paiement en ligne n'est pas ouvert, bascule vers le devis. Le paiement (UC9) inclut le dialogue avec Konnect puis la notification.
+
+\fig{img/diag/uc-admin.pdf}{Cas d'utilisation raffinés de l'administrateur}{0.95\textwidth}
+
+L'administrateur a des droits plus étendus, protégés par le second facteur (UC11). Les actions les plus sensibles (inviter ou retirer un administrateur) exigent une nouvelle vérification de moins de dix minutes. Toute action est journalisée.
+
+\subsection{Histoires utilisateur}
+\begin{longtable}{|L{1.2cm}|L{2.4cm}|L{6.0cm}|L{5.2cm}|}
+\caption{Histoires utilisateur des cas d'utilisation principaux}\label{tab:stories}\\
+\hline\hrow \textbf{UC} & \textbf{En tant que} & \textbf{Je veux} & \textbf{Afin de}\\\hline\endfirsthead
+\hline\hrow \textbf{UC} & \textbf{En tant que} & \textbf{Je veux} & \textbf{Afin de}\\\hline\endhead
+UC1 & Voyageur chinois & filtrer les circuits par région et par saison & trouver un voyage qui correspond à mes dates et à mes envies\\\hline
+UC1 & Voyageur chinois & voir le programme, la carte et où l'on dort & décider en confiance\\\hline
+UC2 & Visiteur & demander un devis depuis la fiche d'un circuit, avec mes dates déjà remplies & ne pas ressaisir mes informations\\\hline
+UC3 & Visiteur & écrire à l'agence et recevoir un accusé de réception & savoir que mon message est arrivé\\\hline
+UC4 & Visiteur & décrire mon voyage en une phrase & obtenir un itinéraire proposé avec des lieux réels\\\hline
+UC5 & Visiteur & envoyer une photo d'un lieu vu sur les réseaux & savoir où il se trouve et quels circuits y passent\\\hline
+UC6 & Visiteur & créer un compte et confirmer mon email & pouvoir réserver\\\hline
+UC8 & Client & choisir une date, des voyageurs et des options & connaître le prix exact avant de payer\\\hline
+UC9 & Client & payer en dinars par carte, e-DINAR ou portefeuille & confirmer ma réservation immédiatement\\\hline
+UC10 & Client & annuler en ligne quand les règles le permettent & ne pas avoir à écrire à l'agence\\\hline
+UC11 & Administrateur & entrer avec un code reçu par email en plus de mon mot de passe & que personne n'entre avec mon mot de passe seul\\\hline
+UC12 & Administrateur & écrire un circuit en trois langues et le garder en brouillon & le publier seulement quand il est complet\\\hline
+UC13 & Administrateur & changer le statut d'une réservation et répondre à un message & garder le contact avec les clients\\\hline
+UC14 & Administrateur & envoyer un carnet de voyage en PDF après aperçu & remettre au client un document soigné et exact\\\hline
+UC16 & Administrateur & inviter une collègue ou retirer un accès & gérer l'équipe sans toucher à la base de données\\\hline
+\end{longtable}
+
+\subsection{Descriptions textuelles des cas principaux}
+\begin{table}[H]
+\centering\small
+\caption{Description textuelle du cas UC8 Réserver un circuit}
+\begin{tabular}{|L{3.0cm}|L{11.8cm}|}
+\hline\hrow \multicolumn{2}{|l|}{\textbf{UC8 Réserver un circuit}}\\\hline
+Acteur principal & Client\\\hline
+Acteurs secondaires & Base de données ; Konnect (par UC9)\\\hline
+Préconditions & Le client est connecté (email confirmé) ; le circuit est publié ; le paiement en ligne est ouvert (sinon alternative A1)\\\hline
+Déclencheur & Le client clique sur « Réserver » dans le module de la fiche circuit\\\hline
+Scénario nominal & 1. Le client choisit la date de départ, le nombre de voyageurs et les options. 2. Le navigateur affiche un prix d'aperçu. 3. Le client valide ; le serveur contrôle la date, le nombre de voyageurs, le circuit publié. 4. Le serveur recalcule le prix en euros et en millimes. 5. Le client lit le récapitulatif et accepte les conditions générales de vente. 6. Le serveur enregistre la réservation au statut \code{PENDING} avec sa référence et ses lignes d'options. 7. Le client est dirigé vers le paiement (UC9)\\\hline
+Alternatives et exceptions & A1. Paiement en ligne fermé : le module devient « Demander un devis » et mène à UC2. A2. Client non connecté : renvoi vers la connexion puis retour au récapitulatif. A3. Date à moins de 14 jours, à plus de 730 jours ou voyageurs hors de 1 à 12 : refus avec message. A4. Conditions non acceptées : envoi bloqué\\\hline
+Postconditions & Une réservation \code{PENDING} existe, avec un total en euros et en dinars figé\\\hline
+Exigences & EF14, EF19, ENF06, ENF11\\\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Description textuelle du cas UC9 Payer en ligne}
+\begin{tabular}{|L{3.0cm}|L{11.8cm}|}
+\hline\hrow \multicolumn{2}{|l|}{\textbf{UC9 Payer en ligne}}\\\hline
+Acteur principal & Client\\\hline
+Acteurs secondaires & Konnect ; Gmail SMTP\\\hline
+Préconditions & Une réservation \code{PENDING} appartient au client ; les clés Konnect sont configurées\\\hline
+Déclencheur & Le client demande le paiement depuis le récapitulatif\\\hline
+Scénario nominal & 1. Le serveur demande à Konnect un ordre de paiement en millimes (référence = identifiant de commande). 2. Konnect renvoie le lien de paiement ; le client y est redirigé. 3. Le client paie. 4. Konnect appelle le webhook du site avec la référence. 5. Le serveur interroge Konnect : statut \code{completed}, montant, devise et référence conformes. 6. Le serveur passe la réservation à \code{CONFIRMED} par une mise à jour conditionnelle. 7. Si la mise à jour a eu lieu, les emails au client et à l'agence partent\\\hline
+Alternatives et exceptions & A1. Paiement refusé : statut d'échec, nouvel essai possible avec le même lien. A2. Webhook répété : aucun second email, aucune seconde confirmation. A3. Webhook inconnu, montant ou devise différents : ignoré. A4. Webhook jamais reçu : la page de retour revérifie auprès de Konnect. A5. Konnect indisponible : message d'erreur, la réservation reste en attente\\\hline
+Postconditions & Réservation \code{CONFIRMED}, paiement \code{SUCCEEDED}, emails envoyés une fois\\\hline
+Exigences & EF15, EF16, EF28, ENF06, ENF11\\\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Description textuelle du cas UC2 Demander un devis ou un voyage sur-mesure}
+\begin{tabular}{|L{3.0cm}|L{11.8cm}|}
+\hline\hrow \multicolumn{2}{|l|}{\textbf{UC2 Demander un devis ou un voyage sur-mesure}}\\\hline
+Acteur principal & Visiteur\\\hline
+Acteurs secondaires & Turnstile ; Gmail SMTP\\\hline
+Préconditions & Aucune (le visiteur n'a pas besoin de compte)\\\hline
+Déclencheur & Le visiteur ouvre le formulaire sur-mesure, ou suit le lien « Demander un devis » d'une fiche\\\hline
+Scénario nominal & 1. Le formulaire s'affiche, prérempli (circuit, dates, voyageurs) si le lien vient d'une fiche. 2. Le visiteur complète les étapes (dates, voyageurs, centres d'intérêt, budget, langue du guide, coordonnées). 3. Le navigateur obtient un jeton Turnstile. 4. Le serveur contrôle le champ piège, les données (zod), le jeton et la limite de trois envois par heure. 5. La demande est enregistrée au statut \code{NEW}. 6. L'agence reçoit une notification complète avec le lien vers la fiche d'administration, le visiteur un accusé dans sa langue\\\hline
+Alternatives et exceptions & A1. Champ obligatoire absent : message sous le champ. A2. Jeton refusé : erreur \code{captcha}. A3. Plus de trois envois dans l'heure : erreur \code{rateLimited}. A4. Échec d'envoi d'email : la demande reste enregistrée, l'échec est journalisé\\\hline
+Postconditions & Une \code{CustomRequest} existe ; l'agence est avertie\\\hline
+Exigences & EF07, EF19, EF28, ENF04\\\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Description textuelle du cas UC11 S'authentifier avec second facteur}
+\begin{tabular}{|L{3.0cm}|L{11.8cm}|}
+\hline\hrow \multicolumn{2}{|l|}{\textbf{UC11 S'authentifier avec second facteur}}\\\hline
+Acteur principal & Administrateur\\\hline
+Acteurs secondaires & Gmail SMTP\\\hline
+Préconditions & L'administrateur a un compte \code{ADMIN} avec email confirmé\\\hline
+Déclencheur & L'administrateur saisit son email et son mot de passe\\\hline
+Scénario nominal & 1. Le serveur vérifie les limites d'essais, Turnstile et le mot de passe. 2. La session est ouverte avec l'indicateur « second facteur en attente » ; l'administrateur est envoyé sur la page de vérification. 3. Le serveur envoie un code à six chiffres, haché en base, valable dix minutes. 4. L'administrateur saisit le code. 5. Le serveur vérifie le code puis délivre un jeton signé d'une minute. 6. Le jeton lève l'indicateur ; l'administrateur accède au tableau de bord\\\hline
+Alternatives et exceptions & A1. Mauvais code : refusé, compteur d'essais incrémenté ; au cinquième, le code est annulé. A2. Code expiré ou déjà utilisé : refusé. A3. Renvoi : un code par minute et cinq par heure ; le nouveau annule l'ancien. A4. Email inaccessible : l'un des dix codes de secours. A5. Méthode TOTP activée : le code vient d'une application\\\hline
+Postconditions & Session administrateur complète, limitée à huit heures et trente minutes d'inactivité ; tout est tracé dans le journal d'audit\\\hline
+Exigences & EF20, ENF03, ENF16\\\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Description textuelle du cas UC4 Composer un voyage par une phrase}
+\begin{tabular}{|L{3.0cm}|L{11.8cm}|}
+\hline\hrow \multicolumn{2}{|l|}{\textbf{UC4 Composer un voyage par une phrase}}\\\hline
+Acteur principal & Visiteur\\\hline
+Acteurs secondaires & Google Gemini\\\hline
+Préconditions & Une clé d'IA est configurée (sinon la fonction est masquée)\\\hline
+Déclencheur & Le visiteur écrit sa phrase puis demande la composition\\\hline
+Scénario nominal & 1. Le serveur compte la demande (dix par heure et par visiteur). 2. La phrase est nettoyée (aucune donnée personnelle) et placée entre balises déclarées comme données. 3. Le fournisseur renvoie des critères structurés ; le serveur les valide. 4. Le serveur compose l'itinéraire à partir des lieux réels du catalogue. 5. Le visiteur ajuste des curseurs : le navigateur recompose sans nouvel appel. 6. « Recevoir ce voyage » envoie une demande ; le serveur recompose lui-même le plan\\\hline
+Alternatives et exceptions & A1. Fournisseur occupé, quota ou délai dépassé : message « service momentanément indisponible ». A2. Sortie invalide : refusée. A3. Onzième demande de l'heure : refusée. A4. Sans IA : mots-clés lus localement en secours\\\hline
+Postconditions & Un itinéraire proposé ; éventuellement une demande sur-mesure\\\hline
+Exigences & EF09, ENF05, ENF18\\\hline
+\end{tabular}
+\end{table}
+
+\section{Validation et traçabilité}
+La validation consiste à vérifier que chaque exigence est couverte par au moins un cas d'utilisation et par au moins un test. La matrice suivante relie les exigences aux acteurs, aux cas d'utilisation et aux fichiers de tests existants dans le dépôt (\code{tests/unit} pour Vitest, \code{tests/e2e} pour Playwright).
+
+\begin{landscape}
+\small
+\begin{longtable}{|L{1.3cm}|L{3.4cm}|L{2.2cm}|L{1.7cm}|L{7.0cm}|L{8.6cm}|}
+\caption{Matrice de traçabilité Exigence $\leftrightarrow$ Acteur $\leftrightarrow$ Cas d'utilisation $\leftrightarrow$ Test}\label{tab:trace}\\
+\hline\hrow \textbf{Exigence} & \textbf{Intitulé} & \textbf{Acteur} & \textbf{UC} & \textbf{Tests unitaires} & \textbf{Tests de parcours}\\\hline\endfirsthead
+\hline\hrow \textbf{Exigence} & \textbf{Intitulé} & \textbf{Acteur} & \textbf{UC} & \textbf{Tests unitaires} & \textbf{Tests de parcours}\\\hline\endhead
+EF01 & Catalogue & Visiteur & UC1 & \code{tour-filters.test.ts}, \code{seed-tours.test.ts} & \code{offer.spec.ts}, \code{static-pages.spec.ts}\\\hline
+EF02 & Filtres région et saison & Visiteur & UC1 & \code{tour-filters.test.ts} & \code{offer.spec.ts}, \code{static-pages.spec.ts}\\\hline
+EF03 & Fiche circuit & Visiteur & UC1 & \code{map.test.ts}, \code{seed-tours.test.ts} & \code{offer.spec.ts}, \code{mobile.spec.ts}\\\hline
+EF04 & Prix en euros et yuans & Visiteur & UC1 & \code{pricing.test.ts}, \code{seed-tours.test.ts} & \code{booking.spec.ts}\\\hline
+EF05 & Langue & Visiteur & UC1 & --- & \code{public-site.spec.ts}, \code{static-pages.spec.ts}\\\hline
+EF06 & Contact & Visiteur & UC3, UC17, UC18 & --- & \code{contact.spec.ts}\\\hline
+EF07 & Sur-mesure & Visiteur & UC2 & \code{quote.test.ts} & \code{ai.spec.ts} (devis)\\\hline
+EF08 & Contenus éditoriaux & Visiteur & UC1 & --- & \code{static-pages.spec.ts}, \code{public-site.spec.ts}\\\hline
+EF09 & Composeur & Visiteur & UC4 & \code{ai-compose.test.ts}, \code{ai-criteria.test.ts}, \code{ai-keywords.test.ts}, \code{ai-actions.test.ts}, \code{ai-gemini.test.ts}, \code{route.test.ts} & \code{ai.spec.ts}, \code{composer.spec.ts}\\\hline
+EF10 & Recherche par photo & Visiteur & UC5 & \code{ai-photo.test.ts} & \code{ai.spec.ts}\\\hline
+EF11 & Carte des gouvernorats & Visiteur & UC1 & \code{map.test.ts} & \code{offer.spec.ts}\\\hline
+EF12 & Inscription & Visiteur & UC6, UC17 & \code{links.test.ts}, \code{sessions.test.ts} & \code{auth.spec.ts}\\\hline
+EF13 & Connexion & Client & UC7 & \code{links.test.ts}, \code{sessions.test.ts} & \code{auth.spec.ts}\\\hline
+EF14 & Réservation & Client & UC8 & \code{pricing.test.ts}, \code{booking-rules.test.ts} & \code{booking.spec.ts}\\\hline
+EF15 & Paiement Konnect & Client & UC9 & \code{konnect-reconcile.test.ts}, \code{payment-mode.test.ts} & \code{konnect.spec.ts}\\\hline
+EF16 & Confirmation par email & Client & UC9, UC18 & --- & \code{booking.spec.ts}, \code{konnect.spec.ts}\\\hline
+EF17 & Suivi et annulation & Client & UC10 & \code{booking-rules.test.ts} & \code{account.spec.ts}\\\hline
+EF18 & Favoris et profil & Client & UC10 & --- & \code{account.spec.ts}, \code{static-pages.spec.ts}\\\hline
+EF19 & Mode devis & Visiteur & UC2, UC8 & \code{payment-mode.test.ts}, \code{quote.test.ts} & \code{ai.spec.ts} (devis)\\\hline
+EF20 & Second facteur & Administrateur & UC11 & \code{admin-otp.test.ts}, \code{totp.test.ts} & \code{admin-email.spec.ts}, \code{admin.spec.ts}\\\hline
+EF21 & Tableau de bord & Administrateur & UC15 & --- & \code{admin.spec.ts}\\\hline
+EF22 & Éditeur de contenu & Administrateur & UC12 & \code{editor-validators.test.ts}, \code{editor-markdown.test.ts}, \code{editor-slug-lang.test.ts} & \code{editor.spec.ts}\\\hline
+EF23 & Réservations & Administrateur & UC13 & --- & \code{admin.spec.ts}\\\hline
+EF24 & Demandes et messages & Administrateur & UC13 & --- & \code{contact.spec.ts}, \code{admin.spec.ts}\\\hline
+EF25 & Carnet de voyage & Administrateur & UC14 & \code{carnet.test.ts} & ---\\\hline
+EF26 & Journal d'audit & Administrateur & UC15 & --- & \code{admin.spec.ts}, \code{admin-email.spec.ts}\\\hline
+EF27 & Équipe et clients & Administrateur & UC16 & \code{admin-team.test.ts} & \code{admin-team.spec.ts}\\\hline
+EF28 & Notifications à l'agence & Administrateur & UC18 & --- & \code{contact.spec.ts}, \code{booking.spec.ts}\\\hline
+ENF02 & Comptes protégés & Client & UC7 & \code{sessions.test.ts} & \code{auth.spec.ts}\\\hline
+ENF03 & Administration protégée & Administrateur & UC11 & \code{sessions.test.ts}, \code{admin-otp.test.ts} & \code{admin-email.spec.ts}\\\hline
+ENF04 & Anti-robot et limites & Visiteur & UC17 & --- & \code{contact.spec.ts}\\\hline
+ENF05 & Données personnelles & Tous & UC4, UC5 & \code{legal-ai.test.ts}, \code{ai-actions.test.ts} & ---\\\hline
+ENF06 & Paiement fiable & Client & UC9 & \code{konnect-reconcile.test.ts}, \code{pricing.test.ts} & \code{konnect.spec.ts}\\\hline
+ENF09 & Écrans & Tous & UC1 & --- & \code{mobile.spec.ts}, \code{account.spec.ts}, \code{composer.spec.ts}\\\hline
+ENF10 & Identité légale & Agence & --- & \code{company.test.ts}, \code{env.test.ts} & \code{public-site.spec.ts}\\\hline
+ENF11 & Dinars & Client & UC9 & \code{pricing.test.ts} & \code{booking.spec.ts}\\\hline
+ENF16 & Traçabilité & Administrateur & UC15 & --- & \code{admin.spec.ts}, \code{admin-team.spec.ts}\\\hline
+ENF18 & IA maîtrisée & Visiteur & UC4, UC5 & \code{ai-criteria.test.ts}, \code{ai-compose.test.ts}, \code{ai-gemini.test.ts}, \code{ai-photo.test.ts} & \code{ai.spec.ts}\\\hline
+\end{longtable}
+\end{landscape}
+
+Les exigences non fonctionnelles dont le critère est une constatation (ENF07 accessibilité, ENF12 à ENF14 contraintes, ENF01 performance, ENF17 référencement) ne sont pas dans la matrice des tests : elles sont vérifiées par des mesures décrites au chapitre 5. Neuf exigences (EF05, EF06, EF08, EF16, EF21, EF23, EF24, EF26, EF28) n'ont pas de test unitaire : leur logique est trop proche de l'affichage ou de la base de données pour être isolée, et elles ne sont vérifiées que par des parcours. Le carnet de voyage (EF25) n'a pas de test de parcours : il est vérifié au niveau unitaire (génération du PDF, preuve signée de l'aperçu). Le tableau de bord (EF21) n'est que traversé par \code{admin.spec.ts}, sans test de ses chiffres. Ces écarts sont assumés et repris dans la conclusion générale.
+
+\section{Conclusion}
+Ce chapitre a transformé un besoin général en cinquante et une exigences identifiées (33 fonctionnelles, 18 non fonctionnelles ou contraintes), classées par priorité, spécifiées avec des critères testables, modélisées par dix-huit cas d'utilisation et reliées à des tests réels. Le chapitre suivant en tire la conception : comment les classes, les échanges et les composants réalisent ces exigences.

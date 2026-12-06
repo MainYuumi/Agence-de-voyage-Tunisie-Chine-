@@ -1,0 +1,36 @@
+\documentclass[border=3pt]{standalone}
+\input{diag-style}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\newcommand{\nodebox}[6]{% nom, centre, largeur, hauteur, titre, contenu
+  \node[draw,thick,minimum width=#3,minimum height=#4,align=center,font=\scriptsize,inner sep=3pt] (#1) at (#2) {\textbf{#5}\\[1pt] #6};
+  \draw[thick] (#1.north west) -- ++(.22,.16) -- ++(#3-.0cm-.22cm,0) -- ($(#1.north east)+(0,0)$);
+  \draw[thick] ($(#1.north east)+(0,0)$) -- ++(.22,.16) -- ++(0,-#4-.0cm) -- ($(#1.south east)+(0,0)$);
+}
+% poste du visiteur
+\nodebox{Poste}{0,-3}{3.8cm}{3.6cm}{<<device>> Poste du visiteur}{Navigateur web\\ (Chrome, Edge, Safari)\\[2pt] pages, scripts, cookies de session}
+% Vercel
+\nodebox{Vercel}{7.6,-3.2}{5.4cm}{6.6cm}{}{}\node[font=\scriptsize\bfseries] at (7.6,-0.2) {<<execution environment>> Vercel};
+\node[draw,thick,align=center,font=\scriptsize,minimum width=4.4cm,minimum height=1.4cm] (Cdn) at (7.6,-1.5) {\textbf{Réseau de diffusion}\\ pages statiques (HTML, JS, WebP)\\ régénérées toutes les heures};
+\node[draw,thick,align=center,font=\scriptsize,minimum width=4.4cm,minimum height=2.0cm] (Fn) at (7.6,-4.2) {\textbf{Fonctions serverless} (Node.js 24)\\ région Washington (iad1)\\ Server Actions, routes API,\\ middleware, Auth.js};
+% Neon
+\nodebox{Neon}{15.2,-5.6}{3.8cm}{3.0cm}{}{}\node[font=\scriptsize\bfseries] at (15.2,-4.4) {<<execution environment>> Neon};
+\node[draw,thick,cylinder,shape border rotate=90,aspect=.25,minimum width=2.8cm,minimum height=1.4cm,font=\scriptsize,align=center,fill=white] (Pg) at (15.2,-6.0) {PostgreSQL 18\\ région Ohio\\ (us-east-2)};
+% externes
+\node[draw,thick,dashed,align=center,font=\scriptsize,minimum width=3.4cm,minimum height=.9cm] (Konnect) at (15.2,-0.8) {\textbf{Konnect}\\ paiement en dinars};
+\node[draw,thick,dashed,align=center,font=\scriptsize,minimum width=3.4cm,minimum height=.9cm] (Gmail) at (15.2,-9.0) {\textbf{Gmail SMTP}\\ envoi des emails};
+\node[draw,thick,dashed,align=center,font=\scriptsize,minimum width=3.4cm,minimum height=.9cm] (Turn) at (7.6,-8.8) {\textbf{Cloudflare Turnstile}\\ vérification anti-robot};
+\node[draw,thick,dashed,align=center,font=\scriptsize,minimum width=3.4cm,minimum height=.9cm] (Gem) at (3.0,-8.8) {\textbf{Google Gemini}\\ compréhension IA};
+% GitHub
+\node[draw,thick,align=center,font=\scriptsize,minimum width=3.6cm,minimum height=1.6cm] (Gh) at (7.6,3.6) {\textbf{GitHub}\\ dépôt et Actions (CI)\\ tests à chaque envoi};
+% liens
+\draw[thick] (Poste.east) -- node[above,font=\tiny]{HTTPS} ($(Vercel.west)+(0,0)$);
+\draw[thick] (Fn.east) -- node[above,font=\tiny,sloped]{SQL (TLS)} (Pg.west);
+
+\draw[dep] (Gh.south) -- node[right,font=\tiny]{déploiement} (Vercel.north);
+\draw[dep] ($(Fn.east)+(0,.7)$) -- (12.0,-3.5) |- node[above,font=\tiny,pos=.7]{HTTPS et webhook} (Konnect.west);
+\draw[dep] ($(Fn.south east)+(-.4,0)$) |- (Gmail.west) node[above,font=\tiny,pos=.7]{SMTP};
+\draw[dep] ($(Fn.south)+(.8,0)$) -- (Turn.north |- Fn.south) -- (Turn.north) node[right,font=\tiny,midway]{HTTPS};
+\draw[dep] ($(Fn.south west)+(.4,0)$) |- (Gem.east) node[above,font=\tiny,pos=.7]{HTTPS};
+\end{tikzpicture}
+\end{document}

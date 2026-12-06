@@ -1,0 +1,64 @@
+\documentclass[border=3pt]{standalone}
+\input{diag-style}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+% composant UML : rectangle + deux petits rectangles sur le bord gauche
+\newcommand{\component}[6]{% nom, centre, largeur, hauteur, libellé (stéréotype + texte), options
+  \node[draw,thick,minimum width=#3,minimum height=#4,align=center,font=\scriptsize,inner sep=3pt,#6] (#1) at (#2) {#5};
+  \draw[thick,fill=white] ($(#1.north west)+(-.17,-.3)$) rectangle ++(.34,-.16);
+  \draw[thick,fill=white] ($(#1.north west)+(-.17,-.62)$) rectangle ++(.34,-.16);
+}
+% interface fournie : trait + cercle ; le nom est placé au-dessus
+\newcommand{\provide}[3]{% nom, point d'ancrage, libellé
+  \draw[thick] (#2) -- ++(-.35,0) coordinate (#1) ; \draw[thick,fill=white] (#1) circle (.11);
+  \node[font=\tiny,anchor=south] at ($(#1)+(0,.12)$) {#3};
+}
+% couche navigateur
+\component{Nav}{1.6,-5.5}{3.0cm}{3.6cm}{\textbf{<<component>>}\\ \textbf{Navigateur}\\[2pt] pages React,\\ VisitorProvider,\\ formulaires,\\ carte, composeur}{}
+% couche application
+\component{Pages}{5.8,-1.7}{3.2cm}{1.9cm}{\textbf{<<component>>}\\ \textbf{Pages publiques}\\ statiques (ISR,\\ 3 langues)}{}
+\component{Act}{5.8,-6.0}{3.2cm}{3.4cm}{\textbf{<<component>>}\\ \textbf{Server Actions}\\ \textbf{et routes API}\\[2pt] réservation, formulaires,\\ webhook Konnect,\\ photo IA, Auth.js}{}
+\component{Mid}{5.8,-9.9}{3.2cm}{1.5cm}{\textbf{<<component>>}\\ \textbf{Middleware}\\ sessions, CSP, langues}{}
+% services
+\component{Auth}{11.1,-1.1}{3.5cm}{1.5cm}{\textbf{Authentification}\\ Auth.js, OTP, TOTP, sessions}{}
+\component{Res}{11.1,-3.3}{3.5cm}{1.5cm}{\textbf{Réservation}\\ prix, règles, options}{}
+\component{Pay}{11.1,-5.5}{3.5cm}{1.5cm}{\textbf{Paiement}\\ Konnect, réconciliation}{}
+\component{Mail}{11.1,-7.7}{3.5cm}{1.5cm}{\textbf{Emails}\\ envoi, notifications}{}
+\component{Ia}{11.1,-9.9}{3.5cm}{1.5cm}{\textbf{IA générative}\\ composeur, recherche photo}{}
+\component{Guard}{11.1,-12.1}{3.5cm}{1.5cm}{\textbf{Protection et audit}\\ anti-robot, limites, journal}{}
+% interfaces fournies par les services
+\provide{iAuth}{Auth.west}{IAuth}
+\provide{iRes}{Res.west}{IReservation}
+\provide{iPay}{Pay.west}{IPaiement}
+\provide{iMail}{Mail.west}{IEmail}
+\provide{iIa}{Ia.west}{IIa}
+\provide{iGuard}{Guard.west}{IProtection}
+% dépendances de Server Actions vers les interfaces
+\draw[dep] (Act.east) -- (iAuth);\draw[dep] (Act.east) -- (iRes);\draw[dep] (Act.east) -- (iPay);\draw[dep] (Act.east) -- (iMail);\draw[dep] (Act.east) -- (iIa);\draw[dep] (Act.east) -- (iGuard);
+% navigateur vers les composants applicatifs
+\provide{iPages}{Pages.west}{IPages}
+\provide{iAct}{Act.west}{IActions}
+\draw[dep] (Nav.east) ++(0,1.2) -- (iPages);
+\draw[dep] (Nav.east) -- (iAct);
+% base de données
+\component{Prisma}{8.4,-14.6}{4.8cm}{.9cm}{\textbf{Prisma Client} (requêtes typées, migrations)}{}
+\node[draw,thick,cylinder,shape border rotate=90,aspect=.25,minimum width=3.4cm,minimum height=1.5cm,font=\scriptsize,align=center,fill=white] (DB) at (8.4,-17.0) {PostgreSQL 18\\ (Neon, Ohio)};
+\draw[thick] (Prisma.south) -- (DB.north);
+% bus d'accès aux données
+
+\draw[dep,-] (13.65,-1.1) -- (13.65,-14.6);
+\draw[-] (Auth.east) -- (13.65,-1.1);\draw[-] (Res.east) -- (13.65,-3.3);\draw[-] (Pay.east) -- (13.65,-5.5);\draw[-] (Guard.east) -- (13.65,-12.1);
+\draw[dep] (13.65,-14.6) -- (Prisma.east);
+
+
+% acteurs externes
+\component{Konnect}{17.1,-5.5}{2.5cm}{1.0cm}{\textbf{<<externe>>}\\ Konnect (API)}{dashed}
+\component{Gmail}{17.1,-7.7}{2.5cm}{1.0cm}{\textbf{<<externe>>}\\ Gmail SMTP}{dashed}
+\component{Gem}{17.1,-9.9}{2.5cm}{1.0cm}{\textbf{<<externe>>}\\ Gemini (API)}{dashed}
+\component{Turn}{17.1,-12.1}{2.5cm}{1.0cm}{\textbf{<<externe>>}\\ Turnstile}{dashed}
+\draw[dep] ($(Pay.east)+(0,-.35)$) -- ($(Konnect.west)+(0,-.35)$) node[midway,above,font=\tiny]{HTTPS};
+\draw[dep] (Mail.east) -- (Gmail.west) node[midway,above,font=\tiny]{SMTP};
+\draw[dep] (Ia.east) -- (Gem.west) node[midway,above,font=\tiny]{HTTPS};
+\draw[dep] ($(Guard.east)+(0,-.35)$) -- ($(Turn.west)+(0,-.35)$) node[midway,above,font=\tiny]{HTTPS};
+\end{tikzpicture}
+\end{document}

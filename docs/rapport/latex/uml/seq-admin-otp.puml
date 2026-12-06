@@ -1,0 +1,38 @@
+@startuml
+!include style.iuml
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 190
+hide footbox
+actor "Administrateur" as A
+participant "Navigateur" as N
+participant "authorize\n(auth.ts)" as AU
+participant "Page /admin/2fa" as P
+database "PostgreSQL" as DB
+participant "Emails" as M
+A -> N : email et mot de passe
+N -> AU : connexion (Auth.js)
+AU -> AU : 20 essais / IP, Turnstile, blocage 5 échecs / email
+AU -> DB : lire le compte, comparer le hachage bcrypt
+AU --> N : session avec mfaPending
+N -> P : redirection vers /admin/2fa
+alt aucun code valable n'attend
+  P -> P : générer un code à 6 chiffres (randomInt)
+  P -> DB : stocker son hachage HMAC (10 min)
+  P ->> M : envoyer le code par email
+end
+A -> P : saisir le code
+P -> DB : compter l'essai, comparer
+alt code juste
+  P -> DB : supprimer le code (usage unique)
+  P -> N : jeton signé « mfa » (1 min)
+  N -> AU : mise à jour de session : mfaPending levé
+  AU --> N : accès à /admin (8 h au plus, 30 min d'inactivité)
+else code faux
+  alt 5e essai raté
+    P -> DB : supprimer le code
+    P --> A : code invalidé, en demander un autre (1 / min, 5 / h)
+  else
+    P --> A : code incorrect
+  end
+end
+@enduml

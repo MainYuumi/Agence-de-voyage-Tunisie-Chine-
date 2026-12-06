@@ -107,10 +107,20 @@ test("captures du rapport", async ({ page, browser }) => {
   });
 
   // Back office
+  await step("admin-2fa", async () => {
+    await page.context().clearCookies();
+    await db.adminLoginCode.deleteMany();
+    await signIn(page, DEMO_ADMIN.email, DEMO_ADMIN.password, "/connexion?callbackUrl=/admin");
+    await page.locator("#mfa-code").waitFor();
+    await shot(page, "admin-2fa");
+  });
   await step("admin", async () => {
     await page.context().clearCookies();
+    await resetLimits();
     await adminEmailLogin(page);
     await shot(page, "admin-tableau");
+    await page.goto("/admin/utilisateurs", { waitUntil: "load" }); await shot(page, "admin-clients");
+    await page.goto("/admin/utilisateurs/equipe", { waitUntil: "load" }); await shot(page, "admin-equipe");
     await page.goto("/admin/reservations", { waitUntil: "load" }); await shot(page, "admin-reservations");
     const tour = await db.tour.findFirstOrThrow({ where: { slug }, select: { id: true } });
     await page.goto(`/admin/circuits/${tour.id}`, { waitUntil: "load" }); await shot(page, "admin-editeur");

@@ -1,0 +1,34 @@
+\documentclass[border=3pt]{standalone}
+\input{diag-style}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\tikzset{cls/.append style={text width=3.5cm,align=left,anchor=north},cls2/.append style={text width=3.5cm,align=left,anchor=north}}
+\node[cls] (Lodging) at (0,0) {\textbf{Lodging}\nodepart{two}+ slug : String\\ + name, city : String\\ + region : String\\ + kind : String\\ + website : String\\ + sourceUrl : String\\ + lat, lng : Float\\ + description (zh, fr, en)\nodepart{three}+ publish()\\ + hide()};
+\node[cls] (Day) at (6.4,0) {\textbf{TourDay}\nodepart{two}+ dayNumber : Int\\ + title (zh, fr, en)\\ + description (zh, fr, en)\\ + place : String\\ + lat, lng : Float\nodepart{three}+ localizedTitle(lang)};
+\node[cls] (Tour) at (12.8,0) {\textbf{Tour}\nodepart{two}+ slug : String\\ + title, subtitle (zh, fr, en)\\ + region : String\\ + seasons : String\\ + theme : String\\ + durationDays : Int\\ + priceEur, priceTnd : Int\\ + published : Boolean\nodepart{three}+ publish()\\ + isOnSale() : Boolean\\ + matches(filter) : Boolean};
+\node[cls2] (Img) at (12.8,-6.4) {\textbf{TourImage}\nodepart{two}+ url : String\\ + alt (zh, fr, en)\\ + credit : String\\ + width, height : Int};
+\node[cls] (Wish) at (6.4,-4.6) {\textbf{Wishlist}\nodepart{two}+ createdAt : DateTime\nodepart{three}+ toggle()};
+\node[cls2] (User) at (0,-4.6) {\textbf{User}\nodepart{two}+ email : String\\ + name : String\\ + role : Role};
+\node[cls2] (Dem) at (3.2,-9.4) {\textbf{\textit{Demande}} \textit{(abstraite)}\nodepart{two}+ name, email : String\\ + locale : String\\ + status : RequestStatus\\ + reply : String\\ + repliedAt : DateTime};
+\node[cls] (Custom) at (0,-13.6) {\textbf{CustomRequest}\nodepart{two}+ startDate, endDate\\ + adults, children : Int\\ + interests, budget\\ + guideLanguage : String\nodepart{three}+ reply(text)\\ + markHandled()};
+\node[cls] (Contact) at (6.4,-13.6) {\textbf{ContactMessage}\nodepart{two}+ subject : String\\ + message : String\nodepart{three}+ reply(text)\\ + markHandled()};
+\node[cls] (Exp) at (12.8,-10.2) {\textbf{Experience}\nodepart{two}+ slug : String\\ + title (zh, fr, en)\\ + region : String\\ + durationHours : Float\\ + priceEur : Int\nodepart{three}+ publish()};
+\node[cls2] (Art) at (12.8,-14.2) {\textbf{Article}\nodepart{two}+ slug : String\\ + title, body (zh, fr, en)\\ + author : String\\ + publishedAt : DateTime};
+% Tour (composition) --- TourDay
+\draw[comp] ($(Day.north east)+(0,-1.4)$) -- node[above,rolef]{programme} node[mult,pos=.12,above]{1..*} node[mult,pos=.8,above]{1} ($(Tour.north west)+(0,-1.4)$);
+% Lodging --- TourDay
+\draw[assoc] ($(Lodging.north east)+(0,-1.4)$) -- node[above,rolef]{nuit} node[mult,pos=.1,above]{0..1} node[mult,pos=.9,above]{0..*} ($(Day.north west)+(0,-1.4)$);
+% Tour (composition) --- TourImage
+\draw[comp] (Img.north) -- node[right,rolef]{galerie} node[mult,pos=.14,right]{0..*} node[mult,pos=.8,right,xshift=2pt]{1} (Tour.south);
+% Wishlist : classe d'association entre User et Tour
+\draw[assoc] ($(User.north east)+(0,-.8)$) -- node[mult,pos=.08,above]{1} node[mult,pos=.92,above]{0..*} ($(Wish.north west)+(0,-.8)$);
+\draw[assoc] ($(Wish.north east)+(0,-.8)$) -| node[mult,pos=.06,above]{0..*} node[mult,pos=.97,right,xshift=2pt]{1} ($(Tour.south west)+(.7,0)$);
+\node[rolef] at (3.2,-5.15) {favoris};
+% héritage
+\draw[gen] (Custom.north) -- ++(0,.9) -| (Dem.south);
+\draw[gen] (Contact.north) -- ++(0,.9) -| (Dem.south);
+% CustomRequest --- User
+\draw[assoc] (Custom.west) -- ++(-.9,0) |- node[mult,pos=.06,above]{0..*} node[mult,pos=.93,above]{0..1} (User.west);
+\node[rolef,anchor=east] at ($(Custom.west)+(-.95,.3)$) {demandeur};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,125 @@
+\chapter{Contexte et objectifs}
+
+\section{Introduction}
+Ce chapitre situe le projet. Il décrit le contexte dans lequel il s'inscrit, formule la problématique, examine ce qui existe déjà, présente la solution retenue et la manière de la construire, puis donne le planning réel du travail, reconstitué à partir de l'historique du dépôt.
+
+\section{Contexte général}
+La Tunisie est un petit pays qui réunit trois paysages très différents, à quelques heures de route les uns des autres. Le \textbf{Nord} offre les forêts de Kroumirie autour d'Aïn Draham (où il neige certains hivers), la côte de Tabarka, les sites romains de Dougga et de Bulla Regia, et la ville d'El Kef. Le \textbf{Sahel} réunit Monastir, la médina de Sousse, Mahdia et ses pêcheurs, et l'amphithéâtre d'El Jem. Le \textbf{Sud} propose le Sahara à Douz, les oasis de Tozeur et de Chebika, les ksour de Tataouine, les maisons troglodytes de Matmata et l'île de Djerba.
+
+Le projet s'adresse à une clientèle précise, les voyageurs chinois à la recherche d'expériences culturelles et de paysages, qui voyagent en petit groupe ou en famille et attendent un haut niveau de service. Ces voyageurs préparent leur séjour dans leur langue, partagent leurs trouvailles sur Xiaohongshu, paient volontiers à l'avance et comparent les prix en yuans. Les titulaires d'un passeport chinois ordinaire peuvent entrer en Tunisie sans visa pour un séjour touristique de 90 jours au plus ; le site le rappelle dans sa foire aux questions, avec la consigne de vérifier la règle avant le départ.
+
+Le commanditaire est l'agence \emph{Jasmin Secret}, fondée par Yasmine Dhaou, installée à Monastir, avenue Habib Bourguiba. L'agence n'a pas de budget publicitaire et veut une vitrine en mandarin qui inspire confiance, un parcours de réservation sans intermédiaire et un outil de gestion simple pour une petite équipe.
+
+\section{Problématique}
+Comment permettre à une petite agence tunisienne de vendre en ligne, à des voyageurs chinois, des circuits qui sortent des sentiers battus, en garantissant la confiance (identité légale, paiement sûr, données protégées), la lisibilité (langue, devise, présentation) et la maîtrise des coûts ?
+
+Cette question se décompose en plusieurs sous-problèmes :
+\begin{itemize}
+\item \textbf{Langue et culture} : une interface en chinois par défaut, des prix en yuans indicatifs, des tarifs qui évitent le chiffre 4 et privilégient le 8, un contenu que l'on peut partager sur Xiaohongshu.
+\item \textbf{Paiement} : un moyen de paiement disponible en Tunisie, débité en dinars, sans qu'aucun montant ne soit accepté du navigateur.
+\item \textbf{Confiance} : des mentions légales complètes, aucun faux avis, une protection sérieuse des comptes et des données personnelles au regard de la loi organique 2004-63.
+\item \textbf{Exploitation} : une équipe réduite, un budget nul, un hébergement gratuit, un back-office que l'on apprend en quelques minutes.
+\end{itemize}
+
+\section{Étude de l'existant}
+\subsection{Solutions dominantes}
+Nous avons regroupé ce que rencontre aujourd'hui un voyageur chinois qui s'intéresse à la Tunisie en quatre familles. Il s'agit d'un constat qualitatif, tiré de l'observation de ces services et non d'une étude de marché chiffrée.
+\begin{itemize}
+\item \textbf{Les grandes plateformes de voyage en ligne}, qui vendent vols, hôtels et activités à l'échelle mondiale, en chinois et en yuans.
+\item \textbf{Les agences réceptives tunisiennes classiques}, dont les sites sont le plus souvent en français et en anglais, parfois sous forme de simples brochures avec un formulaire de demande.
+\item \textbf{Les réseaux sociaux et les communautés de voyageurs} (Xiaohongshu, blogs), précieux pour l'inspiration mais sans offre ni réservation.
+\item \textbf{Les guides imprimés et les sites d'informations touristiques}, utiles pour préparer le voyage mais qui ne vendent rien.
+\end{itemize}
+
+\subsection{Critique de l'existant}
+\begin{table}[htbp]
+\centering\small
+\caption{Critique des solutions existantes au regard des besoins du projet}
+\begin{tabular}{|L{3.6cm}|L{5.0cm}|L{5.6cm}|}
+\hline\hrow \textbf{Solution} & \textbf{Points forts} & \textbf{Limites constatées}\\\hline
+Plateformes de voyage en ligne & Audience énorme, langue et devise du voyageur, paiement connu & La Tunisie profonde y est peu mise en avant ; peu de maîtrise sur le contenu ; commission ; pas de relation directe avec l'agence\\\hline
+Agences réceptives classiques & Connaissance du terrain, circuits réels & Site rarement en mandarin ; réservation et paiement en ligne absents ou peu clairs ; prix sans conversion\\\hline
+Réseaux sociaux & Confiance entre pairs, images, partage & Aucune offre structurée ; pas de réservation ; contenu éparpillé\\\hline
+Guides et sites d'information & Informations pratiques & Pas de vente ; pas de personnalisation\\\hline
+\end{tabular}
+\end{table}
+
+Aucune de ces solutions ne réunit à la fois un contenu en mandarin pensé pour cette clientèle, un catalogue précis sur trois régions, un paiement en dinars sûr et un contact direct avec l'agence. C'est le vide que le projet vise à combler.
+
+\section{Solution proposée}
+La solution est un site web unique, \emph{Jasmin Secret}, construit autour du concept « \textbf{Trois Tunisie, un seul voyage} » : le Nord, le Sahel et le Sud. Il comprend :
+\begin{itemize}
+\item un \textbf{catalogue} de 20 circuits en vente (21 en base, un circuit en doublon est dépublié) avec filtres par région et par saison, fiches détaillées, programme jour par jour, carte, hébergements recommandés ;
+\item un \textbf{parcours de réservation} avec calcul du prix, options (guide mandarinophone, cuisine chinoise, transfert aéroport, chambre individuelle), paiement par Konnect en dinars ;
+\item un \textbf{mode devis} quand le paiement en ligne n'est pas encore ouvert : la réservation se transforme en demande de devis préremplie ;
+\item un \textbf{formulaire sur-mesure}, un formulaire de contact, une foire aux questions et un journal ;
+\item un \textbf{espace client} : réservations, suivi, annulation en ligne selon les règles, favoris ;
+\item un \textbf{back-office d'administration}, en français, avec tableau de bord, éditeur des circuits, des expériences et des articles dans les trois langues, traitement des réservations et des demandes, carnet de voyage en PDF, journal d'audit, gestion de l'équipe ;
+\item des \textbf{aides fondées sur l'IA générative} (composeur de voyage à partir d'une phrase, recherche par photo) qui ne font que comprendre une demande : aucun lieu ni prix n'est inventé ;
+\item trois langues : chinois (langue par défaut), français, anglais.
+\end{itemize}
+
+\section{Méthodologie de développement}
+Trois grandes familles de méthodes s'offrent à un projet logiciel.
+\begin{description}
+\item[Cycle en cascade (waterfall).] Les phases (analyse, conception, réalisation, tests) se suivent sans retour. Le planning est lisible, mais les erreurs d'exigence se découvrent tard.
+\item[Cycle en V.] Variante de la cascade où chaque phase de conception a une phase de test correspondante. Il convient aux systèmes dont le cahier des charges est figé.
+\item[Méthodes itératives et agiles (Scrum, Kanban).] Le produit est construit par cycles courts (sprints) ; chaque sprint livre une version utilisable ; le retour d'expérience oriente le suivant.
+\end{description}
+
+\section{Choix de la méthodologie}
+Nous avons retenu une \textbf{démarche itérative et agile, inspirée de Scrum}, avec des sprints courts et un carnet de produit priorisé par la méthode MoSCoW (chapitre 2). Trois raisons justifient ce choix.
+\begin{enumerate}
+\item \textbf{Le besoin évolue en cours de route.} Le projet est parti du seul Sud tunisien ; la direction artistique et l'offre ont ensuite été élargies à tout le pays (concept « Trois Tunisie », 20 circuits). Une méthode en cascade aurait imposé de recommencer.
+\item \textbf{Le délai est court} (deux semaines) et le travail est mené par une seule personne : chaque sprint doit laisser un site fonctionnel et testé.
+\item \textbf{La qualité se vérifie en continu} : les tests unitaires et de bout en bout sont écrits avec les fonctions, et l'intégration continue les relance à chaque envoi.
+\end{enumerate}
+L'historique du dépôt (44 commits) permet de reconstituer quatre sprints réels.
+\begin{table}[htbp]
+\centering\small
+\caption{Sprints reconstitués à partir de l'historique du dépôt}
+\begin{tabular}{|L{1.0cm}|L{3.0cm}|L{2.4cm}|L{1.4cm}|L{5.0cm}|}
+\hline\hrow \textbf{N°} & \textbf{Période} & \textbf{Thème} & \textbf{Commits} & \textbf{Livrables principaux}\\\hline
+S1 & 24 au 29 novembre & Identité visuelle et vitrine & 15 & Accueil Sidi Bou Saïd, intro de la porte, circuits en arche, concept « Trois Tunisie », FAQ, règle « aucune photo répétée »\\\hline
+S2 & 1 et 2 décembre & Comptes et configuration & 4 & Identité de l'agence, connexion et inscription, mot de passe oublié, modes et validation des variables (phase 1)\\\hline
+S3 & 3 et 4 décembre & Socle de production & 7 & PostgreSQL et migrations, emails réels et Turnstile, éditeur du back-office, sécurité, paiement Konnect, tests, CI, mentions légales (phases 2 à 6)\\\hline
+S4 & 5 et 6 décembre & IA, performance, offre complète & 18 & IA générative, OTP admin par email, pages statiques, mode devis, mobile, 20 circuits sur toute la Tunisie, carte des gouvernorats, refonte du composeur, sessions admin, équipe\\\hline
+\end{tabular}
+\end{table}
+Chaque sprint se termine par une démonstration et une relecture des exigences ; les écarts constatés sont consignés dans les consignes du projet (fichier \code{CLAUDE.md}) et dans le fichier \code{README.md}, mis à jour dans le même commit que la modification qu'ils décrivent.
+
+\section{Diagramme de Gantt}
+Le diagramme ci-dessous est établi à partir des dates réelles des commits, du 23 novembre au 6 décembre 2026. Le cadrage commence le 23 novembre ; le premier commit date du 24. Les jalons correspondent à des commits identifiés.
+
+\begin{figure}[htbp]
+\centering
+\begin{ganttchart}[
+  time slot format=isodate,
+  x unit=0.62cm, y unit title=0.55cm, y unit chart=0.66cm,
+  title height=1, title label font=\scriptsize, title/.append style={draw=black,fill=gris},
+  vgrid={*1{draw=black!25}}, hgrid style/.style={draw=black!15},
+  bar/.append style={fill=black!75,draw=black}, bar label font=\small,
+  milestone/.append style={fill=black,draw=black}, milestone label font=\small,
+  group/.append style={fill=black!50,draw=black},
+  bar label node/.append style={align=left, anchor=east, text width=4.6cm},
+  milestone label node/.append style={align=left, anchor=east, text width=4.6cm}
+]{2026-11-23}{2026-12-06}
+\gantttitlecalendar{month=name, day} \\
+\ganttbar{Cadrage et premières exigences}{2026-11-23}{2026-11-24}\\
+\ganttbar{S1 Identité visuelle et vitrine}{2026-11-24}{2026-11-29}\\
+\ganttbar{S2 Comptes et configuration}{2026-12-01}{2026-12-02}\\
+\ganttbar{S3 Socle de production}{2026-12-03}{2026-12-04}\\
+\ganttbar{S4 IA, performance, offre complète}{2026-12-05}{2026-12-06}\\
+\ganttmilestone{Site complet (1er commit)}{2026-11-24}\\
+\ganttmilestone{Porte entre les pages}{2026-11-29}\\
+\ganttmilestone{Phases 1 à 6 terminées}{2026-12-03}\\
+\ganttmilestone{Site prêt à publier}{2026-12-05}\\
+\ganttmilestone{Offre sur toute la Tunisie}{2026-12-06}
+\end{ganttchart}
+\caption{Diagramme de Gantt du projet (dates réelles des commits)}
+\end{figure}
+
+Les quatre derniers jours (du 3 au 6 décembre) concentrent 25 des 44 commits : le socle de production, l'intelligence artificielle et l'élargissement de l'offre ont été menés très vite. Le calendrier du projet est donc dense, et la conclusion en tire les enseignements.
+
+\section{Conclusion}
+Le projet répond à un besoin réel : donner à une petite agence tunisienne un site professionnel en mandarin, capable de vendre des circuits sur trois régions avec un paiement en dinars. Le choix d'une méthode itérative s'est imposé par le besoin changeant et le délai court. Le chapitre suivant formalise les besoins : acteurs, élicitation, exigences non fonctionnelles, priorisation, spécification et modélisation des cas d'utilisation.

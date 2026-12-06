@@ -1,0 +1,47 @@
+@startuml
+!include style.iuml
+skinparam ActivityBorderThickness 1
+|Client|
+start
+:Choisir circuit, date, voyageurs, options;
+:Voir l'aperçu du prix;
+|Système|
+if (Paiement en ligne ouvert ?) then (non)
+  :Proposer « Demander un devis »;
+  |Client|
+  :Envoyer la demande sur-mesure préremplie;
+  |Système|
+  :Enregistrer la demande, notifier l'agence;
+  stop
+else (oui)
+endif
+|Client|
+if (Connecté ?) then (non)
+  :Se connecter;
+else (oui)
+endif
+:Accepter les conditions de vente et valider;
+|Système|
+:Recalculer le prix côté serveur;
+if (Date entre demain et 730 jours ?) then (non)
+  :Refuser la réservation;
+  stop
+else (oui)
+  :Créer la réservation (PENDING) et le paiement;
+endif
+|Client|
+:Payer sur la page Konnect;
+|Système|
+fork
+  :Webhook : redemander le statut à Konnect;
+fork again
+  :Page de retour : vérifier toutes les 4 s;
+end fork
+if (completed, TND, montant et référence conformes ?) then (oui)
+  :Confirmer une seule fois (PENDING vers CONFIRMED);
+  :Envoyer les emails à l'agence et au client;
+else (non)
+  :Laisser en attente, lien réutilisable 30 min;
+endif
+stop
+@enduml

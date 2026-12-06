@@ -1,0 +1,59 @@
+\documentclass[border=3pt]{standalone}
+\input{diag-style}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+% acteurs principaux
+\actor{V}{0,-2.9}{Visiteur}
+\actor{C}{0,-9.2}{Client}
+\actor{A}{0,-15.4}{Administrateur}
+% cas : visiteur
+\ucase{U1}{5.2,0}{UC1 Consulter le catalogue,\\ les fiches et la carte}
+\ucase{U2}{5.2,-1.15}{UC2 Demander un devis\\ ou un voyage sur-mesure}
+\ucase{U3}{5.2,-2.3}{UC3 Écrire à l'agence}
+\ucase{U4}{5.2,-3.45}{UC4 Composer un voyage\\ par une phrase}
+\ucase{U5}{5.2,-4.6}{UC5 Rechercher par photo}
+\ucase{U6}{5.2,-5.75}{UC6 S'inscrire et confirmer\\ son email}
+% client
+\ucase{U7}{5.2,-7.6}{UC7 S'authentifier}
+\ucase{U8}{5.2,-8.75}{UC8 Réserver un circuit}
+\ucase{U9}{5.2,-9.9}{UC9 Payer en ligne}
+\ucase{U10}{5.2,-11.05}{UC10 Gérer son compte\\ (suivi, annulation, favoris)}
+% admin
+\ucase{U11}{5.2,-12.9}{UC11 S'authentifier avec\\ second facteur}
+\ucase{U12}{5.2,-14.05}{UC12 Gérer le catalogue\\ et le journal}
+\ucase{U13}{5.2,-15.2}{UC13 Traiter réservations,\\ demandes et messages}
+\ucase{U14}{5.2,-16.35}{UC14 Envoyer un carnet\\ de voyage}
+\ucase{U15}{5.2,-17.5}{UC15 Consulter le tableau de\\ bord et le journal d'audit}
+\ucase{U16}{5.2,-18.65}{UC16 Gérer l'équipe\\ et les clients}
+% cas système (inclus)
+\ucase{U17}{11.2,-6.7}{UC17 Vérifier l'anti-robot}
+\ucase{U18}{11.2,-13.8}{UC18 Notifier par email}
+% limite du système
+\node[draw,thick,inner xsep=0pt,fit=(U1)(U16)(U17)(U18),inner sep=.45cm,label={[font=\small\bfseries,anchor=north west,xshift=3pt]north west:Jasmin Secret}] (SYS) {};
+% acteurs externes
+\actor{T}{15.6,-6.7}{Turnstile}
+\actor{G}{15.6,-2.4}{Gemini}
+\actor{K}{15.6,-9.9}{Konnect}
+\actor{M}{15.6,-13.8}{Gmail SMTP}
+% associations acteurs
+\foreach \u in {U1,U2,U3,U4,U5,U6} \draw[assoc] (V-c) -- (\u);
+\foreach \u in {U7,U8,U9,U10} \draw[assoc] (C-c) -- (\u);
+\foreach \u in {U11,U12,U13,U14,U15,U16} \draw[assoc] (A-c) -- (\u);
+% généralisations
+\draw[gen] (C-t) -- (V-b);
+\draw[gen] (A-t) -- (C-b);
+% inclusions et extension
+\draw[inc] (U8) -- node[right,font=\tiny\itshape]{<<include>>} (U7);
+\draw[inc] (U9) -- node[right,font=\tiny\itshape]{<<include>>} (U8);
+\draw[inc] (U11.east) to[out=0,in=0,looseness=2.3] node[right,font=\tiny\itshape,pos=.5]{<<extend>>} (U7.east);
+\foreach \u in {U2,U3,U6,U7} \draw[inc] (\u.east) -- ++(.95,0) |- (U17.west);
+\foreach \u in {U2,U3,U9,U13,U14} \draw[inc] (\u.east) -- ++(1.55,0) |- (U18.west);
+\node[font=\tiny\itshape,fill=white,inner sep=1pt] at (9.5,-6.1) {<<include>>};\node[font=\tiny\itshape,fill=white,inner sep=1pt] at (9.6,-12.6) {<<include>>};
+% systèmes externes
+\draw[assoc] (U17.east) -- (T-c);
+\draw[assoc] (U18.east) -- (M-c);
+\draw[assoc] (U4.east) -- (G-c);
+\draw[assoc] (U5.east) -- (G-c);
+\draw[assoc] (U9.east) -- (K-c);
+\end{tikzpicture}
+\end{document}
