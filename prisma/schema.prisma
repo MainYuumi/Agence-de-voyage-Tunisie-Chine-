@@ -69,6 +69,10 @@ model User {
   totpEnabledAt   DateTime?
   /// Last 30-second step accepted: a code cannot be used twice.
   totpLastStep    Int?
+  /// Last sign-in that went through (password step), for the team list.
+  lastLoginAt     DateTime?
+  /// Last time the admin proved the second factor (sign-in or re-check): team actions ask again after 10 minutes.
+  mfaVerifiedAt   DateTime?
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
   bookings        Booking[]
@@ -400,4 +404,20 @@ model RateLimitHit {
   createdAt DateTime @default(now())
 
   @@index([key, createdAt])
+}
+
+/// Invitation to join the team (lib/admin-team.ts): the link carries a random token, only its keyed hash is stored.
+/// Valid 48 hours, usable once.
+model AdminInvitation {
+  id             String    @id @default(cuid())
+  email          String
+  tokenHash      String    @unique
+  invitedById    String?
+  invitedByEmail String
+  expiresAt      DateTime
+  usedAt         DateTime?
+  revokedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([email])
 }

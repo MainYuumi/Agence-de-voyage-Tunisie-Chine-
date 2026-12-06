@@ -8,3 +8,6 @@ export const POSTCARDS = [
 ] as const;
 
 export const POSTCARD_PHOTOS = POSTCARDS.map((p) => p.photo);
+
+/** Banner of the customer area (/compte): reserved to that page. */
+export const ACCOUNT_BANNER = PHOTOS.accountBanner;

@@ -448,5 +448,15 @@
   "width": 1800,
   "height": 1159,
   "orig": "4613x2970"
+ },
+ "accountBanner": {
+  "slug": "account-banner",
+  "title": "Sidi Bou Said panoramic.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Sidi_Bou_Said_panoramic.JPG",
+  "author": "OsamaK",
+  "license": "CC BY-SA 3.0",
+  "width": 1800,
+  "height": 396,
+  "orig": "4912x1080"
  }
 }

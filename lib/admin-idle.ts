@@ -1,4 +1,4 @@
-import { ADMIN_IDLE_MS, ADMIN_IDLE_WARNING_MS } from "@/auth.config";
+import { ADMIN_IDLE_MS, ADMIN_IDLE_WARNING_MS } from "@/lib/admin-session-limits";
 
 export type IdleState = { phase: "active" } | { phase: "warning"; secondsLeft: number } | { phase: "expired" };
 

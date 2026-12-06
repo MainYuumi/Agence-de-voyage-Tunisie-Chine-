@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BOOKING_STATUSES, REGIONS, REQUEST_STATUSES, ROLES, THEMES, TOUR_REGIONS } from "./constants";
+import { BOOKING_STATUSES, REGIONS, REQUEST_STATUSES, THEMES, TOUR_REGIONS } from "./constants";
 import { isPhotoKey } from "./images";
 
 /** A photo-library key, or an image on the Unsplash CDN (the only remote host allowed by next/image). */
@@ -136,4 +136,3 @@ export const requestUpdateSchema = z.object({
   reply: z.string().trim().max(5000).optional(),
   sendEmail: z.boolean().optional(),
 });
-export const roleSchema = z.object({ id: z.string().cuid(), role: z.enum(ROLES) });

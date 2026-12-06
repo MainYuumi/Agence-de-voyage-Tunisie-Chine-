@@ -24,7 +24,7 @@ export default async function RequestsPage({ params }: Props) {
 
   if (requests.length === 0) {
     return (
-      <div className="max-w-xl py-10">
+      <div className="max-w-xl">
         <p className="lead">{t("noRequests")}</p>
         <Link href="/sur-mesure" className="btn btn-primary mt-8">
           {bespoke("title")}
@@ -36,7 +36,7 @@ export default async function RequestsPage({ params }: Props) {
   return (
     <ol className="space-y-6">
       {requests.map((r) => (
-        <li key={r.id} className="grid gap-8 border border-rule bg-surface p-6 md:grid-cols-2 md:p-8">
+        <li key={r.id} className="grid gap-8 border border-rule bg-surface p-6 md:grid-cols-2 md:p-8 [&>*]:min-w-0">
           <div>
             <div className="flex flex-wrap items-center gap-3">
               <StatusBadge status={r.status} label={s(r.status as "NEW")} />
@@ -78,10 +78,10 @@ export default async function RequestsPage({ params }: Props) {
             </dl>
             {r.message ? <p className="mt-6 border-l border-rule pl-4 text-sm text-muted">{r.message}</p> : null}
           </div>
-          <div className="md:border-l md:border-rule md:pl-8">
-            <p className="eyebrow">{t("reply")}</p>
+          <div className={`self-start p-6 md:p-7 ${r.reply ? "border-l-4 border-blue-deep bg-blue-deep/[0.06]" : "border border-dashed border-rule"}`}>
+            <p className="eyebrow">{r.reply ? t("replyFrom") : t("reply")}</p>
             {r.reply ? (
-              <p className="mt-4 whitespace-pre-line leading-relaxed">{r.reply}</p>
+              <p className="mt-4 whitespace-pre-line font-serif text-xl leading-relaxed text-ink">{r.reply}</p>
             ) : (
               <p className="mt-4 text-muted">{t("awaitingReply")}</p>
             )}

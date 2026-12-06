@@ -1,15 +1,13 @@
 import type { NextAuthConfig } from "next-auth";
 import type { Role } from "@/lib/constants";
 import { readToken } from "@/lib/signed-token";
+import { ADMIN_IDLE_MS, ADMIN_IDLE_WARNING_MS } from "@/lib/admin-session-limits";
 
 /** Without « Se souvenir de moi », a session ends after this long (otherwise: 30 days, maxAge below). */
 const SHORT_SESSION_MS = 12 * 60 * 60 * 1000;
 /** Admin sessions end after this long, even when the admin keeps working, whatever « Se souvenir de moi » says. */
 export const ADMIN_SESSION_MS = 8 * 60 * 60 * 1000;
-/** An admin session also ends after this long without activity (the browser reports activity: see AdminSessionGuard). */
-export const ADMIN_IDLE_MS = 30 * 60 * 1000;
-/** The admin is warned this long before the idle limit. */
-export const ADMIN_IDLE_WARNING_MS = 2 * 60 * 1000;
+export { ADMIN_IDLE_MS, ADMIN_IDLE_WARNING_MS };
 
 /**
  * Edge-safe part of the Auth.js config, used by the middleware.

@@ -328,6 +328,15 @@ Champs `.field-soft` (blanc, bordure `#8F8170`, 48 px, focus bordure + halo bleu
 Jeton de réinitialisation signé sans table (`lib/password-reset.ts`), envoyé par `sendMail`. « Se souvenir de moi » : 30 jours,
 sinon 12 h (callback `jwt`). Ces pages sont hors sitemap (noindex).
 
+## Équipe et clients du back-office
+- `/admin/utilisateurs` (clients : `lib/admin-clients.ts`) et `/admin/utilisateurs/equipe` (`lib/actions/team.ts`, `lib/admin-team.ts`). Plus de changement de rôle direct : un admin entre par invitation (`AdminInvitation`, jeton HMAC, 48 h, usage unique, page publique `/admin/invitation/[token]` exclue de `needsSession` dans le middleware) et sort par retrait (retape l'email ; jamais soi-même).
+- Toute action d'équipe vérifie `isMfaFresh(User.mfaVerifiedAt)` (10 min) et répond `reverify` : `TeamProvider` (client) ouvre la boîte de code puis rejoue l'action. Ne pas envelopper ces actions dans `useTransition` (une action lancée pendant une transition en attente attend sa fin : blocage).
+- Un composant client ne doit importer ni `auth.config.ts` ni `lib/admin-team.ts` (`node:crypto`) : constantes de session dans `lib/admin-session-limits.ts`.
+- Nouvelle action admin : libellé dans `ACTIONS` de la page d'audit.
+
+## Espace client (/compte)
+Layout `app/[locale]/compte/layout.tsx` : bannière en arche (photo `accountBanner`, réservée à la page : `lib/composer-postcards.ts`, `lib/photo-usage.ts`), salutation `firstName(...)`, `AccountNav` (pastilles, vrais liens, `aria-current`). Page réservations : carte d'embarquement (`.pass-main` / `.pass-stub`, `TourMiniMap` serveur réutilise `lib/map/route.ts`), `BookingTimeline` (`bookingStep`). Noms : toujours `formatPersonName` / `initials` / `firstName` (`lib/person-name.ts`, test unitaire), à réutiliser dans `/admin`. Toute photo ajoutée : `scripts/geo/fetch-photos.py` + `lib/images.ts` + `docs/credits.md`.
+
 ## Éditeur du back-office
 Circuits, expériences et articles partagent `components/admin/editor/` : onglets de langue (`lang.tsx`, un seul onglet,
 panneaux `hidden` et non démontés), `ImageField` (galerie de la photothèque, photos utilisées grisées via `lib/photo-usage.ts`),

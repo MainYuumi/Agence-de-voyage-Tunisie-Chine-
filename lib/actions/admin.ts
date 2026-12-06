@@ -12,7 +12,6 @@ import {
   bookingStatusSchema,
   experienceSchema,
   requestUpdateSchema,
-  roleSchema,
   tourSchema,
   type ArticleFormInput,
   type ExperienceFormInput,
@@ -206,17 +205,3 @@ export async function updateRequest(input: {
 }
 
 /* ---------- Users ---------- */
-
-export async function setUserRole(input: { id: string; role: string }): Promise<ActionResult> {
-  const actor = await adminActor();
-  const parsed = roleSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Rôle invalide" };
-  if (parsed.data.id === actor.id && parsed.data.role !== "ADMIN") {
-    return { ok: false, error: "Vous ne pouvez pas retirer votre propre rôle administrateur." };
-  }
-  const user = await prisma.user.update({ where: { id: parsed.data.id }, data: { role: parsed.data.role }, select: { email: true } });
-  // A promoted user sets up the second factor at the next sign-in (lib/admin.ts).
-  await audit(actor, "user.role", user.email, { role: parsed.data.role });
-  revalidatePath("/admin/utilisateurs");
-  return { ok: true };
-}

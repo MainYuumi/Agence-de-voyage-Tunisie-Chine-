@@ -49,6 +49,7 @@ PHOTOS = {
  "tunisTerraces": ("tunis-medina-terraces", "Terrasses de la médina de Tunis.jpg"),
  "gafsaOasis": ("gafsa-oasis-kasbah", "Vue sur l'oasis, prise depuis la casbah - A65S.jpg"),
  "byrsaPanorama": ("byrsa-panorama", "Byrsa panorama.jpg"),
+ "accountBanner": ("account-banner", "Sidi Bou Said panoramic.JPG"),
  "postcardGhilane": ("postcard-ghilane", "Ksar Ghilane, Tunisia (Unsplash).jpg"),
  "postcardSbeitla": ("postcard-sbeitla", "Trois temples de Sbeitla.jpg"),
  "postcardHammamet": ("postcard-hammamet", "Plage de Hammamet, septembre 2013.jpg"),

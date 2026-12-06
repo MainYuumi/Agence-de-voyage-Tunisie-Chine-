@@ -61,6 +61,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         if (!user.emailVerified) throw new SignInRefused("unverified");
 
         await clearHits(LOGIN_FAIL_LIMIT.scope, email);
+        await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
         if (user.role === "ADMIN") await audit({ id: user.id, email: user.email }, "auth.login.password");
         return { id: user.id, email: user.email, name: user.name, role: user.role as Role, remember: parsed.data.remember !== "0" };
       },

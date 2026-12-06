@@ -3,19 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Activity, BookOpenText, CalendarCheck, Compass, FileText, LayoutDashboard, Menu, MessageSquare, ShieldCheck, Sparkles, Users, X, type LucideIcon } from "lucide-react";
 
-const ITEMS = [
-  { href: "/admin", label: "Tableau de bord" },
-  { href: "/admin/reservations", label: "Réservations" },
-  { href: "/admin/circuits", label: "Circuits" },
-  { href: "/admin/experiences", label: "Expériences" },
-  { href: "/admin/journal", label: "Journal" },
-  { href: "/admin/demandes", label: "Demandes sur-mesure" },
-  { href: "/admin/messages", label: "Messages" },
-  { href: "/admin/utilisateurs", label: "Utilisateurs" },
-  { href: "/admin/securite", label: "Sécurité" },
-  { href: "/admin/audit", label: "Journal d’audit" },
+const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/admin", label: "Tableau de bord", icon: LayoutDashboard },
+  { href: "/admin/reservations", label: "Réservations", icon: CalendarCheck },
+  { href: "/admin/circuits", label: "Circuits", icon: Compass },
+  { href: "/admin/experiences", label: "Expériences", icon: Sparkles },
+  { href: "/admin/journal", label: "Journal", icon: BookOpenText },
+  { href: "/admin/demandes", label: "Demandes sur-mesure", icon: FileText },
+  { href: "/admin/messages", label: "Messages", icon: MessageSquare },
+  { href: "/admin/utilisateurs", label: "Utilisateurs", icon: Users },
+  { href: "/admin/securite", label: "Sécurité", icon: ShieldCheck },
+  { href: "/admin/audit", label: "Journal d’audit", icon: Activity },
 ];
 
 export function AdminNav({ counts }: { counts: { requests: number; messages: number } }) {
@@ -38,7 +38,8 @@ export function AdminNav({ counts }: { counts: { requests: number; messages: num
       </button>
       <nav id="admin-nav" aria-label="Administration" className={`${open ? "block" : "hidden"} w-full lg:mt-10 lg:block`}>
         <ul className="space-y-1 py-4 lg:py-0">
-          {ITEMS.map((item, i) => {
+          {ITEMS.map((item) => {
+            const Icon = item.icon;
             const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
             const n = badge(item.href);
             return (
@@ -47,11 +48,11 @@ export function AdminNav({ counts }: { counts: { requests: number; messages: num
                   href={item.href}
                   onClick={() => setOpen(false)}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-baseline gap-3 border-l-2 py-2 pl-4 text-sm transition-colors ${
-                    active ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
+                  className={`flex items-center gap-3 rounded-sm border-l-4 py-2.5 pl-3 pr-2 text-sm transition-colors ${
+                    active ? "border-blue-deep bg-blue-deep/10 font-semibold text-blue-deep" : "border-transparent text-ink/80 hover:bg-blue-deep/5 hover:text-ink"
                   }`}
                 >
-                  <span className="index-num w-5 text-xs">{String(i + 1).padStart(2, "0")}</span>
+                  <Icon size={18} strokeWidth={1.5} aria-hidden className="shrink-0" />
                   <span className="flex-1">{item.label}</span>
                   {n > 0 ? (
                     <span className="mr-2 border border-sea/40 px-1.5 text-[0.65rem] text-sea" aria-label={`${n} non traité(s)`}>

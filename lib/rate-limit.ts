@@ -45,6 +45,10 @@ export const AI_PHOTO_LIMIT = { scope: "ai:photo", max: 10, windowMs: 60 * MIN }
 /** Admin sign-in code by email: one send per minute and five per hour, per account (a new send cancels the previous code). */
 export const OTP_SEND_MINUTE_LIMIT = { scope: "mfa:otp:minute", max: 1, windowMs: MIN } as const;
 export const OTP_SEND_HOUR_LIMIT = { scope: "mfa:otp:hour", max: 5, windowMs: 60 * MIN } as const;
+/** Admin invitations sent: ten per hour per administrator. */
+export const TEAM_INVITE_LIMIT = { scope: "team:invite", max: 10, windowMs: 60 * MIN } as const;
+/** Invitation links opened to create a password: per IP. */
+export const INVITE_ACCEPT_LIMIT = { scope: "team:accept", max: 10, windowMs: 60 * MIN } as const;
 /** Wrong second-factor codes per admin account. */
 export const MFA_FAIL_LIMIT = { scope: "mfa:fail", max: 5, windowMs: 15 * MIN } as const;
 

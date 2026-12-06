@@ -149,6 +149,7 @@ sans autre retouche. Le crédit (auteur, licence, « Wikimedia Commons ») s'aff
 | `postcardGhilane` | `postcard-ghilane` | [Ksar Ghilane, Tunisia (Unsplash)](https://commons.wikimedia.org/wiki/File:Ksar_Ghilane%2C_Tunisia_%28Unsplash%29.jpg) | Jérôme Prax | CC0 |
 | `postcardSbeitla` | `postcard-sbeitla` | [Trois temples de Sbeitla](https://commons.wikimedia.org/wiki/File:Trois_temples_de_Sbeitla.jpg) | IssamBarhoumi | CC BY-SA 4.0 |
 | `postcardHammamet` | `postcard-hammamet` | [Plage de Hammamet, septembre 2013](https://commons.wikimedia.org/wiki/File:Plage_de_Hammamet%2C_septembre_2013.jpg) | Habib M'henni | CC BY-SA 3.0 |
+| `accountBanner` | `account-banner` | [Sidi Bou Said panoramic](https://commons.wikimedia.org/wiki/File:Sidi_Bou_Said_panoramic.JPG) | OsamaK | CC BY-SA 3.0 |
 | `sfaxRamparts` | `sfax-ramparts` | [Remparts de Medina Sfax](https://commons.wikimedia.org/wiki/File:Remparts_de_Medina_Sfax.jpg) | Achref.jemoui | CC BY-SA 4.0 |
 | `gharElMelhBeach` | `ghar-el-melh-beach` | [Plage Ghar el Melh](https://commons.wikimedia.org/wiki/File:Plage_Ghar_el_Melh.jpg) | Smailtn | CC BY-SA 4.0 |
 

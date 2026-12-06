@@ -121,6 +121,15 @@ Chaque notification contient tous les champs saisis et un bouton vers la fiche d
 
 **Tester les vrais emails** : renseigner `SMTP_USER`, `SMTP_PASS` et `AGENCY_INBOX` dans `.env`, relancer le serveur, envoyer un message depuis `/fr/contact` avec une adresse à soi : la notification arrive dans `AGENCY_INBOX`, l’accusé de réception dans la boîte saisie.
 
+## Administration : utilisateurs et équipe
+
+`/admin/utilisateurs` a deux onglets.
+- **Clients** : chiffres clés (total, nouveaux ce mois-ci, avec réservation, répartition 中文 / FR / EN), recherche (nom, email), filtres (langue, date d'inscription, avec / sans réservation), tri, pagination (20), export CSV (`/api/admin/users`, audité), panneau latéral de détail (`?client=<id>` : contact, réservations, demandes sur-mesure, messages). Plus de menu de rôle.
+- **Équipe** (`/admin/utilisateurs/equipe`) : nom, email, dernière connexion, état de la double authentification, date d'ajout. « Inviter un administrateur » envoie un lien par email (48 h, usage unique, jeton haché en base, `/admin/invitation/<jeton>` public) ; la personne choisit nom et mot de passe, puis configure la double authentification à la première connexion. Retrait : saisie de l'email de la personne ; le compte redevient `CLIENT`, ses codes sont supprimés ; impossible de se retirer soi-même.
+- Chaque action d'équipe redemande un code (email ou application) si la dernière vérification date de plus de 10 minutes (`User.mfaVerifiedAt`). Tout est inscrit au journal d'audit (`team.*`, `client.export`).
+- Style de tout `/admin` : bandeau bleu profond, cartes blanches, pastilles de statut colorées, icônes Lucide, état actif visible.
+- Tests : `tests/unit/admin-team.test.ts`, `tests/e2e/admin-team.spec.ts`.
+
 ## Sécurité
 
 **Connexion** (`auth.ts`). Toutes les protections sont dans `authorize` d’Auth.js, et non dans le formulaire : la route `/api/auth/callback/credentials` peut être appelée directement. Dans l’ordre :
@@ -364,7 +373,7 @@ Remove-Item Env:ADMIN_PASSWORD
 - Connexion, inscription, mot de passe oublié et nouveau mot de passe, dans le même style : une carte blanche centrée (440 px au plus) dont le sommet est une arche de porte de Sidi Bou Saïd, fin contour bleu profond et ombre très douce, sur le fond crème du site avec la ferronnerie à très faible opacité ; en haut de la carte, la fleur de jasmin du favicon, le titre et un sous-titre d’une ligne ; une fine frise de céramique bleue sous la carte. Pas de photo. Œil pour afficher le mot de passe, « Se souvenir de moi », « Mot de passe oublié ? », bouton de chargement ; à l’inscription, indicateur de robustesse et case CGV + confidentialité obligatoire, puis lien de confirmation envoyé par email (voir [Sécurité](#sécurité)).
 - Mot de passe oublié (`/mot-de-passe-oublie`) : la page explique la démarche en trois étapes, puis envoie un lien par email (SMTP), valable une heure et utilisable une seule fois ; il mène à `/mot-de-passe-oublie/nouveau`, puis retour à la connexion avec un message de confirmation. La réponse est la même qu’un compte existe ou non.
 
-**Espace client** `/compte` : réservations (détail, paiement à finaliser, annulation en ligne si le départ est à plus de 30 jours), demandes sur-mesure et réponses de l’agence, favoris, profil (nom, téléphone, WeChat, langue).
+**Espace client** `/compte` (refonte « Sidi Bou Saïd », mêmes données et même logique) : bannière en arche pleine largeur (panorama de Sidi Bou Saïd, Wikimedia Commons, crédit visible, brins de jasmin), « Bonjour <prénom> » en serif (nom mis en forme : majuscule initiale, jamais tout en capitales, `lib/person-name.ts`), quatre onglets en pastilles qui sont de vraies pages (`/compte`, `/compte/demandes`, `/compte/favoris`, `/compte/profil` : l'onglet est dans l'adresse, accessible au clavier). Réservations : « Votre prochain voyage » en carte d'embarquement (photo en arche, dates, voyageurs, statut, compte à rebours J-x, mini-carte SVG du trajet construite côté serveur par `TourMiniMap`, bouton « Voir le détail » ; sans voyage, état vide avec « Composer mon voyage »), trois chiffres clés (réservations, demandes en cours, favoris), billets avec frise de statut demande → confirmée → voyage → terminé (`BookingTimeline`, annulation en ligne si le départ est à plus de 30 jours). Demandes : la réponse de l'agence est mise en avant. Favoris : galerie en arches, retrait d'un clic. Profil : avatar aux initiales dans une couronne de jasmin, « profil complété à X % » (nom, email, téléphone, WeChat), champs sur deux colonnes, langue en pastilles 中文 / Français / English, message après enregistrement.
 
 **Administration** `/admin` (rôle `ADMIN`, interface en français)
 - Tableau de bord : chiffre d’affaires confirmé, réservations, taux de conversion, panier moyen, CA par mois et circuits les plus vendus (Recharts), avec les données en tableau.

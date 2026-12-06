@@ -1587,6 +1587,18 @@ export const PHOTOS = {
       en: "The beach of Hammamet and the calm sea",
     },
   },
+  accountBanner: {
+    src: c("account-banner"),
+    width: 1800,
+    height: 396,
+    credit: "OsamaK · CC BY-SA 3.0 / Wikimedia Commons",
+    place: { zh: "西迪布赛义德", fr: "Sidi Bou Saïd", en: "Sidi Bou Said" },
+    alt: {
+      zh: "西迪布赛义德白墙蓝窗的全景",
+      fr: "Panorama de Sidi Bou Saïd, ses maisons blanches et ses volets bleus",
+      en: "Panorama of Sidi Bou Said, its white houses and blue shutters",
+    },
+  },
 } satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof PHOTOS;
