@@ -67,10 +67,11 @@ test("composeur : l'itinéraire, la carte, la frise des jours et le prix tiennen
   await expect(page.locator('ol[aria-label="Votre itinéraire"] > li')).toHaveCount(8);
   await page.waitForTimeout(600);
   await expectFits(page, "/fr/composer (résultat)");
-  // The strip of days scrolls under the finger instead of widening the page.
-  const strip = await page.locator('ol[aria-label="Votre itinéraire"]').evaluate((el) => ({ client: el.clientWidth, scroll: el.scrollWidth }));
-  expect(strip.client).toBeLessThanOrEqual(375);
-  expect(strip.scroll).toBeGreaterThan(strip.client);
+  // The compact ticket is pinned to the bottom of the screen while the full ticket is out of sight.
+  await expect(page.getByTestId("ticket-bar").getByRole("button", { name: "Recevoir ce voyage" })).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.waitForTimeout(300);
+  await expectFits(page, "/fr/composer (résultat)", 360);
 });
 
 test("360 px : accueil (carte), catalogue et fiches de chaque région, dans les trois langues", async ({ page }) => {

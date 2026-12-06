@@ -418,5 +418,35 @@
   "width": 1800,
   "height": 1121,
   "orig": "4697x2927"
+ },
+ "postcardGhilane": {
+  "slug": "postcard-ghilane",
+  "title": "Ksar Ghilane, Tunisia (Unsplash).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ksar_Ghilane%2C_Tunisia_%28Unsplash%29.jpg",
+  "author": "Jérôme Prax jeromeprax",
+  "license": "CC0",
+  "width": 1800,
+  "height": 1200,
+  "orig": "5184x3456"
+ },
+ "postcardSbeitla": {
+  "slug": "postcard-sbeitla",
+  "title": "Trois temples de Sbeitla.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Trois_temples_de_Sbeitla.jpg",
+  "author": "IssamBarhoumi",
+  "license": "CC BY-SA 4.0",
+  "width": 1800,
+  "height": 1200,
+  "orig": "6000x4000"
+ },
+ "postcardHammamet": {
+  "slug": "postcard-hammamet",
+  "title": "Plage de Hammamet, septembre 2013.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Plage_de_Hammamet%2C_septembre_2013.jpg",
+  "author": "Habib M'henni",
+  "license": "CC BY-SA 3.0",
+  "width": 1800,
+  "height": 1159,
+  "orig": "4613x2970"
  }
 }

@@ -49,6 +49,9 @@ PHOTOS = {
  "tunisTerraces": ("tunis-medina-terraces", "Terrasses de la médina de Tunis.jpg"),
  "gafsaOasis": ("gafsa-oasis-kasbah", "Vue sur l'oasis, prise depuis la casbah - A65S.jpg"),
  "byrsaPanorama": ("byrsa-panorama", "Byrsa panorama.jpg"),
+ "postcardGhilane": ("postcard-ghilane", "Ksar Ghilane, Tunisia (Unsplash).jpg"),
+ "postcardSbeitla": ("postcard-sbeitla", "Trois temples de Sbeitla.jpg"),
+ "postcardHammamet": ("postcard-hammamet", "Plage de Hammamet, septembre 2013.jpg"),
 }
 strip = lambda s: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s or "")).strip()
 def fetch(url, tries=6):

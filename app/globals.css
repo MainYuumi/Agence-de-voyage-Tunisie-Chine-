@@ -962,3 +962,41 @@ html.admin-root body {
     line-height: 1.5;
   }
 }
+
+/* Composer: ruled paper of the letter (line height matches the textarea: 2.4rem, 3rem from 640 px). */
+.letter-lines {
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(2.4rem - 1px), rgba(15, 91, 167, 0.16) calc(2.4rem - 1px), rgba(15, 91, 167, 0.16) 2.4rem);
+  background-attachment: local;
+}
+@media (min-width: 640px) {
+  .letter-lines {
+    background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(3rem - 1px), rgba(15, 91, 167, 0.16) calc(3rem - 1px), rgba(15, 91, 167, 0.16) 3rem);
+  }
+}
+
+/* Composer: the summary is a ticket. Two pieces whose facing corners are notched, joined by a perforation. */
+.ticket-top,
+.ticket-bottom {
+  position: relative;
+  background: var(--color-surface);
+  border: 1px solid var(--color-blue-deep);
+}
+.ticket-top {
+  -webkit-mask: radial-gradient(circle 11px at 0 100%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 100%, transparent 97%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 11px at 0 100%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 100%, transparent 97%, #000) right / 51% 100% no-repeat;
+  border-bottom: 0;
+}
+.ticket-bottom {
+  -webkit-mask: radial-gradient(circle 11px at 0 0, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 0, transparent 97%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 11px at 0 0, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 0, transparent 97%, #000) right / 51% 100% no-repeat;
+  border-top: 0;
+}
+.ticket-perforation {
+  height: 0;
+  margin: 0 14px;
+  border-top: 2px dashed rgba(11, 61, 110, 0.35);
+  position: relative;
+  z-index: 1;
+  margin-top: -1px;
+  margin-bottom: -1px;
+}
