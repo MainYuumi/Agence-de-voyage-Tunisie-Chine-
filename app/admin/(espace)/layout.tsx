@@ -4,6 +4,7 @@ import { requireAdminPage } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
 import { signOut } from "@/auth";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { AdminSessionGuard } from "@/components/admin/AdminSessionGuard";
 
 /** Admin space: role checked in the database and second factor validated (lib/admin.ts). */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
@@ -20,6 +21,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   return (
     <>
+        <AdminSessionGuard endsAt={session.user.endsAt} />
         <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-3 focus:text-surface">
           Aller au contenu
         </a>

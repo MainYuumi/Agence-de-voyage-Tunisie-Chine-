@@ -35,7 +35,14 @@ const ACTIONS: Record<string, string> = {
   "booking.carnet.send": "Carnet de voyage envoyé au client",
   "request.update": "Demande sur-mesure traitée",
   "message.update": "Message traité",
-  "user.role": "Rôle d’un utilisateur changé",
+  "user.role": "Rôle d’un utilisateur changé (ancien)",
+  "team.invite": "Invitation d’un administrateur envoyée",
+  "team.invite.revoke": "Invitation annulée",
+  "team.invite.accepted": "Invitation acceptée : compte administrateur créé",
+  "team.remove": "Administrateur retiré de l’équipe",
+  "team.reverified": "Second facteur redemandé : accepté",
+  "team.reverify.failed": "Second facteur redemandé : refusé",
+  "client.export": "Export CSV des clients",
 };
 
 const PAGE = 100;

@@ -9,7 +9,7 @@ import type { Criteria } from "./criteria";
  */
 
 /** What the composer reads from the database, already in the visitor's language. */
-export type CatalogueDay = { dayNumber: number; title: string; place: string; lat: number; lng: number };
+export type CatalogueDay = { dayNumber: number; title: string; place: string; lat: number; lng: number; /** Recommended address for the night (name only), when the circuit has one. */ lodging?: string };
 export type CatalogueTour = {
   slug: string;
   title: string;
@@ -58,6 +58,7 @@ export type PlanDay = {
   lat: number;
   lng: number;
   tourSlug: string;
+  lodging?: string;
   photo: { src: string; alt: string };
   experiences: PlanExperience[];
 };
@@ -305,6 +306,7 @@ export function composeTrip(catalogue: Catalogue, rawParams: ComposeParams): Pla
     lat: t.day.lat,
     lng: t.day.lng,
     tourSlug: t.tour.slug,
+    ...(t.day.lodging ? { lodging: t.day.lodging } : {}),
     photo: nextPhoto(t.tour, t.day.dayNumber - 1),
     experiences: [],
   }));

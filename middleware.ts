@@ -24,6 +24,8 @@ function withCsp(res: NextResponse, csp: string): NextResponse {
 
 /** Pages that need the session at the door (redirects); everything else is public and cached. */
 function needsSession(pathname: string): boolean {
+  // Invitation link: public (the single-use token is the credential), served with the admin's nonce CSP.
+  if (pathname.startsWith("/admin/invitation/")) return false;
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return true;
   const bare = pathname.replace(LOCALE_PREFIX, "") || "/";
   return PROTECTED.some((re) => re.test(bare));
@@ -68,6 +70,14 @@ const guarded = auth((req) => {
 
 /** Language routing and the CSP, without reading the session: public pages are served from a cache. */
 function publicResponse(req: NextRequest): NextResponse {
+  if (req.nextUrl.pathname.startsWith("/admin/invitation/")) {
+    const nonce = makeNonce();
+    const csp = contentSecurityPolicy(nonce, DEV, HTTPS, SENTRY_ORIGIN);
+    const headers = new Headers(req.headers);
+    headers.set("x-nonce", nonce);
+    headers.set("Content-Security-Policy", csp);
+    return withCsp(NextResponse.next({ request: { headers } }), csp);
+  }
   const csp = contentSecurityPolicy(null, DEV, HTTPS, SENTRY_ORIGIN);
   const headers = new Headers(req.headers);
   headers.set("Content-Security-Policy", csp);

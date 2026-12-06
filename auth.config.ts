@@ -1,11 +1,13 @@
 import type { NextAuthConfig } from "next-auth";
 import type { Role } from "@/lib/constants";
 import { readToken } from "@/lib/signed-token";
+import { ADMIN_IDLE_MS, ADMIN_IDLE_WARNING_MS } from "@/lib/admin-session-limits";
 
 /** Without « Se souvenir de moi », a session ends after this long (otherwise: 30 days, maxAge below). */
 const SHORT_SESSION_MS = 12 * 60 * 60 * 1000;
-/** Admin sessions end after this long, whatever « Se souvenir de moi » says. */
-export const ADMIN_SESSION_MS = 4 * 60 * 60 * 1000;
+/** Admin sessions end after this long, even when the admin keeps working, whatever « Se souvenir de moi » says. */
+export const ADMIN_SESSION_MS = 8 * 60 * 60 * 1000;
+export { ADMIN_IDLE_MS, ADMIN_IDLE_WARNING_MS };
 
 /**
  * Edge-safe part of the Auth.js config, used by the middleware.
@@ -24,20 +26,31 @@ export const authConfig = {
         token.id = user.id as string;
         token.role = (user.role ?? "CLIENT") as Role;
         token.name = user.name;
-        token.remember = user.remember ?? true;
+        // « Se souvenir de moi » does not apply to admins (their cookie ends with the browser).
+        token.remember = token.role === "ADMIN" ? false : (user.remember ?? true);
         token.signedInAt = Date.now();
+        token.lastActiveAt = token.signedInAt;
         // Admins still have to give their second factor (TOTP or backup code).
         token.mfaPending = token.role === "ADMIN";
       } else if (typeof token.signedInAt === "number") {
         const age = Date.now() - token.signedInAt;
         // Returning null deletes the session: the visitor is signed out.
-        if (token.role === "ADMIN" && age > ADMIN_SESSION_MS) return null;
+        if (token.role === "ADMIN") {
+          if (age > ADMIN_SESSION_MS) return null;
+          if (Date.now() - (typeof token.lastActiveAt === "number" ? token.lastActiveAt : token.signedInAt) > ADMIN_IDLE_MS) return null;
+        }
         if (token.remember === false && age > SHORT_SESSION_MS) return null;
       }
       // Second factor checked: the server action sends a short-lived signed proof. The update
       // endpoint is reachable from the browser, so a bare flag would not be trusted.
       const proof = readToken("mfa", (session as { mfaProof?: unknown } | undefined)?.mfaProof);
-      if (trigger === "update" && proof && proof.uid === token.id) token.mfaPending = false;
+      if (trigger === "update" && proof && proof.uid === token.id) {
+        token.mfaPending = false;
+        token.lastActiveAt = Date.now();
+      }
+      // Activity reported by the open admin page: signed too, and ignored once the session has ended (null above).
+      const activity = readToken("activity", (session as { activityProof?: unknown } | undefined)?.activityProof);
+      if (trigger === "update" && token.role === "ADMIN" && activity && activity.uid === token.id) token.lastActiveAt = Date.now();
       // Allow the profile form to refresh the displayed name.
       const nextName = (session as { user?: { name?: unknown } } | undefined)?.user?.name;
       if (trigger === "update" && typeof nextName === "string") {
@@ -50,6 +63,8 @@ export const authConfig = {
       session.user.role = token.role;
       session.user.mfaPending = token.mfaPending === true;
       if (token.name) session.user.name = token.name;
+      // The open admin page uses these to warn, then leave, at the right time.
+      if (token.role === "ADMIN" && typeof token.signedInAt === "number") session.user.endsAt = token.signedInAt + ADMIN_SESSION_MS;
       return session;
     },
   },

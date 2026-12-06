@@ -1551,6 +1551,54 @@ export const PHOTOS = {
       en: "The beach, sand spit and lagoon of Ghar El Melh seen from above",
     },
   },
+  postcardGhilane: {
+    src: c("postcard-ghilane"),
+    width: 1800,
+    height: 1200,
+    credit: "Jérôme Prax · CC0 / Wikimedia Commons",
+    place: { zh: "卡斯尔吉兰", fr: "Ksar Ghilane", en: "Ksar Ghilane" },
+    alt: {
+      zh: "卡斯尔吉兰附近撒哈拉沙丘上的足迹",
+      fr: "Des pas sur les dunes du Sahara près de Ksar Ghilane",
+      en: "Footsteps on the Sahara dunes near Ksar Ghilane",
+    },
+  },
+  postcardSbeitla: {
+    src: c("postcard-sbeitla"),
+    width: 1800,
+    height: 1200,
+    credit: "IssamBarhoumi · CC BY-SA 4.0 / Wikimedia Commons",
+    place: { zh: "斯贝特拉", fr: "Sbeïtla", en: "Sbeitla" },
+    alt: {
+      zh: "斯贝特拉古城的三座神庙",
+      fr: "Les trois temples du site antique de Sbeïtla",
+      en: "The three temples of the ancient site of Sbeitla",
+    },
+  },
+  postcardHammamet: {
+    src: c("postcard-hammamet"),
+    width: 1800,
+    height: 1159,
+    credit: "Habib M’henni · CC BY-SA 3.0 / Wikimedia Commons",
+    place: { zh: "哈马马特", fr: "Hammamet", en: "Hammamet" },
+    alt: {
+      zh: "哈马马特的海滩与平静的海面",
+      fr: "La plage de Hammamet et la mer calme",
+      en: "The beach of Hammamet and the calm sea",
+    },
+  },
+  accountBanner: {
+    src: c("account-banner"),
+    width: 1800,
+    height: 396,
+    credit: "OsamaK · CC BY-SA 3.0 / Wikimedia Commons",
+    place: { zh: "西迪布赛义德", fr: "Sidi Bou Saïd", en: "Sidi Bou Said" },
+    alt: {
+      zh: "西迪布赛义德白墙蓝窗的全景",
+      fr: "Panorama de Sidi Bou Saïd, ses maisons blanches et ses volets bleus",
+      en: "Panorama of Sidi Bou Said, its white houses and blue shutters",
+    },
+  },
 } satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof PHOTOS;

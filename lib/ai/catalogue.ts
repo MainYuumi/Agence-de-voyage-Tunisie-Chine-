@@ -10,7 +10,7 @@ export async function loadCatalogue(locale: string): Promise<Catalogue> {
     prisma.tour.findMany({
       where: { published: true },
       orderBy: { sortOrder: "asc" },
-      include: { days: { orderBy: { dayNumber: "asc" } }, images: { orderBy: { sortOrder: "asc" } } },
+      include: { days: { orderBy: { dayNumber: "asc" }, include: { lodging: { select: { name: true, published: true } } } }, images: { orderBy: { sortOrder: "asc" } } },
     }),
     prisma.experience.findMany({ where: { published: true }, orderBy: { sortOrder: "asc" } }),
   ]);
@@ -32,7 +32,7 @@ export async function loadCatalogue(locale: string): Promise<Catalogue> {
         durationDays: t.durationDays,
         priceEur: t.priceEur,
         photos: refs.map((r) => photo(r, title)),
-        days: t.days.map((d) => ({ dayNumber: d.dayNumber, title: tr(d, "title", locale), place: d.place, lat: d.lat, lng: d.lng })),
+        days: t.days.map((d) => ({ dayNumber: d.dayNumber, title: tr(d, "title", locale), place: d.place, lat: d.lat, lng: d.lng, ...(d.lodging?.published ? { lodging: d.lodging.name } : {}) })),
       };
     }),
     experiences: experiences.map((e) => ({

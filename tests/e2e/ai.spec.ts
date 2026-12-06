@@ -25,6 +25,7 @@ test("composeur : une phrase devient un itinéraire réel, les curseurs recompos
 
   // A slider recomposes at once, without calling the AI again (no rate-limit hit is recorded).
   const hits = await db.rateLimitHit.count();
+  await page.getByText("Affiner mon voyage").click();
   await page.getByLabel("Durée").fill("5");
   await expect(days).toHaveCount(5);
   await expect.poll(() => price.textContent()).not.toBe(before);

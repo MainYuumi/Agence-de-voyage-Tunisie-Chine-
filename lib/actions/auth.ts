@@ -3,7 +3,9 @@
 import bcrypt from "bcryptjs";
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { signIn, signOut } from "@/auth";
+import { makeSessionCookieTemporary } from "@/lib/admin-session";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL, localePath } from "@/lib/site";
 import { sendMail } from "@/lib/mail";
@@ -85,6 +87,11 @@ export async function signInAction(input: SignInInput, callbackUrl: string | und
     if (err instanceof AuthError) {
       const code = (err as { code?: string }).code as SignInCode | undefined;
       return { error: (code && SIGN_IN_ERRORS[code]) || "invalidCredentials" };
+    }
+    // Success: Auth.js redirects. An admin's session cookie ends with the browser (« Se souvenir de moi » is ignored).
+    if (isRedirectError(err)) {
+      const who = await prisma.user.findUnique({ where: { email }, select: { role: true } });
+      if (who?.role === "ADMIN") await makeSessionCookieTemporary();
     }
     throw err;
   }

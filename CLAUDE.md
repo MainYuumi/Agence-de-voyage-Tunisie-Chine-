@@ -128,7 +128,7 @@ légales (loi 2004-63, INPDP), guide de déploiement (fait).
   (défaut) | `totp` (l'autre est coupé, code conservé ; `admin2faMethod()` dans `lib/env.ts`). Email : `lib/admin-otp.ts`, code à 6 chiffres
   (`randomInt`), haché HMAC en base (`AdminLoginCode`, une ligne par admin), 10 min, usage unique, 5 essais, envoi 1/min et 5/h
   (`OTP_SEND_*_LIMIT`), envoyé par la page `/admin/2fa` si aucun code valable n'attend ; `resendLoginCode`. TOTP `lib/totp.ts`, secret
-  chiffré (`TOTP_ENCRYPTION_KEY`), 10 codes de secours (`BackupCode`, valables dans les deux méthodes), session admin 4 h (`ADMIN_SESSION_MS`).
+  chiffré (`TOTP_ENCRYPTION_KEY`), 10 codes de secours (`BackupCode`, valables dans les deux méthodes). Session admin : 8 h au plus (`ADMIN_SESSION_MS`) et 30 min d’inactivité (`ADMIN_IDLE_MS`, `lastActiveAt` dans le JWT, mis à jour par `touchAdminSession` via la preuve signée `activity`), avertissement 2 min avant (`AdminSessionGuard`), cookie temporaire : tout `unstable_update` d’un admin passe par `updateAdminSession` (`lib/admin-session.ts`), jamais directement.
   `mfaPending` dans le JWT ; seul un jeton signé `mfa` (1 min) le lève dans le callback `jwt` (`/api/auth/session` est
   appelable par le navigateur). Gardes : `requireAdminPage` / `requireAdminPasswordStep` / `requireAdminAction` (`lib/admin.ts`, `mode` = `setup` | `verify` | `email`).
   Ne pas appeler `unstable_update` dans une action dont la page doit rester affichée : la page est re-rendue et son guard
@@ -164,6 +164,7 @@ Pas de chatbot. L'IA ne fait que **comprendre** (critères structurés, ou lieu 
   `AI_MODEL`, `AI_BASE_URL` (validées dans `lib/env.ts`, documentées dans `.env.example`). **Sans `AI_API_KEY` tout est masqué** : lien d'en-tête,
   section d'accueil, sitemap, `/composer`, `/recherche-photo` et `/api/ai/photo` en 404. `fake` (`lib/ai/fake.ts`) : tests automatisés, refusé en
   production. Fournisseurs : `lib/ai/provider.ts` (interface `AiProvider`, `getProvider()`), erreurs journalisées sans contenu.
+- Page `/composer` (refonte « lettre → carnet ») : `components/ai/Letter.tsx` (lettre + cartes postales, bouton jamais `disabled`), `TripComposer.tsx` (carnet : `JourneyMap`, billet `.ticket-top/.ticket-bottom` collant, panneau `<details>` « Affiner mon voyage », frise verticale `ol[aria-label]`, barre `data-testid="ticket-bar"` sur téléphone). Carte : `components/map/JourneyMap.tsx` + `lib/map/route.ts` (trajet toujours sur la terre, test `tests/unit/route.test.ts`) ; plus de Leaflet dans le composeur. Photos des cartes postales réservées (`lib/composer-postcards.ts`, `lib/photo-usage.ts`). `HANDOFF_KEY` vit dans `components/ai/handoff.ts` (l'accueil n'importe pas tout le composeur).
 - Composeur : `understandWish` (`lib/actions/ai.ts`) → `sanitizeDescription` → fournisseur → `parseCriteria` (zod, `lib/ai/criteria.ts`) →
   `paramsFromCriteria`. Assemblage dans `lib/ai/compose.ts` (`composeTrip`, **pur et déterministe**, importé aussi par le navigateur : les curseurs
   recomposent sans rappeler l'IA ; prix par `computePrice` + `avoidFour`). Catalogue réel : `lib/ai/catalogue.ts`. « Recevoir ce voyage » :
@@ -326,6 +327,15 @@ Champs `.field-soft` (blanc, bordure `#8F8170`, 48 px, focus bordure + halo bleu
 `PasswordStrength`, case CGV + confidentialité. Pas de bouton de compte de démonstration.
 Jeton de réinitialisation signé sans table (`lib/password-reset.ts`), envoyé par `sendMail`. « Se souvenir de moi » : 30 jours,
 sinon 12 h (callback `jwt`). Ces pages sont hors sitemap (noindex).
+
+## Équipe et clients du back-office
+- `/admin/utilisateurs` (clients : `lib/admin-clients.ts`) et `/admin/utilisateurs/equipe` (`lib/actions/team.ts`, `lib/admin-team.ts`). Plus de changement de rôle direct : un admin entre par invitation (`AdminInvitation`, jeton HMAC, 48 h, usage unique, page publique `/admin/invitation/[token]` exclue de `needsSession` dans le middleware) et sort par retrait (retape l'email ; jamais soi-même).
+- Toute action d'équipe vérifie `isMfaFresh(User.mfaVerifiedAt)` (10 min) et répond `reverify` : `TeamProvider` (client) ouvre la boîte de code puis rejoue l'action. Ne pas envelopper ces actions dans `useTransition` (une action lancée pendant une transition en attente attend sa fin : blocage).
+- Un composant client ne doit importer ni `auth.config.ts` ni `lib/admin-team.ts` (`node:crypto`) : constantes de session dans `lib/admin-session-limits.ts`.
+- Nouvelle action admin : libellé dans `ACTIONS` de la page d'audit.
+
+## Espace client (/compte)
+Layout `app/[locale]/compte/layout.tsx` : bannière en arche (photo `accountBanner`, réservée à la page : `lib/composer-postcards.ts`, `lib/photo-usage.ts`), salutation `firstName(...)`, `AccountNav` (pastilles, vrais liens, `aria-current`). Page réservations : carte d'embarquement (`.pass-main` / `.pass-stub`, `TourMiniMap` serveur réutilise `lib/map/route.ts`), `BookingTimeline` (`bookingStep`). Noms : toujours `formatPersonName` / `initials` / `firstName` (`lib/person-name.ts`, test unitaire), à réutiliser dans `/admin`. Toute photo ajoutée : `scripts/geo/fetch-photos.py` + `lib/images.ts` + `docs/credits.md`.
 
 ## Éditeur du back-office
 Circuits, expériences et articles partagent `components/admin/editor/` : onglets de langue (`lang.tsx`, un seul onglet,

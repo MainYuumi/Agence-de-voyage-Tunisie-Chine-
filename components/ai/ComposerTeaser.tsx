@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { WishBox } from "./WishBox";
-import { HANDOFF_KEY } from "./TripComposer";
+import { HANDOFF_KEY } from "./handoff";
 
 /** Home page: the field and the microphone; the composition itself happens on /composer. */
 export function ComposerTeaser() {

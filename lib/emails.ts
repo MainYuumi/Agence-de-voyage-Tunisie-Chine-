@@ -446,3 +446,25 @@ export function adminLoginCodeEmail(input: { to: string; name: string; code: str
     ),
   };
 }
+
+/** Invitation to join the admin team (French only: the back office is in French). The link is valid 48 hours and works once. */
+export function adminInvitationEmail(input: { to: string; inviter: string; url: string; hours: number }): MailInput {
+  const subject = "Invitation à rejoindre l’équipe";
+  const intro = `${input.inviter} vous invite à rejoindre l’équipe d’administration de Jasmin Secret. Créez votre mot de passe avec le bouton ci-dessous, puis configurez la double authentification à votre première connexion.`;
+  const validity = `Le lien est valable ${input.hours} heures et ne peut servir qu’une fois.`;
+  const ignore = "Si vous n’attendiez pas cette invitation, ignorez cet email : aucun compte n’est créé sans ce lien.";
+  return {
+    to: input.to,
+    subject: `${subject} · Jasmin Secret`,
+    text: `${subject}\n\n${intro}\n\nCréer mon mot de passe : ${input.url}\n\n${validity}\n\n${ignore}`,
+    html: layout(
+      "fr",
+      subject,
+      paragraph(intro) +
+        button(input.url, "Créer mon mot de passe") +
+        `<p style="font-size:13px;line-height:1.6;color:#4B6584;margin:0 0 8px">${escape(input.url)}</p>` +
+        `<p style="font-size:14px;line-height:1.7;margin:0 0 12px">${escape(validity)}</p>` +
+        `<p style="font-size:13px;line-height:1.6;color:#4B6584;margin:0">${escape(ignore)}</p>`,
+    ),
+  };
+}

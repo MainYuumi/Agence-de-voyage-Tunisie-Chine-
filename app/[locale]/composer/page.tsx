@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { aiEnabled } from "@/lib/ai/config";
 import { loadCatalogue } from "@/lib/ai/catalogue";
 import { turnstileKeys } from "@/lib/env";
+import { POSTCARDS } from "@/lib/composer-postcards";
 import { PHOTOS } from "@/lib/images";
 import { buildMetadata } from "@/lib/site";
 
@@ -27,19 +28,25 @@ export default async function ComposerPage({ params }: Props) {
   if (!aiEnabled()) notFound();
   const [t, catalogue] = await Promise.all([getTranslations({ locale, namespace: "composer" }), loadCatalogue(locale)]);
 
+  const postcards = POSTCARDS.map((p) => ({ key: p.key, src: p.photo.src }));
+  const credits = [...new Set(POSTCARDS.map((p) => p.photo.credit.split(" · ")[0]))].join(", ");
+
   return (
     <div className="container-x py-16 md:py-24">
-      <p className="eyebrow">{t("eyebrow")}</p>
-      <h1 className="display-lg mt-5 max-w-3xl">{t("title")}</h1>
-      <p className="lead mt-6 max-w-2xl">{t("lead")}</p>
-      <div className="mt-12">
-        <TripComposer catalogue={catalogue} turnstileSiteKey={turnstileKeys().siteKey} />
+      <header className="mx-auto max-w-3xl text-center">
+        <p className="eyebrow justify-center">{t("eyebrow")}</p>
+        <h1 className="display-lg mt-5">{t("title")}</h1>
+        <p className="lead mx-auto mt-6 max-w-2xl">{t("lead")}</p>
+      </header>
+      <div className="mt-12 md:mt-14">
+        <TripComposer catalogue={catalogue} turnstileSiteKey={turnstileKeys().siteKey} postcards={postcards} />
       </div>
-      <p className="mt-16 text-sm">
+      <p className="mx-auto mt-16 max-w-[900px] text-sm">
         <Link href="/recherche-photo" className="link-line">
           {t("photoLink")}
         </Link>
       </p>
+      <p className="mx-auto mt-3 max-w-[900px] text-xs text-muted">{t("postcardCredits", { names: credits })}</p>
     </div>
   );
 }

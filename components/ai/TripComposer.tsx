@@ -3,23 +3,20 @@
 import Image from "next/image";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { animate, AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Minus, Plus } from "lucide-react";
+import { ChevronDown, Minus, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { WishBox } from "./WishBox";
+import { HANDOFF_KEY } from "./handoff";
+import { Letter, type Postcard } from "./Letter";
 import { Turnstile, type TurnstileHandle } from "@/components/forms/Turnstile";
-import { TraceRouteMap } from "@/components/map/TraceRouteMap";
+import { JourneyMap } from "@/components/map/JourneyMap";
 import { FormField } from "@/components/ui/FormField";
 import { submitComposedTrip, understandWish } from "@/lib/actions/ai";
 import { composeTrip, LIMITS, type Catalogue, type ComposeParams } from "@/lib/ai/compose";
 import { INTERESTS, MAX_TRAVELERS, REGIONS, type Interest, type Region } from "@/lib/constants";
 import { formatCny, formatEur, pad2, toIntlLocale } from "@/lib/format";
 
-/** Handed over by the home page's teaser (the sentence never travels in a URL). */
-export const HANDOFF_KEY = "composer:wish";
-
 const NOTE_KEYS = { heatSouth: "noteHeatSouth", snowNorth: "noteSnowNorth", goodSeason: "noteGoodSeason" } as const;
-const EXAMPLES = ["example1", "example2", "example3"] as const;
 
 /** The price counts up to its value (text only: no layout, no transform). Shown at once when motion is reduced. */
 function AssembledPrice({ value, locale, reduce }: { value: number; locale: string; reduce: boolean }) {
@@ -48,7 +45,17 @@ function AssembledPrice({ value, locale, reduce }: { value: number; locale: stri
   return <>{formatEur(shown, locale)}</>;
 }
 
-export function TripComposer({ catalogue, turnstileSiteKey, aiNote = true }: { catalogue: Catalogue; turnstileSiteKey: string; aiNote?: boolean }) {
+export function TripComposer({
+  catalogue,
+  turnstileSiteKey,
+  postcards,
+  aiNote = true,
+}: {
+  catalogue: Catalogue;
+  turnstileSiteKey: string;
+  postcards: Postcard[];
+  aiNote?: boolean;
+}) {
   const t = useTranslations("composer");
   const tr = useTranslations("regions");
   const ti = useTranslations("interests");
@@ -56,33 +63,22 @@ export function TripComposer({ catalogue, turnstileSiteKey, aiNote = true }: { c
   const locale = useLocale();
   const reduce = useReducedMotion() ?? false;
 
+  const [text, setText] = useState("");
   const [params, setParams] = useState<ComposeParams | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [revealKey, setRevealKey] = useState(0);
-  const [shown, setShown] = useState(99);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const ticketRef = useRef<HTMLElement>(null);
+  const [ticketSeen, setTicketSeen] = useState(true);
+  const [openSignal, setOpenSignal] = useState(0);
 
   const plan = useMemo(() => (params ? composeTrip(catalogue, params) : null), [catalogue, params]);
-  const total = plan?.days.length ?? 0;
-  const revealing = shown < total;
 
-  // The line is drawn slowly after an answer from the AI; sliders redraw it at once.
-  useEffect(() => {
-    if (revealKey === 0) return;
-    if (reduce) return setShown(99);
-    setShown(0);
-    const timer = setInterval(() => setShown((n) => (n >= 99 ? n : n + 1)), 650);
-    return () => clearInterval(timer);
-  }, [revealKey, reduce]);
-  useEffect(() => {
-    if (shown >= total && shown < 99 && total > 0) setShown(99);
-  }, [shown, total]);
-
-  const compose = (text: string) => {
+  const compose = (wish: string) => {
     setError(null);
     startTransition(async () => {
-      const res = await understandWish(text);
+      const res = await understandWish(wish);
       if (!res.ok) {
         const key = { invalid: "errorInvalid", unavailable: "errorUnavailable", busy: "errorBusy", unclear: "errorUnclear", rateLimited: "errorRateLimited" } as const;
         return setError(t(key[res.error]));
@@ -101,9 +97,19 @@ export function TripComposer({ catalogue, turnstileSiteKey, aiNote = true }: { c
     const wish = sessionStorage.getItem(HANDOFF_KEY);
     if (!wish) return;
     sessionStorage.removeItem(HANDOFF_KEY);
+    setText(wish);
     compose(wish);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // The compact ticket pinned to the bottom of a phone screen shows only while the full ticket is out of sight.
+  useEffect(() => {
+    const el = ticketRef.current;
+    if (!el || !plan) return;
+    const io = new IntersectionObserver(([entry]) => setTicketSeen(entry.isIntersecting), { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [plan]);
 
   const update = (patch: Partial<ComposeParams>) => setParams((p) => (p ? { ...p, ...patch } : p));
   const monthName = (m: number) => new Intl.DateTimeFormat(toIntlLocale(locale), { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2026, m - 1, 1)));
@@ -118,31 +124,19 @@ export function TripComposer({ catalogue, turnstileSiteKey, aiNote = true }: { c
     update({ interests: params.interests.includes(i) ? params.interests.filter((x) => x !== i) : [...params.interests, i].slice(-4) });
   };
 
-  const stops = plan?.days.map((d) => ({ lat: d.lat, lng: d.lng, label: d.place, index: pad2(d.day) })) ?? [];
+  const stops = useMemo(() => plan?.days.map((d) => ({ lat: d.lat, lng: d.lng, place: d.place, day: d.day })) ?? [], [plan]);
+  const mapLabel = t("mapLabel");
 
   return (
     <div>
-      <div className="max-w-2xl">
-        <WishBox onSubmit={compose} pending={pending} error={error} inputId="wish" />
-        <div className="mt-6">
-          <p className="caption">{t("examples")}</p>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {EXAMPLES.map((key) => (
-              <li key={key}>
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => compose(t(key))}
-                  className="rounded-full border border-rule bg-surface px-4 py-2 text-left text-sm text-ink transition-colors hover:border-blue disabled:opacity-50"
-                >
-                  {t(key)}
-                </button>
-              </li>
-            ))}
-          </ul>
+      <Letter text={text} onText={setText} onCompose={compose} pending={pending} error={error} postcards={postcards} />
+      {aiNote ? <p className="mx-auto mt-8 max-w-[900px] text-xs text-muted">{t("aiNote")}</p> : null}
+
+      {!params ? (
+        <div className="mx-auto mt-16 max-w-md">
+          <JourneyMap stops={[]} drawKey={0} animate={false} label={mapLabel} stepLabel={() => ""} empty={t("emptyMap")} />
         </div>
-        {aiNote ? <p className="mt-6 text-xs text-muted">{t("aiNote")}</p> : null}
-      </div>
+      ) : null}
 
       {params && !plan ? (
         <p role="status" className="mt-12 border border-rule bg-surface p-6 text-muted">
@@ -151,54 +145,20 @@ export function TripComposer({ catalogue, turnstileSiteKey, aiNote = true }: { c
       ) : null}
 
       {params && plan ? (
-        <div className="mt-16 grid gap-12 lg:grid-cols-12">
-          <section aria-labelledby="plan-title" className="lg:col-span-8">
+        <div className="mt-20 grid gap-10 pb-28 md:pb-0 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-14">
+          {/* The map */}
+          <section aria-labelledby="plan-title" className="min-w-0 lg:col-span-7 lg:col-start-1 lg:row-start-1">
             <h2 id="plan-title" ref={titleRef} tabIndex={-1} className="display-md outline-none">
               {t("planTitle")}
             </h2>
             <p className="caption mt-3">
               {plan.regions.map((r) => tr(r)).join(" · ")} · {t("durationValue", { count: plan.days.length })}
             </p>
-
             <div className="mt-8">
-              <TraceRouteMap stops={stops} visible={revealing ? shown : total} label={t("mapLabel")} />
+              <div role="region" aria-label={mapLabel}>
+                <JourneyMap stops={stops} drawKey={revealKey} animate={!reduce} label={mapLabel} stepLabel={(s) => t("mapStep", { n: s.day, place: s.place })} />
+              </div>
             </div>
-
-            <ol className="-mx-5 mt-10 flex snap-x gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 md:mx-0 md:px-0" aria-label={t("planTitle")}>
-              {plan.days.map((d, i) => (
-                <motion.li
-                  key={`${revealKey}-${d.tourSlug}-${d.day}`}
-                  initial={reduce ? false : { opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.9, delay: reduce || !revealing ? 0 : Math.min(i, 8) * 0.45 }}
-                  className="w-60 shrink-0 snap-start"
-                >
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-t-full bg-rule/40">
-                    <AnimatePresence initial={false}>
-                      <motion.div
-                        key={d.photo.src}
-                        className="absolute inset-0"
-                        initial={reduce ? false : { opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 1.4 }}
-                      >
-                        {d.photo.src ? <Image src={d.photo.src} alt={d.photo.alt} fill sizes="240px" className="object-cover" /> : null}
-                      </motion.div>
-                    </AnimatePresence>
-                  </div>
-                  <p className="index-num mt-4">{t("dayLabel", { n: pad2(d.day) })}</p>
-                  <h3 className="mt-1 font-serif text-2xl leading-tight">{d.place}</h3>
-                  <p className="mt-1 text-sm text-muted">{d.title}</p>
-                  <p className="mt-2 text-xs text-muted">
-                    <Link href={`/circuits/${d.tourSlug}`} className="link-line">
-                      {t("fromCircuit", { title: plan.tours.find((x) => x.slug === d.tourSlug)?.title ?? "" })}
-                    </Link>
-                  </p>
-                  {d.experiences.length ? <p className="mt-2 text-xs text-ink">{t("withExperiences", { list: d.experiences.map((e) => e.title).join(", ") })}</p> : null}
-                </motion.li>
-              ))}
-            </ol>
-
             {plan.seasonNotes.map((n) => (
               <p key={n} className="mt-4 border-l-2 border-blue pl-4 text-sm text-muted">
                 {t(NOTE_KEYS[n])}
@@ -211,71 +171,70 @@ export function TripComposer({ catalogue, turnstileSiteKey, aiNote = true }: { c
             ) : null}
           </section>
 
-          <aside className="space-y-10 lg:col-span-4">
-            <section aria-labelledby="price-title" className="border border-rule bg-surface p-6">
-              <h2 id="price-title" className="caption">
-                {t("priceTitle")}
-              </h2>
-              <p className="mt-3 font-serif text-5xl leading-none" aria-live="polite">
-                <AssembledPrice value={plan.price.perTravelerEur} locale={locale} reduce={reduce} />
-              </p>
-              <p className="mt-2 text-sm text-muted">
-                {t("perTraveler")} · {c("indicative", { amount: formatCny(plan.price.perTravelerEur, locale) })}
-              </p>
-              <p className="mt-5 border-t border-rule pt-4 text-sm">
-                {formatEur(plan.price.totalEur, locale)} <span className="text-muted">{t("forTravelers", { count: params.travelers })}</span>
-              </p>
-              {plan.overBudget ? (
-                <p role="status" className="mt-4 text-sm text-danger">
-                  {t("overBudget")}
+          {/* The ticket: beside the map on a large screen (sticky), after it on a phone */}
+          <aside ref={ticketRef} id="ticket" className="min-w-0 lg:col-span-5 lg:col-start-8 lg:row-span-3 lg:row-start-1 lg:self-start lg:sticky lg:top-24">
+            <div className="lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain lg:pb-1">
+              <div className="ticket-top px-6 pb-7 pt-6">
+                <p className="caption">{t("ticketHeading")}</p>
+                <p className="mt-3 font-serif text-3xl leading-tight">{plan.regions.map((r) => tr(r)).join(" · ")}</p>
+                <p className="mt-2 text-sm text-muted">
+                  {t("durationValue", { count: plan.days.length })} · {c("travelers", { count: params.travelers })}
                 </p>
-              ) : null}
-              <p className="mt-4 text-xs text-muted">{t("priceNote")}</p>
-              <ReceiveTrip params={params} turnstileSiteKey={turnstileSiteKey} />
-            </section>
+              </div>
+              <div className="ticket-perforation" aria-hidden />
+              <section aria-labelledby="price-title" className="ticket-bottom px-6 pb-6 pt-7">
+                <h2 id="price-title" className="caption">
+                  {t("priceTitle")}
+                </h2>
+                <p className="mt-3 font-serif text-5xl leading-none" aria-live="polite">
+                  <AssembledPrice value={plan.price.perTravelerEur} locale={locale} reduce={reduce} />
+                </p>
+                <p className="mt-2 text-sm text-muted">
+                  {t("perTraveler")} · {c("indicative", { amount: formatCny(plan.price.perTravelerEur, locale) })}
+                </p>
+                <p className="mt-5 border-t border-rule pt-4 text-sm">
+                  {formatEur(plan.price.totalEur, locale)} <span className="text-muted">{t("forTravelers", { count: params.travelers })}</span>
+                </p>
+                {plan.overBudget ? (
+                  <p role="status" className="mt-4 text-sm text-danger">
+                    {t("overBudget")}
+                  </p>
+                ) : null}
+                <p className="mt-4 text-xs text-muted">{t("priceNote")}</p>
+                <ReceiveTrip params={params} turnstileSiteKey={turnstileSiteKey} openSignal={openSignal} />
+              </section>
+            </div>
+          </aside>
 
-            <section aria-labelledby="tune-title">
-              <h2 id="tune-title" className="font-serif text-2xl">
-                {t("tuneTitle")}
-              </h2>
-              <p className="mt-1 text-sm text-muted">{t("tuneLead")}</p>
-              <div className="mt-6 space-y-7">
-                <fieldset>
-                  <legend className="field-label">{t("regionsLabel")}</legend>
-                  <div className="flex flex-wrap gap-2">
-                    {REGIONS.map((r) => (
-                      <button
-                        key={r}
-                        type="button"
-                        aria-pressed={plan.regions.includes(r)}
-                        onClick={() => toggleRegion(r)}
-                        className={`rounded-full border px-4 py-2 text-sm transition-colors ${plan.regions.includes(r) ? "border-blue-deep bg-blue-deep text-chaux" : "border-rule bg-surface hover:border-blue"}`}
-                      >
-                        {tr(r)}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
+          {/* Refine */}
+          <details className="group min-w-0 border border-rule bg-surface lg:col-span-7 lg:col-start-1 lg:row-start-2">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 marker:hidden [&::-webkit-details-marker]:hidden">
+              <span>
+                <span className="block font-serif text-2xl">{t("refineTitle")}</span>
+                <span className="block text-sm text-muted">{t("tuneLead")}</span>
+              </span>
+              <ChevronDown size={22} strokeWidth={1.25} aria-hidden className="shrink-0 text-blue-deep transition-transform duration-500 group-open:rotate-180 motion-reduce:transition-none" />
+            </summary>
+            <div className="space-y-7 border-t border-rule px-5 pb-7 pt-6">
+              <fieldset>
+                <legend className="field-label">{t("regionsLabel")}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {REGIONS.map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      aria-pressed={plan.regions.includes(r)}
+                      onClick={() => toggleRegion(r)}
+                      className={`rounded-full border px-4 py-2 text-sm transition-colors ${plan.regions.includes(r) ? "border-blue-deep bg-blue-deep text-chaux" : "border-rule bg-surface hover:border-blue"}`}
+                    >
+                      {tr(r)}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
 
+              <div className="grid gap-7 md:grid-cols-2">
                 <Slider label={t("durationLabel")} value={params.days} min={LIMITS.minDays} max={LIMITS.maxDays} step={1} onChange={(days) => update({ days })} display={t("durationValue", { count: params.days })} />
-                <Slider
-                  label={t("paceLabel")}
-                  value={params.adventure}
-                  min={0}
-                  max={100}
-                  step={5}
-                  onChange={(adventure) => update({ adventure })}
-                  ends={[t("paceCalm"), t("paceAdventure")]}
-                />
-                <Slider
-                  label={t("focusLabel")}
-                  value={params.nature}
-                  min={0}
-                  max={100}
-                  step={5}
-                  onChange={(nature) => update({ nature })}
-                  ends={[t("focusCulture"), t("focusNature")]}
-                />
                 <Slider
                   label={t("budgetLabel")}
                   value={params.budgetEur ?? LIMITS.maxBudget}
@@ -285,7 +244,11 @@ export function TripComposer({ catalogue, turnstileSiteKey, aiNote = true }: { c
                   onChange={(v) => update({ budgetEur: v >= LIMITS.maxBudget ? null : v })}
                   display={params.budgetEur === null ? t("budgetNone") : formatEur(params.budgetEur, locale)}
                 />
+                <Slider label={t("paceLabel")} value={params.adventure} min={0} max={100} step={5} onChange={(adventure) => update({ adventure })} ends={[t("paceCalm"), t("paceAdventure")]} />
+                <Slider label={t("focusLabel")} value={params.nature} min={0} max={100} step={5} onChange={(nature) => update({ nature })} ends={[t("focusCulture"), t("focusNature")]} />
+              </div>
 
+              <div className="grid gap-7 md:grid-cols-2">
                 <div>
                   <span className="field-label" id="travelers-label">
                     {t("travelersLabel")}
@@ -316,26 +279,92 @@ export function TripComposer({ catalogue, turnstileSiteKey, aiNote = true }: { c
                     ))}
                   </select>
                 </div>
-
-                <fieldset>
-                  <legend className="field-label">{t("interestsLabel")}</legend>
-                  <div className="flex flex-wrap gap-2">
-                    {INTERESTS.map((i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        aria-pressed={params.interests.includes(i)}
-                        onClick={() => toggleInterest(i)}
-                        className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${params.interests.includes(i) ? "border-blue-deep bg-blue-deep text-chaux" : "border-rule bg-surface hover:border-blue"}`}
-                      >
-                        {ti(i)}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
               </div>
-            </section>
-          </aside>
+
+              <fieldset>
+                <legend className="field-label">{t("interestsLabel")}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {INTERESTS.map((i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      aria-pressed={params.interests.includes(i)}
+                      onClick={() => toggleInterest(i)}
+                      className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${params.interests.includes(i) ? "border-blue-deep bg-blue-deep text-chaux" : "border-rule bg-surface hover:border-blue"}`}
+                    >
+                      {ti(i)}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+          </details>
+
+          {/* The days: a vertical timeline */}
+          <section className="min-w-0 lg:col-span-7 lg:col-start-1 lg:row-start-3">
+            <ol
+              key={revealKey}
+              aria-label={t("planTitle")}
+              className="relative space-y-12 before:absolute before:bottom-3 before:left-[1.35rem] before:top-3 before:w-px before:bg-blue-deep/30 sm:before:left-[1.6rem]"
+            >
+              {plan.days.map((d, i) => (
+                <motion.li
+                  key={`${d.tourSlug}-${d.day}`}
+                  initial={reduce ? false : { opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.9, ease: [0.22, 0.61, 0.36, 1] }}
+                  className="relative grid grid-cols-[2.75rem_1fr] gap-4 sm:grid-cols-[3.25rem_1fr] sm:gap-6"
+                >
+                  <span className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full border border-blue-deep bg-surface font-serif text-xl text-blue-deep sm:h-[3.25rem] sm:w-[3.25rem] sm:text-2xl" aria-hidden>
+                    {d.day}
+                  </span>
+                  <div className="grid min-w-0 gap-5 sm:grid-cols-[10rem_1fr]">
+                    <div className="relative aspect-[4/5] w-40 overflow-hidden rounded-t-full bg-rule/40 sm:w-full">
+                      <AnimatePresence initial={false}>
+                        <motion.div key={d.photo.src} className="absolute inset-0" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.4 }}>
+                          {d.photo.src ? <Image src={d.photo.src} alt={d.photo.alt} fill sizes="160px" className="object-cover" /> : null}
+                        </motion.div>
+                      </AnimatePresence>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="index-num">{t("dayLabel", { n: pad2(d.day) })}</p>
+                      <h3 className="mt-1 font-serif text-3xl leading-tight [overflow-wrap:anywhere]">{d.place}</h3>
+                      <p className="mt-1 text-sm text-muted">{d.title}</p>
+                      <p className="mt-3 text-sm text-ink">{i === plan.days.length - 1 ? t("departure") : t("nightAt", { place: d.place })}</p>
+                      {d.lodging && i < plan.days.length - 1 ? <p className="mt-1 text-sm text-muted">{t("nightAddress", { name: d.lodging })}</p> : null}
+                      <p className="mt-3 text-xs text-muted">
+                        <Link href={`/circuits/${d.tourSlug}`} className="link-line">
+                          {t("fromCircuit", { title: plan.tours.find((x) => x.slug === d.tourSlug)?.title ?? "" })}
+                        </Link>
+                      </p>
+                      {d.experiences.length ? <p className="mt-2 text-xs text-ink">{t("withExperiences", { list: d.experiences.map((e) => e.title).join(", ") })}</p> : null}
+                    </div>
+                  </div>
+                </motion.li>
+              ))}
+            </ol>
+          </section>
+
+          {/* Compact ticket, pinned to the bottom of a phone screen while the full ticket is out of sight */}
+          {!ticketSeen ? (
+            <div data-testid="ticket-bar" className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-blue-deep bg-surface px-5 py-3 md:hidden">
+              <p className="min-w-0">
+                <span className="block font-serif text-2xl leading-none">{formatEur(plan.price.perTravelerEur, locale)}</span>
+                <span className="block truncate text-xs text-muted">{t("perTraveler")}</span>
+              </p>
+              <button
+                type="button"
+                className="btn btn-primary shrink-0"
+                onClick={() => {
+                  setOpenSignal((n) => n + 1);
+                  ticketRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+                }}
+              >
+                {t("receiveCta")}
+              </button>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>
@@ -382,7 +411,7 @@ function Slider({
 }
 
 /** "Receive this trip": a tailor-made request filled in from the composition (Turnstile + the usual send limit). */
-function ReceiveTrip({ params, turnstileSiteKey }: { params: ComposeParams; turnstileSiteKey: string }) {
+function ReceiveTrip({ params, turnstileSiteKey, openSignal }: { params: ComposeParams; turnstileSiteKey: string; openSignal: number }) {
   const t = useTranslations("composer");
   const c = useTranslations("common");
   const locale = useLocale();
@@ -394,6 +423,11 @@ function ReceiveTrip({ params, turnstileSiteKey }: { params: ComposeParams; turn
   const [token, setToken] = useState<string | null>(null);
   const turnstile = useRef<TurnstileHandle>(null);
   const [pending, startTransition] = useTransition();
+
+  // The compact ticket on a phone asks for the form.
+  useEffect(() => {
+    if (openSignal > 0) setOpen(true);
+  }, [openSignal]);
 
   if (done) {
     return (

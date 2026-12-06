@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "./prisma";
 import { photoSrc } from "./images";
+import { ACCOUNT_BANNER, POSTCARD_PHOTOS } from "./composer-postcards";
 
 export type PhotoOwner = { owner: string; label: string };
 
@@ -25,6 +26,9 @@ export async function getPhotoUsage(): Promise<Record<string, PhotoOwner>> {
   }
   for (const e of experiences) add(e.image, `experience:${e.id}`, `Expérience « ${e.titleFr} »`);
   for (const a of articles) add(a.coverImage, `article:${a.id}`, `Article « ${a.titleFr} »`);
+  // The three postcards of the composer page (fixed in code): reserved so no circuit or article picks them.
+  for (const p of POSTCARD_PHOTOS) add(p.src, "page:composer", "Page « Composeur » (cartes postales)");
+  add(ACCOUNT_BANNER.src, "page:account", "Page « Espace client » (bannière)");
   return usage;
 }
 
