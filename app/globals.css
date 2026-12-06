@@ -1000,3 +1000,24 @@ html.admin-root body {
   margin-top: -1px;
   margin-bottom: -1px;
 }
+
+/* Floating composer button: a soft halo every few seconds, transform and opacity only. */
+.composer-launcher::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid #0b3d6e;
+  opacity: 0;
+  pointer-events: none;
+  animation: launcher-pulse 6s ease-out 3s infinite;
+}
+@keyframes launcher-pulse {
+  0% { transform: scale(1); opacity: 0.55; }
+  30%, 100% { transform: scale(1.35); opacity: 0; }
+}
+.composer-panel { animation: panel-in 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes panel-in { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .composer-launcher::after, .composer-panel { animation: none; }
+}

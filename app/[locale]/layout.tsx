@@ -12,6 +12,8 @@ import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { Footer } from "@/components/layout/Footer";
 import { DoorIntro, INTRO_BOOT_SCRIPT } from "@/components/sbs/DoorIntro";
 import { RevealProvider } from "@/components/ui/Reveal";
+import { ComposerLauncher } from "@/components/ai/ComposerLauncher";
+import { aiEnabled } from "@/lib/ai/config";
 import { VisitorProvider } from "@/components/layout/VisitorProvider";
 
 const CLIENT_NAMESPACES = [
@@ -105,6 +107,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             </main>
           </RevealProvider>
           <Footer />
+          {aiEnabled() ? <ComposerLauncher /> : null}
           <DoorIntro
             labels={{
               enter: home("introEnter"),

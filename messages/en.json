@@ -659,6 +659,7 @@
     "receiveSuccessTitle": "Request sent",
     "receiveSuccessBody": "Thank you. Your trip has been passed to the agency, which replies within 48 hours. An acknowledgement is sent to you by email.",
     "receiveEmpty": "This itinerary is no longer available. Compose it again.",
+    "launcherClose": "Close the composer",
     "photoLink": "Have a photo that inspires you? Look for the place by photo.",
     "teaserEyebrow": "Trip composer",
     "teaserTitle": "Describe the trip you dream of",

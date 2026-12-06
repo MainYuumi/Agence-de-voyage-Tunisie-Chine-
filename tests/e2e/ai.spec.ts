@@ -61,10 +61,11 @@ test("composeur : dix compositions par heure, la onzième est refusée", async (
   await expect(page.getByText("Vous avez déjà composé 10 voyages cette heure-ci.")).toBeVisible();
 });
 
-test("page d'accueil : la phrase tapée est reprise par le composeur", async ({ page }) => {
+test("lanceur flottant : la phrase tapée dans le panneau est reprise par le composeur", async ({ page }) => {
   await page.goto("/fr", { waitUntil: "load" });
-  await page.locator("#home-wish").fill("6 jours au bord de la mer, côte du Sahel");
-  await page.getByRole("button", { name: "Composer mon voyage" }).click();
+  await page.getByTestId("composer-launcher").click();
+  await page.locator("#launcher-wish").fill("6 jours au bord de la mer, côte du Sahel");
+  await page.getByRole("dialog").getByRole("button", { name: "Composer mon voyage" }).click();
   await expect(page).toHaveURL(/\/fr\/composer$/);
   await expect(page.getByRole("heading", { name: "Votre itinéraire" })).toBeVisible();
   // The sentence never travels in the address.

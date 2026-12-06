@@ -8,8 +8,6 @@ import { JasmineAccent, JasmineSpray, MachmoumDivider } from "@/components/sbs/J
 import { ExperienceStrip } from "@/components/sbs/ExperienceStrip";
 import { HeroLayers } from "@/components/sbs/HeroLayers";
 import { CornerSprig } from "@/components/sbs/Sprigs";
-import { ComposerTeaser } from "@/components/ai/ComposerTeaser";
-import { aiEnabled } from "@/lib/ai/config";
 import { ThreeTunisias } from "@/components/sbs/ThreeTunisias";
 import { TileBand } from "@/components/sbs/TileBand";
 import { Photo } from "@/components/ui/Photo";
@@ -114,7 +112,6 @@ export default async function HomePage({ params }: Props) {
   );
   const featuredImages = tours.map((tour) => pickUnused([tour.heroImage, ...tour.images.map((im) => im.url)], used));
   const hero = PHOTOS.sidiBouSaid;
-  const cp = await getTranslations({ locale, namespace: "composer" });
   const [titleA, titleB] = splitTitle(t("heroTitle"));
 
   // The map: each main place with the circuits that go through it (computed once, at build time).
@@ -201,24 +198,6 @@ export default async function HomePage({ params }: Props) {
           </div>
         </div>
       </section>
-
-      {/* Trip composer: one sentence, or one spoken sentence (hidden without AI_API_KEY). */}
-      {aiEnabled() ? (
-        <section className="bg-scarf-jaune py-16 md:py-24" aria-labelledby="composer-title">
-          <div className="container-x grid gap-10 md:grid-cols-12 md:items-center">
-            <div className="md:col-span-5">
-              <p className="eyebrow">{cp("teaserEyebrow")}</p>
-              <h2 id="composer-title" className="display-md mt-5">
-                {cp("teaserTitle")}
-              </h2>
-              <p className="lead mt-5">{cp("teaserLead")}</p>
-            </div>
-            <div className="md:col-span-6 md:col-start-7">
-              <ComposerTeaser />
-            </div>
-          </div>
-        </section>
-      ) : null}
 
       {/* Picture mosaic: a first glance at the country, before the words. */}
       <section className="bg-scarf-jaune-peche pb-20 md:pb-28" aria-labelledby="mosaic-title">
