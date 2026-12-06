@@ -27,12 +27,12 @@ export default async function SecurityPage() {
         {method === "email" ? (
           <p>
             Chaque connexion à l’administration demande un code à 6 chiffres envoyé par email : valable 10 minutes, utilisable une seule
-            fois, annulé après 5 essais. Une session d’administration dure {ADMIN_SESSION_MS / 3_600_000} heures au plus.
+            fois, annulé après 5 essais. Une session d’administration se ferme après 30 minutes sans activité, et au bout de {ADMIN_SESSION_MS / 3_600_000} heures au plus ; elle ne survit pas à la fermeture du navigateur.
           </p>
         ) : (
           <p>
             Active depuis le {user?.totpEnabledAt ? fmt.format(user.totpEnabledAt) : "—"}. Chaque connexion à l’administration demande le
-            code de votre application d’authentification. Une session d’administration dure {ADMIN_SESSION_MS / 3_600_000} heures au plus.
+            code de votre application d’authentification. Une session d’administration se ferme après 30 minutes sans activité, et au bout de {ADMIN_SESSION_MS / 3_600_000} heures au plus ; elle ne survit pas à la fermeture du navigateur.
           </p>
         )}
         <p>

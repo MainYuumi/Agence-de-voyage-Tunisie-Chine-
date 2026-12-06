@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { unstable_update } from "@/auth";
+import { updateAdminSession } from "@/lib/admin-session";
 import { prisma } from "@/lib/prisma";
 import { audit } from "@/lib/audit";
 import bcrypt from "bcryptjs";
@@ -22,7 +22,9 @@ type Result = { ok: boolean; error?: "invalid" | "locked" | "expired" | "exhaust
 const codeSchema = z.string().trim().min(6).max(20);
 
 async function markSessionComplete(userId: string) {
-  await unstable_update({ mfaProof: signToken("mfa", { uid: userId }, 60_000) });
+  // The team actions ask for the second factor again after 10 minutes (lib/admin-team.ts).
+  await prisma.user.update({ where: { id: userId }, data: { mfaVerifiedAt: new Date() } });
+  await updateAdminSession({ mfaProof: signToken("mfa", { uid: userId }, 60_000) });
 }
 
 async function replaceBackupCodes(userId: string): Promise<string[]> {

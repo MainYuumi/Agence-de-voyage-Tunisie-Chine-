@@ -128,7 +128,7 @@ légales (loi 2004-63, INPDP), guide de déploiement (fait).
   (défaut) | `totp` (l'autre est coupé, code conservé ; `admin2faMethod()` dans `lib/env.ts`). Email : `lib/admin-otp.ts`, code à 6 chiffres
   (`randomInt`), haché HMAC en base (`AdminLoginCode`, une ligne par admin), 10 min, usage unique, 5 essais, envoi 1/min et 5/h
   (`OTP_SEND_*_LIMIT`), envoyé par la page `/admin/2fa` si aucun code valable n'attend ; `resendLoginCode`. TOTP `lib/totp.ts`, secret
-  chiffré (`TOTP_ENCRYPTION_KEY`), 10 codes de secours (`BackupCode`, valables dans les deux méthodes), session admin 4 h (`ADMIN_SESSION_MS`).
+  chiffré (`TOTP_ENCRYPTION_KEY`), 10 codes de secours (`BackupCode`, valables dans les deux méthodes). Session admin : 8 h au plus (`ADMIN_SESSION_MS`) et 30 min d’inactivité (`ADMIN_IDLE_MS`, `lastActiveAt` dans le JWT, mis à jour par `touchAdminSession` via la preuve signée `activity`), avertissement 2 min avant (`AdminSessionGuard`), cookie temporaire : tout `unstable_update` d’un admin passe par `updateAdminSession` (`lib/admin-session.ts`), jamais directement.
   `mfaPending` dans le JWT ; seul un jeton signé `mfa` (1 min) le lève dans le callback `jwt` (`/api/auth/session` est
   appelable par le navigateur). Gardes : `requireAdminPage` / `requireAdminPasswordStep` / `requireAdminAction` (`lib/admin.ts`, `mode` = `setup` | `verify` | `email`).
   Ne pas appeler `unstable_update` dans une action dont la page doit rester affichée : la page est re-rendue et son guard
