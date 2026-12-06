@@ -1,0 +1,71 @@
+skinparam backgroundColor #FFFFFF
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #0B3D6E
+skinparam ArrowFontSize 12
+skinparam ActorBorderColor #0B3D6E
+skinparam ActorBackgroundColor #FBF1E6
+skinparam usecase {
+  BorderColor #0F5BA7
+  BackgroundColor #EAF2FB
+  FontSize 12
+}
+skinparam sequence {
+  ParticipantBorderColor #0B3D6E
+  ParticipantBackgroundColor #EAF2FB
+  LifeLineBorderColor #8FA8C2
+  GroupBorderColor #0F5BA7
+  BoxBorderColor #8FA8C2
+  ArrowFontSize 12
+  MessageAlignment left
+}
+skinparam class {
+  BorderColor #0B3D6E
+  BackgroundColor #FFFBF5
+  HeaderBackgroundColor #EAF2FB
+  AttributeFontSize 11
+}
+skinparam state {
+  BorderColor #0F5BA7
+  BackgroundColor #EAF2FB
+  StartColor #0B3D6E
+  EndColor #0B3D6E
+}
+skinparam activity {
+  BorderColor #0F5BA7
+  BackgroundColor #EAF2FB
+  DiamondBackgroundColor #FBF5DC
+  DiamondBorderColor #0F5BA7
+}
+skinparam node {
+  BorderColor #0B3D6E
+  BackgroundColor #FFFBF5
+}
+skinparam component {
+  BorderColor #0B3D6E
+  BackgroundColor #EAF2FB
+}
+skinparam package {
+  BorderColor #8FA8C2
+  BackgroundColor #FFFFFF
+  FontStyle bold
+}
+skinparam rectangle {
+  BorderColor #8FA8C2
+  BackgroundColor #FFFFFF
+}
+skinparam database {
+  BorderColor #0B3D6E
+  BackgroundColor #FBF5DC
+}
+skinparam cloud {
+  BorderColor #0B3D6E
+  BackgroundColor #FFFBF5
+}
+skinparam note {
+  BorderColor #C9A227
+  BackgroundColor #FFF8E1
+}

@@ -1,0 +1,48 @@
+@startuml
+!include _style.iuml
+left to right direction
+actor "Visiteur" as V
+actor "Client" as C
+actor "Administrateur" as A
+actor "Konnect" as K <<système>>
+actor "Fournisseur d'IA" as IA <<système>>
+rectangle "Jasmin Secret" {
+  usecase "Consulter circuits,\nexpériences, journal" as U1
+  usecase "Changer de langue\n(zh, fr, en)" as U2
+  usecase "Demander un devis\n/ voyage sur-mesure" as U3
+  usecase "Écrire à l'agence" as U4
+  usecase "Composer un voyage\npar la description" as U5
+  usecase "Rechercher par photo" as U6
+  usecase "S'inscrire, confirmer\nson email" as U7
+  usecase "S'authentifier" as U8
+  usecase "Réserver un circuit" as U9
+  usecase "Payer en ligne" as U10
+  usecase "Gérer son compte,\nfavoris, réservations" as U11
+  usecase "Gérer le catalogue\net le journal" as U12
+  usecase "Traiter réservations,\ndemandes, messages" as U13
+  usecase "Envoyer un carnet\nde voyage" as U14
+  usecase "Consulter tableau de bord\net journal d'audit" as U15
+}
+V --> U1
+V --> U2
+V --> U3
+V --> U4
+V --> U5
+V --> U6
+V --> U7
+C --|> V
+C --> U8
+C --> U9
+C --> U10
+C --> U11
+A --|> C
+A --> U12
+A --> U13
+A --> U14
+A --> U15
+U10 --> K
+U5 --> IA
+U6 --> IA
+U9 ..> U8 : <<include>>
+U10 ..> U9 : <<include>>
+@enduml

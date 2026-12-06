@@ -1,0 +1,12 @@
+@startuml
+!include _style.iuml
+!pragma layout smetana
+[*] --> PENDING : création avec la réservation
+PENDING --> SUCCEEDED : webhook ou page de retour\n(statut revérifié chez Konnect)
+PENDING --> FAILED : réservation annulée\navant paiement
+SUCCEEDED --> REFUNDED : annulation en ligne\nd'une réservation confirmée
+SUCCEEDED --> [*]
+FAILED --> [*]
+REFUNDED --> [*]
+note right of REFUNDED : Le remboursement effectif\nse fait à la main chez Konnect.
+@enduml

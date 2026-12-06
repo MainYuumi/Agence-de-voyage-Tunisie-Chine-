@@ -1,0 +1,10 @@
+@startuml
+!include _style.iuml
+!pragma layout smetana
+[*] --> PENDING : createBooking\n(prix recalculé serveur)
+PENDING --> CONFIRMED : markBookingPaid\n(Konnect = completed,\nmontant, TND, orderId vérifiés)
+PENDING --> CANCELLED : annulation client\nou administrateur
+CONFIRMED --> CANCELLED : annulation en ligne\n(plus de 30 jours avant)\nou administrateur
+CANCELLED --> [*]
+CONFIRMED --> [*] : voyage effectué
+@enduml

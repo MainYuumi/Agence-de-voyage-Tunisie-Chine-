@@ -12,3 +12,16 @@ prisma/*.db-journal
 test-results
 playwright-report
 neon.txt
+
+# Rapport : fichiers de travail volumineux ou générés
+docs/rapport/build/plantuml.jar
+docs/rapport/build/rev/
+docs/rapport/build/deckrev/
+docs/rapport/build/draft.pdf
+docs/rapport/build/deck.pdf
+docs/rapport/build/*.docx
+docs/rapport/build/svgjobs.json
+docs/rapport/build/shots/
+docs/rapport/build/__pycache__/
+mdp*.txt
+vercel.env

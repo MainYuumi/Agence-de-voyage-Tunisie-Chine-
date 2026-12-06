@@ -1,0 +1,26 @@
+@startuml
+!include _style.iuml
+autonumber
+actor Visiteur
+participant "Formulaire\n(navigateur)" as F
+participant "signUpAction" as S
+participant "Turnstile" as T
+participant "PostgreSQL" as DB
+participant "Gmail SMTP" as M
+Visiteur -> F : nom, email, mot de passe, CGV
+F -> F : validation zod (client)
+F -> S : données + jeton Turnstile
+S -> S : validation zod (serveur)
+S -> T : siteverify(jeton)
+T --> S : succès
+S -> DB : limite d'envois (HMAC de l'IP)
+S -> DB : création User(role=CLIENT, emailVerified=null,\nmot de passe haché bcrypt)
+S -> S : signToken("verify-email", userId, 24 h)
+S -> M : email de confirmation (lien signé) dans la langue du visiteur
+S --> F : « consultez vos emails »
+Visiteur -> S : clic sur le lien /verifier-email?token=...
+S -> S : readToken (signature, finalité, expiration)
+S -> DB : emailVerified = maintenant
+S --> Visiteur : compte confirmé, connexion possible
+note over S, DB : Avant confirmation, authorize() refuse la connexion\n(code EMAIL_NOT_VERIFIED).
+@enduml

@@ -1,0 +1,7 @@
+@startuml
+!include _style.iuml
+!pragma layout smetana
+[*] --> NEW : formulaire sur-mesure,\ndevis ou contact
+NEW --> HANDLED : l'administrateur répond\n(email, reply + repliedAt)
+HANDLED --> [*]
+@enduml

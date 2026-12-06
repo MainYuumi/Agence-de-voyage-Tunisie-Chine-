@@ -1,0 +1,25 @@
+@startuml
+!include _style.iuml
+autonumber
+actor Visiteur
+participant "ContactForm" as F
+participant "submitContact" as S
+participant "Turnstile" as T
+participant "PostgreSQL" as DB
+participant "notifyContactMessage" as N
+participant "Gmail SMTP" as M
+Visiteur -> F : sujet, message, email
+F -> S : données + jeton + champ piège
+alt champ piège rempli
+  S --> F : succès silencieux (rien enregistré)
+else
+  S -> S : validation zod
+  S -> T : siteverify(jeton)
+  S -> DB : 3 envois / heure / IP / formulaire ?
+  S -> DB : ContactMessage créé, impact recordHit
+  S --> F : « message envoyé »
+  S -> N : après la réponse (after)
+  N -> M : agence : tous les champs, lien admin,\nReply-To = client
+  N -> M : client : accusé dans sa langue
+end
+@enduml

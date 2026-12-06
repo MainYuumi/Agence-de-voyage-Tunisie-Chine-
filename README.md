@@ -480,6 +480,10 @@ Visa (FAQ, vérifié en novembre 2026) : les passeports chinois ordinaires sont 
 - Les limites par IP lisent la première adresse de `X-Forwarded-For` : fiable derrière Vercel, qui écrit cet en-tête lui-même, mais falsifiable sur un serveur exposé sans proxy.
 - Après le second facteur, l’administrateur arrive sur le tableau de bord, et non sur la page `/admin/…` demandée avant la connexion.
 
+## Rapport et soutenance
+
+`docs/rapport/` contient le rapport de projet (`Rapport_Jasmin_Secret.pdf` et `.docx` modifiable), la présentation (`Soutenance_Jasmin_Secret.pptx` et `.pdf`) et le discours de dix minutes avec les questions probables du jury (`Discours_10_minutes.pdf`). Les sources de fabrication sont dans `docs/rapport/build/` : contenus du rapport (`content/`), schémas PlantUML (`uml/`), captures (`shots-local.spec.ts`, `shots-live.mjs`), diapositives et discours (`deck_data.py`, `build_deck.py`, `make_speech.py`). Les captures du client et de l’administration viennent d’un build local avec des données de test ; la CI et le paiement réel sont signalés dans le rapport comme points ouverts.
+
 ## Captures
 
 | Circuits | Détail d’un circuit | Mobile |
