@@ -96,7 +96,20 @@ test("panneau : photo en arche avec crédit, suggestions, indication tant que le
   await page.getByTestId("composer-launcher").click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: "Décrivez le voyage dont vous rêvez" })).toBeVisible();
-  await expect(dialog.getByText(/Photo : Cimoi/)).toBeVisible();
+  // The credit is no longer written on the photo: a small "i" shows it on hover and on keyboard focus.
+  const credit = dialog.getByTestId("photo-credit");
+  const info = dialog.getByRole("button", { name: /Photo : Cimoi · CC BY-SA 3\.0 \/ Wikimedia Commons/ });
+  await expect(info).toBeVisible();
+  await expect(credit).toBeHidden();
+  const icon = (await info.locator("svg").boundingBox())!;
+  expect(icon.width).toBe(16);
+  await info.hover();
+  await expect(credit).toHaveText("Photo : Cimoi · CC BY-SA 3.0 / Wikimedia Commons");
+  await page.mouse.move(5, 5);
+  await expect(credit).toBeHidden();
+  await info.focus();
+  await expect(credit).toBeVisible();
+  await expect(dialog.getByRole("link", { name: /Wikimedia/ })).toHaveCount(0);
   await expect(dialog.getByText(/Itinéraire et prix issus de nos \d+ circuits réels/)).toBeVisible();
   await expect(dialog.getByRole("tab", { name: "Photo" })).toBeVisible();
 
@@ -210,14 +223,15 @@ test.describe("recherche par photo dans le panneau", () => {
     if (page.url().includes("lieu=")) await expect(page.getByTestId("place-banner")).toContainText("Douz");
   });
 
-  test("un autre lieu proposé devient le lieu probable ; « Retour » ramène au champ sans fermer le panneau", async ({ page }) => {
+  test("un autre lieu proposé devient le lieu probable ; pas de lien « Retour » : les onglets suffisent", async ({ page }) => {
     const dialog = await openPhotoStep(page);
+    await expect(dialog.getByRole("button", { name: "Retour" })).toHaveCount(0);
     await dialog.locator("#launcher-photo-file").setInputFiles({ name: "douz.png", mimeType: "image/png", buffer: await png(600) });
     await dialog.getByRole("button", { name: "Trouver ce lieu" }).click();
     await dialog.getByRole("button", { name: "Tozeur" }).click();
     await expect(dialog.getByTestId("photo-place")).toHaveText("Tozeur");
 
-    await dialog.getByRole("button", { name: "Retour" }).click();
+    await dialog.getByRole("tab", { name: "Écrire" }).click();
     await expect(dialog.locator("textarea")).toBeFocused();
     await expect(dialog).toBeVisible();
   });
@@ -374,6 +388,12 @@ test("captures du panneau (SHOTS=1)", async ({ page }) => {
     const dialog = page.getByRole("dialog");
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${out}-1-vide.png` });
+
+    // The credit: the "i" in the corner of the arch, then its tooltip (focus, as on a phone).
+    await dialog.getByRole("button", { name: /Photo : Cimoi/ }).focus();
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: `${out}-1b-credit.png` });
+    await dialog.getByRole("tab", { name: "Écrire" }).focus();
 
     await dialog.locator("#launcher-wish").fill("Huit jours au calme, du désert et de belles ruines, en octobre");
     await page.screenshot({ path: `${out}-2-saisie.png` });

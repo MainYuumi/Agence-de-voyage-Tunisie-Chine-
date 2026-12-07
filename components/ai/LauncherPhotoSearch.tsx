@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Camera, ImagePlus } from "lucide-react";
+import { ArrowRight, Camera, ImagePlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PHOTO_TYPES, searchByPhoto, type PhotoResult } from "./photo-upload";
 
@@ -26,7 +26,7 @@ export function Dots({ className = "" }: { className?: string }) {
  * same checks, same hourly limit); nothing is kept, the preview only lives in this tab's memory.
  * `onGo` receives a path ("/circuits/slug" or "/circuits?circuits=a,b&lieu=…").
  */
-export function LauncherPhotoSearch({ locale, onBack, onGo }: { locale: string; onBack: () => void; onGo: (href: string) => void }) {
+export function LauncherPhotoSearch({ locale, onGo }: { locale: string; onGo: (href: string) => void }) {
   const t = useTranslations("composer");
   const p = useTranslations("photoSearch");
   const r = useTranslations("regions");
@@ -111,11 +111,6 @@ export function LauncherPhotoSearch({ locale, onBack, onGo }: { locale: string; 
 
   return (
     <div data-testid="launcher-photo" className="mx-auto w-full max-w-[26rem]">
-      <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 text-sm text-blue-deep hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-        <ArrowLeft size={16} strokeWidth={1.5} aria-hidden />
-        {t("psBack")}
-      </button>
-
       {phase === "pick" || (phase === "error" && !file) ? (
         <>
           <h2 ref={heading} tabIndex={-1} className="mt-3 font-serif text-2xl leading-tight outline-none">

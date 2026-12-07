@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
-import { ArrowUp, Camera, Mic, Pencil, Square, X } from "lucide-react";
+import { ArrowUp, Camera, Info, Mic, Pencil, Square, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Dots, LauncherPhotoSearch } from "./LauncherPhotoSearch";
 import { useDictation } from "./useDictation";
@@ -12,6 +12,34 @@ export type LauncherPhoto = { src: string; alt: string; credit: string };
 const MIN_CHARS = 4;
 const MAX_ROWS_PX = 132;
 type Tab = "write" | "speak" | "photo";
+
+/**
+ * Photo credit: a small "i" (16 px, white at 70 %) in the bottom right corner of the arch; the credit shows on hover and on
+ * keyboard focus (and on tap, which focuses the button). The credit also stays in the legal notice (docs/credits.md).
+ */
+function CreditInfo({ text }: { text: string }) {
+  const id = useId();
+  return (
+    <span className="group absolute bottom-0.5 right-0.5 z-10">
+      <button
+        type="button"
+        aria-label={text}
+        aria-describedby={id}
+        className="flex h-11 w-11 items-center justify-center rounded-full text-chaux/70 transition-colors hover:text-chaux focus-visible:text-chaux focus-visible:outline focus-visible:outline-2 focus-visible:outline-chaux"
+      >
+        <Info size={16} strokeWidth={1.75} aria-hidden className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]" />
+      </button>
+      <span
+        id={id}
+        role="tooltip"
+        data-testid="photo-credit"
+        className="pointer-events-none absolute bottom-full right-1 mb-0.5 hidden w-max max-w-[14rem] rounded bg-ink px-2.5 py-1.5 text-xs leading-snug text-chaux shadow-lg group-focus-within:block group-hover:block"
+      >
+        {text}
+      </span>
+    </span>
+  );
+}
 
 /**
  * Inside of the floating "Compose my trip" panel: the arch photo with its title, the tabs (write, speak, photo), the
@@ -110,15 +138,15 @@ export function LauncherPanel({
       </button>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4 pt-3 sm:px-7 sm:pt-6">
-        <div className="relative mx-auto w-full max-w-[24rem] overflow-hidden rounded-t-[999px] border border-blue-deep" style={{ aspectRatio: "16 / 9.5" }}>
+        <div className="relative mx-auto w-full max-w-[24rem]">
+        <div className="relative w-full overflow-hidden rounded-t-[999px] border border-blue-deep" style={{ aspectRatio: "16 / 9.5" }}>
           <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 640px) 384px, 90vw" className="object-cover" priority />
           <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-ink/75 via-ink/30 to-transparent" aria-hidden />
           <h2 id={titleId} className="absolute inset-x-0 bottom-0 px-6 pb-4 text-center font-serif text-[1.6rem] leading-tight text-chaux sm:text-[1.8rem]">
             {t("teaserTitle")}
           </h2>
-          <p className="absolute right-3 top-[42%] max-w-[55%] rounded bg-ink/55 px-1.5 py-0.5 text-[10px] leading-tight text-chaux/90 [overflow-wrap:anywhere]">
-            {t("launcherPhotoBy", { credit: photo.credit })}
-          </p>
+        </div>
+        <CreditInfo text={t("launcherPhotoBy", { credit: photo.credit })} />
         </div>
 
         <div role="tablist" aria-label={t("tabsLabel")} className="relative mx-auto mt-5 flex w-full max-w-[24rem] rounded-full bg-surface p-1 ring-1 ring-rule">
@@ -194,7 +222,7 @@ export function LauncherPanel({
             </div>
           ) : null}
 
-          {tab === "photo" ? <LauncherPhotoSearch locale={locale} onBack={() => choose("write")} onGo={onGo} /> : null}
+          {tab === "photo" ? <LauncherPhotoSearch locale={locale} onGo={onGo} /> : null}
         </div>
       </div>
 
