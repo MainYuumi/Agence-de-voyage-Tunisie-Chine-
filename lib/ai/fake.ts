@@ -26,12 +26,12 @@ function photoAnswer(user: string): string {
 
 /**
  * Test pictures told apart by their width (the browser keeps small pictures as they are): 600 px = Douz, sure, then
- * Tozeur; 601 px = Sidi Bou Said, sure (no circuit shows it); 602 px = nothing recognised. Any other width: the default above.
+ * Tozeur; 601 px = Thuburbo Majus, sure (no circuit goes through it); 602 px = nothing recognised. Any other width: the default above.
  */
 async function knownPhotoAnswer(image: { base64: string }): Promise<string | null> {
   const width = (await sharp(Buffer.from(image.base64, "base64")).metadata()).width;
   if (width === 600) return JSON.stringify({ placeType: "desert", matches: [{ id: "douzDune", confidence: "high" }, { id: "tozeurCamel", confidence: "low" }] });
-  if (width === 601) return JSON.stringify({ placeType: "medina", matches: [{ id: "sidiBouSaid", confidence: "high" }] });
+  if (width === 601) return JSON.stringify({ placeType: "roman", matches: [{ id: "thuburboMajus", confidence: "high" }] });
   if (width === 602) return JSON.stringify({ placeType: "other", matches: [] });
   return null;
 }

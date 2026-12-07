@@ -217,10 +217,10 @@ test.describe("recherche par photo dans le panneau", () => {
 
   test("aucun circuit ne passe par le lieu : on le dit et on propose les plus proches", async ({ page }) => {
     const dialog = await openPhotoStep(page);
-    await dialog.locator("#launcher-photo-file").setInputFiles({ name: "sbs.png", mimeType: "image/png", buffer: await png(601) });
+    await dialog.locator("#launcher-photo-file").setInputFiles({ name: "thuburbo.png", mimeType: "image/png", buffer: await png(601) });
     await dialog.getByRole("button", { name: "Trouver ce lieu" }).click();
-    await expect(dialog.getByTestId("photo-place")).toHaveText("Sidi Bou Saïd");
-    await expect(dialog.getByTestId("photo-no-tour")).toContainText("Aucun de nos circuits ne passe par Sidi Bou Saïd");
+    await expect(dialog.getByTestId("photo-place")).toHaveText("Thuburbo Majus");
+    await expect(dialog.getByTestId("photo-no-tour")).toContainText("Aucun de nos circuits ne passe par Thuburbo Majus");
     await expect(dialog.getByRole("button", { name: /Voir les circuits qui passent par/ })).toHaveCount(0);
     expect(await dialog.locator("ul button.link-line").count()).toBeGreaterThan(0);
   });
