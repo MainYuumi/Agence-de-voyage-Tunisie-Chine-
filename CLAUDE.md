@@ -244,24 +244,18 @@ Expérience 3D (CSS 3D transforms + Framer Motion, Three.js seulement si nécess
   (arc, clous en motifs, heurtoir) sur un mur blanchi à la chaux texturé (grain + enduit irrégulier
   en `feTurbulence`, découpé autour de l'embrasure par un masque), sol de terrasse, deux jasmins
   grimpants sortant de pots en terre cuite (`DoorJasmine.tsx` : tiges SVG + photos détourées, placements
-  à graine fixe arrondis) et quelques fleurs qui tombent. À chaque chargement complet (première
-  visite et rechargement, toutes pages) et à chaque navigation interne, en overlay sur la page déjà rendue. La porte reste
+  à graine fixe arrondis) et quelques fleurs qui tombent. Une seule fois par session
+  de navigateur (`sessionStorage` « door-seen », posé par `INTRO_BOOT_SCRIPT`) : à la première arrivée, jamais sur un rechargement ni une navigation interne, en overlay sur la page déjà rendue. La porte reste
   immobile ~1 s puis s'ouvre seule (clic, scroll ou clavier l'ouvrent plus tôt) : battants
   rotateY ±105°, perspective 1600px, 1,6 s cubic-bezier(0.65, 0, 0.35, 1), lumière chaude dans
   l'embrasure, puis fondu de 0,8 s pendant que `#main` passe de scale 1.04 à 1. L'ouverture attend
   aussi un fil principal calme (aucune tâche longue depuis 300 ms, plafond 6 s après le premier
   rendu) pour ne pas croiser l'hydratation. Bouton « Passer ». Désactivée si `prefers-reduced-motion`.
-- Entre deux pages : la même porte complète (décor compris). Au clic sur un lien interne, elle apparaît
-  en fondu sur la page courante, la navigation se fait derrière, puis elle s'ouvre (version courte, ci-dessous). Liens internes uniquement (pas les ancres ni les changements de query sur la
-  même page, ni retour/avant, ni `/admin`, `/api`) ; `data-no-transition` sur un lien l'exclut.
-  Pas de battants bleus unis (refusés). Entre deux pages, version courte (`data-mode="nav"`,
-  `html[data-intro-nav]`) : la navigation part au clic, la porte apparaît en 0,25 s, s'ouvre dès que la
-  nouvelle page est peinte (sans immobilité), battants en 0,85 s, fondu 0,45 s ; page préchargée en entier
-  au survol (`router.prefetch` kind full, sauf compte / réservation / connexion). Mesuré en production :
-  clic → ouverture 0,4 à 0,7 s, ouverture ~0,95 s à ~60 images/s. Entre deux passages, l'overlay reste
-  dessiné mais transparent et `inert` (avec `display: none` il mettait 400 à 650 ms à réapparaître),
-  fleurs qui tombent en pause. Le mur passe au-dessus des battants et masque ce qui dépasse du cadre
-  (pas de clip arrondi sur du contenu 3D) ; l'anneau de focus est dessiné au-dessus du mur.
+- Aucune porte entre deux pages : `DoorIntro` n'intercepte aucun lien et n'appelle jamais `router.push/replace`
+  (l'ancienne porte de navigation annulait parfois la navigation quand on cliquait « Passer »). « Passer » ferme
+  seulement la porte. Pas de battants bleus unis (refusés). Entre deux passages l'overlay est `display: none` ; le mur
+  passe au-dessus des battants et masque ce qui dépasse du cadre (pas de clip arrondi sur du contenu 3D) ;
+  l'anneau de focus est dessiné au-dessus du mur. Test : `tests/e2e/intro.spec.ts`.
 - Cartes de circuits : photo dans une arche de Sidi Bou Saïd (`ArchPhoto` / `ArchCard`),
   passe-partout = trait `#0B3D6E` de 1 px décalé de 8 px, même hauteur pour toutes, alignées en
   haut. Survol : zoom lent (1.06, 800 ms), voile sombre en bas avec « Découvrir le circuit → ».

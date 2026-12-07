@@ -1,68 +1,42 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type AnimationEvent, type MouseEvent, type TransitionEvent } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import type { PrefetchOptions } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type TransitionEvent } from "react";
 import { DoorFrameSvg, DoorLeafSvg } from "./DoorArt";
 import { DoorVinesImage, FallingPetals, FRAME } from "./DoorPetals";
 
-/**
- * Runs before first paint (inline, first thing in <body>): flags <html> when
- * the intro should play, i.e. on every full page load (first visit and
- * reload), unless the visitor prefers reduced motion. CSS shows `.door-intro`
- * only under that flag, so there is no flash and nothing appears without JS.
- */
-export const INTRO_BOOT_SCRIPT = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.setAttribute("data-intro","1")}}catch(e){}`;
+/** sessionStorage key: the door plays once per session, on the first arrival only. */
+const SEEN_KEY = "door-seen";
 
-/** The door stays still this long once it is on screen, then opens by itself (full load / between pages). */
+/**
+ * Runs before first paint (inline, first thing in <body>): flags <html> when the intro should play, i.e. on the first
+ * page loaded in a browser session (not on later loads or navigations), unless the visitor prefers reduced motion.
+ * CSS shows `.door-intro` only under that flag, so there is no flash and nothing appears without JS.
+ */
+export const INTRO_BOOT_SCRIPT = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!sessionStorage.getItem("${SEEN_KEY}")){sessionStorage.setItem("${SEEN_KEY}","1");document.documentElement.setAttribute("data-intro","1")}}catch(e){}`;
+
+/** The door stays still this long once it is on screen, then opens by itself. */
 const HOLD_MS = 1000;
-/** Between pages there is no still moment: the door opens as soon as the next page has rendered behind it. */
-const NAV_SETTLE_MS = 50;
-/** ...and does not wait for a quiet main thread longer than this (its animations run on the compositor). */
-const NAV_MAX_WAIT_MS = 600;
-/** Full load: the vines fade in over the first half-second. Navigation: the whole door fades in over the old page (CSS: door-enter). */
-const SCENE_FADE_MS = 500;
-const NAV_FADE_MS = 250;
 /** ...provided the page has finished its work: no long task for this long. */
 const QUIET_MS = 300;
 /** On a slow device, open anyway after this long once the page is there. */
 const MAX_WAIT_MS = 2500;
-/** A navigation that never lands (cancelled, offline) does not leave the door shut. */
-const NAV_GIVE_UP_MS = 5000;
+/** The vines fade in over the first half-second. */
+const SCENE_FADE_MS = 500;
 
-/**
- * Fetch the whole next page ahead (not only its shell), so the door opens on it almost at once.
- * Personal pages (account, booking, sign-in) are left to the normal navigation: always fresh.
- */
-const FULL_PREFETCH = { kind: "full" } as unknown as PrefetchOptions;
-const PERSONAL = /\/(compte|reservation|connexion|inscription)(\/|$)/;
-function prefetchPage(router: ReturnType<typeof useRouter>, href: string, pathname: string) {
-  if (PERSONAL.test(pathname)) router.prefetch(href);
-  else router.prefetch(href, FULL_PREFETCH);
-}
-
-type Phase = "idle" | "entering" | "closed" | "opening" | "skipping" | "done";
+type Phase = "idle" | "closed" | "opening" | "skipping" | "done";
 type Labels = { enter: string; hint: string; skip: string; brand: string };
 
-const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 /**
- * The blue door in front of the page, on a whitewashed wall climbed by two
- * jasmines. It plays on every full load (boot script) and on every internal
- * navigation: the door fades in over the current page, the next page renders
- * behind it, then it opens the same way.
+ * The blue door in front of the page, on a whitewashed wall climbed by two jasmines. It plays once per browser session
+ * (first arrival, boot script) and never on an internal navigation: no link is intercepted, no route is pushed here, and
+ * « Passer » only closes the door.
  *
- * Opening is pure CSS (see `.door-intro` in globals.css), transform and
- * opacity only: the leaves swing inwards, a warm light crosses the doorway,
- * then the whole scene fades while the page settles from scale 1.04 to 1.
- * The overlay stays in the DOM, hidden (`display: none`) between two passes.
+ * Opening is pure CSS (see `.door-intro` in globals.css), transform and opacity only: the leaves swing inwards, a warm
+ * light crosses the doorway, then the whole scene fades while the page settles from scale 1.04 to 1.
+ * The overlay stays in the DOM, hidden (`display: none`), once it is done.
  */
 export function DoorIntro({ labels }: { labels: Labels }) {
-  const router = useRouter();
-  const pathname = usePathname();
   const [phase, setPhase] = useState<Phase>("idle");
-  /** Navigation in progress: where we come from, and when the new page landed. */
-  const [nav, setNav] = useState<{ from: string; href: string; readyAt: number | null } | null>(null);
   const shownAt = useRef(0);
   const doorButton = useRef<HTMLButtonElement>(null);
   const skipButton = useRef<HTMLButtonElement>(null);
@@ -77,59 +51,6 @@ export function DoorIntro({ labels }: { labels: Labels }) {
     setPhase("closed");
   }, []);
 
-  // Internal links: the door closes over the page first, then the route is pushed behind it.
-  // The next page is fetched as early as possible (hover, touch, click) so the door barely waits.
-  useEffect(() => {
-    const fetched = new Set<string>();
-    const warm = (e: Event) => {
-      const a = (e.target as Element | null)?.closest?.("a");
-      if (!a?.href) return;
-      const url = new URL(a.href, window.location.href);
-      if (url.origin !== window.location.origin || url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin") || fetched.has(url.pathname)) return;
-      fetched.add(url.pathname);
-      prefetchPage(router, url.pathname + url.search, url.pathname);
-    };
-    document.addEventListener("pointerover", warm, { passive: true });
-    document.addEventListener("touchstart", warm, { passive: true });
-    document.addEventListener("focusin", warm);
-    return () => {
-      document.removeEventListener("pointerover", warm);
-      document.removeEventListener("touchstart", warm);
-      document.removeEventListener("focusin", warm);
-    };
-  }, [router]);
-
-  useEffect(() => {
-    if (phase !== "done") return;
-    const onClick = (e: globalThis.MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = (e.target as Element | null)?.closest?.("a");
-      if (!a || !a.href || (a.target && a.target !== "_self") || a.hasAttribute("download") || a.dataset.noTransition !== undefined) return;
-      const url = new URL(a.href, window.location.href);
-      // Same page (anchors, filters in the query string), other sites, API and back office: no door.
-      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
-      if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin")) return;
-      if (reducedMotion()) return;
-      e.preventDefault(); // next/link checks this and leaves the navigation to us
-      setNav({ from: window.location.pathname, href: url.pathname + url.search + url.hash, readyAt: null });
-      shownAt.current = performance.now();
-      document.documentElement.setAttribute("data-intro", "enter");
-      document.documentElement.setAttribute("data-intro-nav", ""); // shorter timings (CSS)
-      setPhase("entering");
-      // Navigate at once: the next page renders while the door fades in over the current one.
-      router.push(url.pathname + url.search + url.hash);
-    };
-    document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
-  }, [phase, router]);
-
-  // The new page has rendered behind the door.
-  useEffect(() => {
-    if (nav && nav.readyAt === null && pathname !== nav.from) setNav({ ...nav, readyAt: performance.now() });
-  }, [pathname, nav]);
-
-  const pageReady = !nav || nav.readyAt !== null;
-
   const leave = useCallback(
     (next: "opening" | "skipping") => {
       if (phase !== "closed") return;
@@ -142,9 +63,7 @@ export function DoorIntro({ labels }: { labels: Labels }) {
     },
     [phase],
   );
-  const open = useCallback(() => {
-    if (pageReady) leave("opening");
-  }, [leave, pageReady]);
+  const open = useCallback(() => leave("opening"), [leave]);
   const skip = useCallback(() => leave("skipping"), [leave]);
 
   // Focus the door once it is enabled, so Enter / Space open it.
@@ -152,16 +71,11 @@ export function DoorIntro({ labels }: { labels: Labels }) {
     if (phase === "closed") doorButton.current?.focus({ preventScroll: true });
   }, [phase]);
 
-  // Then open by itself after a still moment, once the page is there and the main thread is quiet.
+  // Then open by itself after a still moment, once the main thread is quiet (or after MAX_WAIT_MS at the latest).
   useEffect(() => {
     if (phase !== "closed") return;
-    if (!pageReady) {
-      const giveUp = window.setTimeout(() => leave("opening"), NAV_GIVE_UP_MS);
-      return () => window.clearTimeout(giveUp);
-    }
-    const readyAt = nav?.readyAt ?? shownAt.current;
-    const earliest = nav ? Math.max(shownAt.current + NAV_FADE_MS, readyAt + NAV_SETTLE_MS) : shownAt.current + SCENE_FADE_MS + HOLD_MS;
-    const latest = readyAt + (nav ? NAV_MAX_WAIT_MS : MAX_WAIT_MS);
+    const earliest = shownAt.current + SCENE_FADE_MS + HOLD_MS;
+    const latest = shownAt.current + MAX_WAIT_MS;
     let busyUntil = 0;
     let observer: PerformanceObserver | undefined;
     if (PerformanceObserver.supportedEntryTypes?.includes("longtask")) {
@@ -171,33 +85,24 @@ export function DoorIntro({ labels }: { labels: Labels }) {
     let timer = 0;
     const check = () => {
       const now = performance.now();
-      if (now >= latest || (now >= earliest && (nav || now - busyUntil >= QUIET_MS))) leave("opening");
-      else timer = window.setTimeout(check, Math.max(nav ? 16 : 60, earliest - now));
+      if (now >= latest || (now >= earliest && now - busyUntil >= QUIET_MS)) leave("opening");
+      else timer = window.setTimeout(check, Math.max(60, earliest - now));
     };
     // First check after the observer has delivered its buffered entries.
-    timer = window.setTimeout(check, Math.max(nav ? 16 : 120, earliest - performance.now()));
+    timer = window.setTimeout(check, Math.max(120, earliest - performance.now()));
     return () => {
       window.clearTimeout(timer);
       observer?.disconnect();
     };
-  }, [phase, pageReady, nav, leave]);
-
-  /** Navigation: the door is fully over the page; go. */
-  const onAnimationEnd = (e: AnimationEvent<HTMLDivElement>) => {
-    if (e.target !== e.currentTarget || phase !== "entering") return;
-    document.documentElement.setAttribute("data-intro", "1");
-    setPhase("closed");
-  };
+  }, [phase, leave]);
 
   /** The overlay's own fade has ended: hand the page back. */
   const onTransitionEnd = (e: TransitionEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget || e.propertyName !== "opacity" || (phase !== "opening" && phase !== "skipping")) return;
     document.documentElement.removeAttribute("data-intro");
-    document.documentElement.removeAttribute("data-intro-nav");
     const main = document.getElementById("main");
     main?.style.removeProperty("transform-origin");
     main?.focus({ preventScroll: true });
-    setNav(null);
     setPhase("done");
   };
 
@@ -252,9 +157,8 @@ export function DoorIntro({ labels }: { labels: Labels }) {
       inert={phase === "done" || undefined}
       className="door-intro fixed inset-0 z-[100] overflow-hidden"
       data-phase={phase}
-      data-mode={nav ? "nav" : "load"}
+      data-mode="load"
       onTransitionEnd={onTransitionEnd}
-      onAnimationEnd={onAnimationEnd}
       onClick={onWallClick}
     >
       <div className="relative flex h-full w-full items-center justify-center">
