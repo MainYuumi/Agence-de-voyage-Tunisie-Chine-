@@ -108,3 +108,6 @@ export function getArticles() {
 }
 
 export const getArticleBySlug = cache((slug: string) => prisma.article.findFirst({ where: { slug, published: true } }));
+
+/** Published circuits (the figure quoted by the composer panel). */
+export const getPublishedTourCount = cache(() => prisma.tour.count({ where: { published: true } }));

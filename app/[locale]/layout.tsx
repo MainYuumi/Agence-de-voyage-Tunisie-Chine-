@@ -14,6 +14,9 @@ import { DoorIntro, INTRO_BOOT_SCRIPT } from "@/components/sbs/DoorIntro";
 import { RevealProvider } from "@/components/ui/Reveal";
 import { ComposerLauncher } from "@/components/ai/ComposerLauncher";
 import { aiEnabled } from "@/lib/ai/config";
+import { LAUNCHER_PHOTO } from "@/lib/composer-postcards";
+import { pick } from "@/lib/localized";
+import { getPublishedTourCount } from "@/lib/queries";
 import { VisitorProvider } from "@/components/layout/VisitorProvider";
 
 const CLIENT_NAMESPACES = [
@@ -76,6 +79,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     getTranslations({ locale, namespace: "home" }),
     getTranslations({ locale, namespace: "meta" }),
   ]);
+  const tourCount = aiEnabled() ? await getPublishedTourCount() : 0;
   const all = await getMessages();
   // Only the namespaces used by client components are serialized to the browser.
   const clientMessages = Object.fromEntries(CLIENT_NAMESPACES.map((ns) => [ns, all[ns]]));
@@ -107,7 +111,12 @@ export default async function LocaleLayout({ children, params }: Props) {
             </main>
           </RevealProvider>
           <Footer />
-          {aiEnabled() ? <ComposerLauncher /> : null}
+          {aiEnabled() ? (
+            <ComposerLauncher
+              count={tourCount}
+              photo={{ src: LAUNCHER_PHOTO.src, alt: pick(LAUNCHER_PHOTO.alt, locale), credit: LAUNCHER_PHOTO.credit }}
+            />
+          ) : null}
           <DoorIntro
             labels={{
               enter: home("introEnter"),

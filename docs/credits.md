@@ -103,6 +103,7 @@ sans autre retouche. Le crédit (auteur, licence, « Wikimedia Commons ») s'aff
 | `guellalaPottery` | `guellala-pottery` | [Guellala Shop](https://commons.wikimedia.org/wiki/File:Guellala_Shop.jpg) | Tico at Romanian Wikipedia | Public domain |
 | `houmtSouk` | `houmt-souk` | [Houmt Souk May 2007](https://commons.wikimedia.org/wiki/File:Houmt_Souk_May_2007.JPG) | Chesdovi | CC BY 2.5 |
 | `sbsTerraces` | `sbs-terraces` | [Tunezja, Sidi Bou Said, CAFE des Delices - panoramio](https://commons.wikimedia.org/wiki/File:Tunezja,_Sidi_Bou_Said,_CAFE_des_Delices_-_panoramio.jpg) | Mietek Ł | CC BY-SA 3.0 |
+| `launcherAlley` | `launcher-alley` | [Ruelle Sidi Bou Said](https://commons.wikimedia.org/wiki/File:Ruelle_Sidi_Bou_Said.JPG) | Cimoi | CC BY-SA 3.0 |
 | `sbsMarina` | `sbs-marina` | [Café des Délices Sidi Bou Said](https://commons.wikimedia.org/wiki/File:Caf%C3%A9_des_D%C3%A9lices_Sidi_Bou_Said.JPG) | Cimoi | CC BY-SA 3.0 |
 | `sbsDoor` | `sbs-door` | [Door Sidi Bou Said](https://commons.wikimedia.org/wiki/File:Door_Sidi_Bou_Said.jpg) | Bernard Gagnon | CC BY-SA 3.0 |
 | `sbsCat` | `sbs-cat` | [Cat with heterochromia in Sidi Bou Said Tunisa 01](https://commons.wikimedia.org/wiki/File:Cat_with_heterochromia_in_Sidi_Bou_Said_Tunisa_01.jpg) | Yamen | CC BY-SA 4.0 |

@@ -11,3 +11,6 @@ export const POSTCARD_PHOTOS = POSTCARDS.map((p) => p.photo);
 
 /** Banner of the customer area (/compte): reserved to that page. */
 export const ACCOUNT_BANNER = PHOTOS.accountBanner;
+
+/** Header of the floating composer panel (components/ai/ComposerLauncher.tsx): reserved to it. */
+export const LAUNCHER_PHOTO = PHOTOS.launcherAlley;
