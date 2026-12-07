@@ -4,10 +4,11 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowRight, Camera, Mic, Square, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { hasBottomBar, launcherVisible } from "@/lib/composer-launcher";
 import { useDictation } from "./useDictation";
 import { HANDOFF_KEY } from "./handoff";
+import { LauncherPhotoSearch } from "./LauncherPhotoSearch";
 
 export type LauncherPhoto = { src: string; alt: string; credit: string };
 
@@ -53,6 +54,8 @@ export function ComposerLauncher({ photo, count }: { photo: LauncherPhoto; count
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [card, setCard] = useState(false);
+  // "text": the field and ideas; "photo": the photo search step, in the same panel.
+  const [step, setStep] = useState<"text" | "photo">("text");
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -69,6 +72,24 @@ export function ComposerLauncher({ photo, count }: { photo: LauncherPhoto; count
   }, []);
 
   useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) setStep("text");
+  }, [open]);
+
+  // Opens a circuit, or the catalogue narrowed to a place. Already on the catalogue the page stays mounted: its filters
+  // read the address again on "popstate" (TourCatalogue), so the address is set by hand and the panel closes.
+  const go = useCallback(
+    (href: string) => {
+      if (href.startsWith("/circuits?") && pathname === "/circuits") {
+        window.history.pushState(null, "", `${window.location.pathname}?${href.split("?")[1]}`);
+        window.dispatchEvent(new PopStateEvent("popstate"));
+        setOpen(false);
+        return;
+      }
+      router.push(href);
+    },
+    [pathname, router],
+  );
 
   // The invitation card: once per visit, 6 s after arrival, never again once closed.
   const visible = launcherVisible(pathname);
@@ -189,42 +210,58 @@ export function ComposerLauncher({ photo, count }: { photo: LauncherPhoto; count
             ref={panel}
             role="dialog"
             aria-modal="true"
-            aria-labelledby={titleId}
+            aria-labelledby={step === "text" ? titleId : undefined}
+            aria-label={step === "photo" ? t("psTitle") : undefined}
             className="launcher-panel absolute inset-x-0 bottom-0 flex h-[92dvh] flex-col overflow-hidden rounded-t-[2rem] border border-blue-deep bg-peche shadow-2xl sm:inset-y-0 sm:left-auto sm:right-0 sm:h-auto sm:w-[480px] sm:rounded-none sm:border-y-0 sm:border-r-0"
           >
             <div className="launcher-dots flex-1 overflow-y-auto overscroll-contain px-5 pb-8 pt-5 sm:px-8 sm:pt-8">
-              <div className="relative mx-auto w-full max-w-[26rem] overflow-hidden rounded-t-[999px] border border-blue-deep" style={{ aspectRatio: "16 / 10" }}>
-                <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 640px) 416px, 90vw" className="object-cover" priority />
-                <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-ink/80 via-ink/35 to-transparent" aria-hidden />
-                <h2 id={titleId} className="absolute inset-x-0 bottom-0 px-7 pb-5 text-center font-serif text-[1.65rem] leading-tight text-chaux sm:text-[1.9rem]">
-                  {t("teaserTitle")}
-                </h2>
-              </div>
-              <p className="mx-auto mt-2 max-w-[26rem] text-center text-xs text-muted">{t("launcherPhotoBy", { credit: photo.credit })}</p>
+              {step === "photo" ? (
+                <LauncherPhotoSearch
+                  locale={locale}
+                  onBack={() => {
+                    setStep("text");
+                    window.setTimeout(() => panel.current?.querySelector<HTMLElement>("textarea")?.focus(), 0);
+                  }}
+                  onGo={go}
+                />
+              ) : (
+                <>
+                <div className="relative mx-auto w-full max-w-[26rem] overflow-hidden rounded-t-[999px] border border-blue-deep" style={{ aspectRatio: "16 / 10" }}>
+                  <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 640px) 416px, 90vw" className="object-cover" priority />
+                  <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-ink/80 via-ink/35 to-transparent" aria-hidden />
+                  <h2 id={titleId} className="absolute inset-x-0 bottom-0 px-7 pb-5 text-center font-serif text-[1.65rem] leading-tight text-chaux sm:text-[1.9rem]">
+                    {t("teaserTitle")}
+                  </h2>
+                </div>
+                <p className="mx-auto mt-2 max-w-[26rem] text-center text-xs text-muted">{t("launcherPhotoBy", { credit: photo.credit })}</p>
 
-              <LauncherForm
-                locale={locale}
-                onSubmit={(text) => {
-                  sessionStorage.setItem(HANDOFF_KEY, text);
-                  router.push("/composer");
-                }}
-              />
+                <LauncherForm
+                  locale={locale}
+                  onSubmit={(text) => {
+                    sessionStorage.setItem(HANDOFF_KEY, text);
+                    router.push("/composer");
+                  }}
+                />
 
-              <p className="mt-5 text-center text-sm text-muted">{t("launcherTrust", { count })}</p>
+                <p className="mt-5 text-center text-sm text-muted">{t("launcherTrust", { count })}</p>
 
-              <Link
-                href="/recherche-photo"
-                className="mt-6 flex items-center gap-4 border border-rule bg-surface p-4 transition-colors hover:border-blue-deep focus-visible:border-blue-deep"
-              >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-deep/10 text-blue-deep">
-                  <Camera size={22} strokeWidth={1.4} aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-serif text-xl leading-tight">{t("launcherPhotoTitle")}</span>
-                  <span className="mt-1 block text-sm text-muted">{t("launcherPhotoText")}</span>
-                </span>
-                <ArrowRight size={18} strokeWidth={1.4} aria-hidden className="shrink-0 text-blue-deep" />
-              </Link>
+                <button
+                  type="button"
+                  data-testid="launcher-photo-card"
+                  onClick={() => setStep("photo")}
+                  className="mt-6 flex w-full items-center gap-4 border border-rule bg-surface p-4 text-left transition-colors hover:border-blue-deep focus-visible:border-blue-deep"
+                >
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-deep/10 text-blue-deep">
+                    <Camera size={22} strokeWidth={1.4} aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-serif text-xl leading-tight">{t("launcherPhotoTitle")}</span>
+                    <span className="mt-1 block text-sm text-muted">{t("launcherPhotoText")}</span>
+                  </span>
+                  <ArrowRight size={18} strokeWidth={1.4} aria-hidden className="shrink-0 text-blue-deep" />
+                </button>
+                </>
+              )}
             </div>
 
             <button type="button" onClick={close} aria-label={t("launcherClose")} className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-surface/90 text-ink shadow">

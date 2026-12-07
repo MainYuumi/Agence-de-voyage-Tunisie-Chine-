@@ -6,7 +6,7 @@ import { filterTours, parseTourFilters, type TourFacts, type TourFilterValues } 
 import { TourFilters } from "./TourFilters";
 
 type Option = { value: string; label: string };
-export type CatalogueField = { name: keyof TourFilterValues; label: string; options: Option[] };
+export type CatalogueField = { name: Exclude<keyof TourFilterValues, "slugs" | "place">; label: string; options: Option[] };
 
 /** A tour of the catalogue: its facts for filtering, and the parts of its row built on the server. */
 export type CatalogueTour = TourFacts & {
@@ -55,6 +55,11 @@ export function TourCatalogue({
   const change = (next: Record<string, string>) => {
     const params = new URLSearchParams();
     for (const [k, v] of Object.entries(next)) if (v) params.set(k, v);
+    // The place chosen from the photo search stays until the visitor leaves it with the link below.
+    for (const k of ["circuits", "lieu"]) {
+      const kept = paramsOf().get(k);
+      if (kept) params.set(k, kept);
+    }
     const qs = params.toString();
     window.history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
     setFilters(parseTourFilters(params));
@@ -75,6 +80,14 @@ export function TourCatalogue({
       </section>
 
       <section className="container-x pt-10" aria-live="polite">
+        {filters.slugs ? (
+          <p data-testid="place-banner" className="mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <span className="font-serif text-2xl">{filters.place ? t("placeBanner", { place: filters.place }) : t("placeBannerNoName")}</span>
+            <a href={window.location.pathname} className="link-line text-sm">
+              {t("placeBannerAll")}
+            </a>
+          </p>
+        ) : null}
         <p className="caption">{t("results", { count: shown.length })}</p>
 
         {shown.length === 0 ? (

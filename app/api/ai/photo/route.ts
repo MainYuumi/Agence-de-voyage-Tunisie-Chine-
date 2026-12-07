@@ -61,14 +61,25 @@ export async function POST(req: NextRequest) {
   const forMatch = tours.map((t) => ({ slug: t.slug, theme: t.theme, photoSrcs: [t.heroImage, ...t.images.map((i) => i.url)].map(photoSrc) }));
   // One entry per probable place, with the circuits it leads to: the visitor can pick one when the guess is uncertain.
   const perPlace = [...new Map(guess.matches.map((m) => [PHOTOS[m.id].place.en, m])).values()].map((m) => ({
+    en: PHOTOS[m.id].place.en,
     name: pick(PHOTOS[m.id].place, locale),
     confidence: m.confidence,
     matched: matchTours({ placeType: guess.placeType, matches: [m] }, forMatch),
   }));
-  const places = perPlace.map((p) => ({ name: p.name, confidence: p.confidence, tours: p.matched.map((x) => x.slug) }));
+  // "Passes through": the circuits that show a photo of that very place (not just the same kind of place). Their region
+  // is the place's region; when none shows it, the circuits of the same kind of place are offered as "nearby".
+  const places = perPlace.map((p) => {
+    const srcs = new Set((Object.keys(PHOTOS) as (keyof typeof PHOTOS)[]).filter((k) => PHOTOS[k].place.en === p.en).map((k) => PHOTOS[k].src));
+    const through = forMatch.filter((t) => t.photoSrcs.some((s) => srcs.has(s))).map((t) => t.slug);
+    const regions = through.map((slug) => bySlug.get(slug)?.region).filter((r): r is NonNullable<typeof r> => !!r && r !== "TROIS");
+    const region = [...new Set(regions)].sort((a, b) => regions.filter((r) => r === b).length - regions.filter((r) => r === a).length)[0] ?? null;
+    const nearby = (region ? tours.filter((t) => (t.region === region || t.region === "TROIS") && !through.includes(t.slug)).map((t) => t.slug) : p.matched.map((x) => x.slug).filter((s) => !through.includes(s))).slice(0, 3);
+    return { name: p.name, confidence: p.confidence, tours: p.matched.map((x) => x.slug), through, nearby, region };
+  });
   // Every circuit that may be shown: the overall answer first, then those only a chosen place leads to.
   const shown = new Map(matched.map((x) => [x.slug, x.reason]));
   for (const p of perPlace) for (const x of p.matched) if (!shown.has(x.slug)) shown.set(x.slug, x.reason);
+  for (const p of places) for (const slug of [...p.through, ...p.nearby]) if (!shown.has(slug)) shown.set(slug, "type");
 
   return NextResponse.json({
     ok: true,

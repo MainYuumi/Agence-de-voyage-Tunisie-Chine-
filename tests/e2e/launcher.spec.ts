@@ -1,4 +1,6 @@
+import sharp from "sharp";
 import { expect, test } from "@playwright/test";
+import { resetLimits } from "../support/e2e";
 
 const LANGS = [
   ["/", "生成我的旅程"],
@@ -92,7 +94,7 @@ test("panneau : photo en arche avec crédit, suggestions, indication tant que le
   await expect(dialog.getByRole("heading", { name: "Décrivez le voyage dont vous rêvez" })).toBeVisible();
   await expect(dialog.getByText(/Photo : Cimoi/)).toBeVisible();
   await expect(dialog.getByText(/Itinéraire et prix issus de nos \d+ circuits réels/)).toBeVisible();
-  await expect(dialog.getByRole("link", { name: /Une photo vous inspire/ })).toHaveAttribute("href", /recherche-photo/);
+  await expect(dialog.getByRole("button", { name: /Une photo vous inspire/ })).toBeVisible();
 
   // Short text: the button stays blue (only softened) and the hint appears; nothing is sent.
   const send = dialog.getByRole("button", { name: "Composer mon voyage" });
@@ -164,4 +166,91 @@ test("bouton : arche de 216 px sur ordinateur, arche compacte de 64 px sur tél�
   expect((await page.getByTestId("composer-launcher").boundingBox())!.width).toBe(216);
   await page.setViewportSize({ width: 375, height: 700 });
   expect((await page.getByTestId("composer-launcher").boundingBox())!.width).toBe(64);
+});
+
+/** Recherche par photo dans le panneau. Faux fournisseur (lib/ai/fake.ts) : la largeur de l'image désigne la réponse. */
+const png = (width: number) => sharp({ create: { width, height: 400, channels: 3, background: "#d9b77e" } }).png().toBuffer();
+
+async function openPhotoStep(page: import("@playwright/test").Page) {
+  await page.goto("/fr", { waitUntil: "load" });
+  await page.getByTestId("composer-launcher").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: /Une photo vous inspire/ }).click();
+  await expect(dialog.getByTestId("launcher-photo")).toBeVisible();
+  return dialog;
+}
+
+test.describe("recherche par photo dans le panneau", () => {
+  test.beforeEach(resetLimits);
+
+  test("photo connue : lieu, région, confiance, autres lieux ; les circuits qui y passent s'ouvrent dans le catalogue", async ({ page }) => {
+    const dialog = await openPhotoStep(page);
+    await expect(dialog.getByText("5 Mo")).toHaveCount(0);
+    await expect(dialog.getByText(/jamais conservée/)).toBeVisible();
+    await dialog.locator("#launcher-photo-file").setInputFiles({ name: "douz.png", mimeType: "image/png", buffer: await png(600) });
+    await expect(dialog.getByRole("button", { name: "Trouver ce lieu" })).toBeVisible();
+    await dialog.getByRole("button", { name: "Trouver ce lieu" }).click();
+
+    await expect(dialog.getByRole("heading", { name: "Lieu probable" })).toBeVisible();
+    await expect(dialog.getByTestId("photo-place")).toHaveText("Douz");
+    await expect(dialog.getByText(/Sud · très probable/)).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Tozeur" })).toBeVisible();
+    // The page is still the home page: nothing was left.
+    await expect(page).toHaveURL(/\/fr$/);
+
+    await dialog.getByRole("button", { name: /Voir les circuits qui passent par Douz/ }).click();
+    await expect(page).toHaveURL(/\/fr\/(circuits\?circuits=.+&lieu=Douz|circuits\/[a-z0-9-]+)$/);
+    if (page.url().includes("lieu=")) await expect(page.getByTestId("place-banner")).toContainText("Douz");
+  });
+
+  test("un autre lieu proposé devient le lieu probable ; « Retour » ramène au champ sans fermer le panneau", async ({ page }) => {
+    const dialog = await openPhotoStep(page);
+    await dialog.locator("#launcher-photo-file").setInputFiles({ name: "douz.png", mimeType: "image/png", buffer: await png(600) });
+    await dialog.getByRole("button", { name: "Trouver ce lieu" }).click();
+    await dialog.getByRole("button", { name: "Tozeur" }).click();
+    await expect(dialog.getByTestId("photo-place")).toHaveText("Tozeur");
+
+    await dialog.getByRole("button", { name: "Retour" }).click();
+    await expect(dialog.locator("textarea")).toBeFocused();
+    await expect(dialog).toBeVisible();
+  });
+
+  test("aucun circuit ne passe par le lieu : on le dit et on propose les plus proches", async ({ page }) => {
+    const dialog = await openPhotoStep(page);
+    await dialog.locator("#launcher-photo-file").setInputFiles({ name: "sbs.png", mimeType: "image/png", buffer: await png(601) });
+    await dialog.getByRole("button", { name: "Trouver ce lieu" }).click();
+    await expect(dialog.getByTestId("photo-place")).toHaveText("Sidi Bou Saïd");
+    await expect(dialog.getByTestId("photo-no-tour")).toContainText("Aucun de nos circuits ne passe par Sidi Bou Saïd");
+    await expect(dialog.getByRole("button", { name: /Voir les circuits qui passent par/ })).toHaveCount(0);
+    expect(await dialog.locator("ul button.link-line").count()).toBeGreaterThan(0);
+  });
+
+  test("photo non reconnue : message clair, et on peut recommencer", async ({ page }) => {
+    const dialog = await openPhotoStep(page);
+    await dialog.locator("#launcher-photo-file").setInputFiles({ name: "x.png", mimeType: "image/png", buffer: await png(602) });
+    await dialog.getByRole("button", { name: "Trouver ce lieu" }).click();
+    await expect(dialog.getByTestId("photo-unknown")).toContainText("Nous n’avons pas reconnu ce lieu");
+    await dialog.getByRole("button", { name: "Essayer une autre photo" }).click();
+    await expect(dialog.locator("#launcher-photo-file")).toBeAttached();
+  });
+
+  test("format refusé, photo trop lourde, image illisible : message dans le panneau", async ({ page }) => {
+    const dialog = await openPhotoStep(page);
+    await dialog.locator("#launcher-photo-file").setInputFiles({ name: "x.gif", mimeType: "image/gif", buffer: Buffer.from("GIF89a") });
+    await expect(dialog.getByRole("alert")).toContainText("n’est pas une image JPEG, PNG ou WebP");
+
+    await dialog.locator("#launcher-photo-file").setInputFiles({ name: "big.jpg", mimeType: "image/jpeg", buffer: Buffer.alloc(8 * 1024 * 1024 + 1, 0xff) });
+    await expect(dialog.getByRole("alert")).toContainText("dépasse 8 Mo");
+
+    // Right type, not an image: the analysis fails and "Réessayer" is offered.
+    await dialog.locator("#launcher-photo-file").setInputFiles({ name: "fake.png", mimeType: "image/png", buffer: Buffer.from("<svg onload=alert(1)>") });
+    await dialog.getByRole("button", { name: "Trouver ce lieu" }).click();
+    await expect(dialog.getByRole("alert")).toContainText("n’est pas une image JPEG, PNG ou WebP");
+    await expect(dialog.getByRole("button", { name: "Réessayer" })).toBeVisible();
+  });
+
+  test("la page /recherche-photo reste accessible par son lien direct", async ({ page }) => {
+    await page.goto("/fr/recherche-photo", { waitUntil: "load" });
+    await expect(page.locator("#photo-file")).toBeAttached();
+  });
 });

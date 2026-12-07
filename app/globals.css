@@ -1220,7 +1220,12 @@ html.admin-root #admin-main .bg-surface.border {
 .launcher-mic-on::after { animation-delay: 0.9s; }
 @keyframes launcher-ring { from { transform: scale(1); opacity: 0.6; } to { transform: scale(1.9); opacity: 0; } }
 
+/* Photo search in the panel: the picture breathes while it is analysed (opacity only). */
+.ps-scan { animation: ps-breathe 1.6s ease-in-out infinite; }
+@keyframes ps-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .ps-scan { animation: none; }
   .launcher::after,
   .launcher-card,
   .launcher-panel,
