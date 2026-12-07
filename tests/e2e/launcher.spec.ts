@@ -78,13 +78,17 @@ test("375 px : bouton rond sans texte visible, panneau plein écran, rien ne dé
   expect(l.y + l.height).toBeLessThanOrEqual(bar.y);
 });
 
-test("1280 px : panneau latéral de 480 px", async ({ page }) => {
+test("1280 px : carte flottante de 460 px (pas un panneau pleine hauteur)", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/fr", { waitUntil: "load" });
   await page.getByTestId("composer-launcher").click();
   const panel = (await page.getByRole("dialog").boundingBox())!;
-  expect(panel.width).toBe(480);
-  expect(panel.x + panel.width).toBeGreaterThanOrEqual(1260);
+  expect(panel.width).toBe(460);
+  expect(panel.x + panel.width).toBeGreaterThanOrEqual(1230);
+  expect(panel.height).toBeLessThan(800 - 20); // floats with a margin: not full height
+  expect(panel.y).toBeGreaterThan(10);
+  // Plain sand background, no pattern.
+  expect(await page.getByTestId("launcher-panel").evaluate((el) => getComputedStyle(el).backgroundImage)).toBe("none");
 });
 
 test("panneau : photo en arche avec crédit, suggestions, indication tant que le texte est court, ligne de confiance, carte photo", async ({ page }) => {
@@ -94,7 +98,7 @@ test("panneau : photo en arche avec crédit, suggestions, indication tant que le
   await expect(dialog.getByRole("heading", { name: "Décrivez le voyage dont vous rêvez" })).toBeVisible();
   await expect(dialog.getByText(/Photo : Cimoi/)).toBeVisible();
   await expect(dialog.getByText(/Itinéraire et prix issus de nos \d+ circuits réels/)).toBeVisible();
-  await expect(dialog.getByRole("button", { name: /Une photo vous inspire/ })).toBeVisible();
+  await expect(dialog.getByRole("tab", { name: "Photo" })).toBeVisible();
 
   // Short text: the button stays blue (only softened) and the hint appears; nothing is sent.
   const send = dialog.getByRole("button", { name: "Composer mon voyage" });
@@ -157,7 +161,7 @@ test("mouvement réduit : aucune animation (halo, battants, carte)", async ({ pa
   await launcher.hover();
   expect(await page.locator(".launcher-leaf-l").evaluate((el) => getComputedStyle(el).transform)).toBe("none");
   await launcher.click();
-  await expect(page.locator(".launcher-doors")).toBeHidden();
+  await expect(page.locator(".launcher-doors")).toHaveCount(0);
 });
 
 test("bouton : arche de 216 px sur ordinateur, arche compacte de 64 px sur téléphone", async ({ page }) => {
@@ -175,7 +179,7 @@ async function openPhotoStep(page: import("@playwright/test").Page) {
   await page.goto("/fr", { waitUntil: "load" });
   await page.getByTestId("composer-launcher").click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: /Une photo vous inspire/ }).click();
+  await dialog.getByRole("tab", { name: "Photo" }).click();
   await expect(dialog.getByTestId("launcher-photo")).toBeVisible();
   return dialog;
 }
@@ -193,6 +197,9 @@ test.describe("recherche par photo dans le panneau", () => {
 
     await expect(dialog.getByRole("heading", { name: "Lieu probable" })).toBeVisible();
     await expect(dialog.getByTestId("photo-place")).toHaveText("Douz");
+    // The postcard turned over and carries a postmark with both names.
+    await expect(dialog.locator(".postcard[data-flipped]")).toBeVisible();
+    await expect(dialog.getByTestId("photo-stamp")).toContainText("Douz · 杜兹");
     await expect(dialog.getByText(/Sud · très probable/)).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Tozeur" })).toBeVisible();
     // The page is still the home page: nothing was left.
@@ -253,4 +260,161 @@ test.describe("recherche par photo dans le panneau", () => {
     await page.goto("/fr/recherche-photo", { waitUntil: "load" });
     await expect(page.locator("#photo-file")).toBeAttached();
   });
+});
+
+test.describe("panneau : modes et saisie", () => {
+  test("onglets Écrire · Parler · Photo : l'indicateur glisse, les flèches changent d'onglet", async ({ page }) => {
+    await page.addInitScript(() => {
+      (window as unknown as { SpeechRecognition: unknown }).SpeechRecognition = class {
+        lang = "";
+        continuous = false;
+        interimResults = false;
+        onresult: ((e: unknown) => void) | null = null;
+        onend: (() => void) | null = null;
+        onerror: (() => void) | null = null;
+        start() {
+          setTimeout(() => this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: "huit jours au calme" }], { isFinal: true })] }), 50);
+        }
+        stop() {
+          this.onend?.();
+        }
+        abort() {}
+      };
+    });
+    await page.goto("/fr", { waitUntil: "load" });
+    await page.getByTestId("composer-launcher").click();
+    const dialog = page.getByRole("dialog");
+    const indicator = dialog.getByTestId("tab-indicator");
+    await expect(dialog.getByRole("tab")).toHaveCount(3);
+    await expect(dialog.getByRole("tab", { name: "Écrire" })).toHaveAttribute("aria-selected", "true");
+    await expect(indicator).toHaveAttribute("data-index", "0");
+
+    await dialog.getByRole("tab", { name: "Parler" }).click();
+    await expect(indicator).toHaveAttribute("data-index", "1");
+    await expect(dialog.getByRole("tab", { name: "Parler" })).toHaveAttribute("aria-selected", "true");
+
+    // Speak: the recognised text is written live, and is the sentence of the bar.
+    await dialog.getByRole("button", { name: "Commencer à parler" }).click();
+    await expect(dialog.getByTestId("speak-transcript")).toHaveText("huit jours au calme");
+    await dialog.getByRole("tab", { name: "Écrire" }).click();
+    await expect(dialog.locator("#launcher-wish")).toHaveValue("huit jours au calme");
+
+    // Arrow keys move between tabs.
+    await dialog.getByRole("tab", { name: "Écrire" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await expect(dialog.getByRole("tab", { name: "Photo" })).toHaveAttribute("aria-selected", "true");
+    await expect(indicator).toHaveAttribute("data-index", "2");
+    await expect(dialog.getByTestId("launcher-photo")).toBeVisible();
+    // The input bar is only for writing and speaking.
+    await expect(dialog.locator("#launcher-wish")).toHaveCount(0);
+  });
+
+  test("sans reconnaissance vocale : deux onglets seulement", async ({ page }) => {
+    await page.addInitScript(() => {
+      delete (window as unknown as Record<string, unknown>).SpeechRecognition;
+      delete (window as unknown as Record<string, unknown>).webkitSpeechRecognition;
+    });
+    await page.goto("/fr", { waitUntil: "load" });
+    await page.getByTestId("composer-launcher").click();
+    await expect(page.getByRole("dialog").getByRole("tab")).toHaveCount(2);
+  });
+
+  test("barre de saisie : pilule sans bordure qui grandit avec le texte, envoi rond bleu, atténué tant que c'est court", async ({ page }) => {
+    await page.goto("/fr", { waitUntil: "load" });
+    await page.getByTestId("composer-launcher").click();
+    const dialog = page.getByRole("dialog");
+    const field = dialog.locator("#launcher-wish");
+    const send = dialog.getByRole("button", { name: "Composer mon voyage" });
+    expect(await field.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
+    expect(await send.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(15, 91, 167)");
+    expect((await send.boundingBox())!.width).toBeGreaterThanOrEqual(44);
+    expect(Number(await send.evaluate((el) => getComputedStyle(el).opacity))).toBeLessThan(1);
+    await expect(dialog.getByText("Encore quelques mots…")).toBeVisible();
+
+    const before = (await field.boundingBox())!.height;
+    await field.fill("Une très longue phrase pour voir la barre grandir. ".repeat(6));
+    expect((await field.boundingBox())!.height).toBeGreaterThan(before);
+    expect(Number(await send.evaluate((el) => getComputedStyle(el).opacity))).toBe(1);
+    await expect(dialog.getByText("Encore quelques mots…")).toHaveCount(0);
+  });
+
+  test("suggestions : rangée défilante de pastilles avec une mini photo ronde ; un clic remplit la barre", async ({ page }) => {
+    await page.goto("/fr", { waitUntil: "load" });
+    await page.getByTestId("composer-launcher").click();
+    const dialog = page.getByRole("dialog");
+    const pills = dialog.getByRole("list", { name: "Idées pour commencer" }).locator("button");
+    await expect(pills).toHaveCount(3);
+    await expect(pills.first().locator("img")).toHaveCount(1);
+    await pills.nth(1).click();
+    await expect(dialog.locator("#launcher-wish")).toHaveValue("Neige en Kroumirie, en famille");
+  });
+
+  test("375 px : feuille du bas avec poignée, barre de saisie collée en bas, rien ne dépasse", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 700 });
+    await page.goto("/fr", { waitUntil: "load" });
+    await page.getByTestId("composer-launcher").click();
+    const panel = page.getByTestId("launcher-panel");
+    const box = (await panel.boundingBox())!;
+    expect(box.y + box.height).toBeGreaterThanOrEqual(695);
+    const bar = (await page.locator("#launcher-wish").boundingBox())!;
+    expect(bar.y + bar.height).toBeGreaterThan(box.y + box.height - 90);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  });
+});
+
+/** Captures for review: SHOTS=1 npx playwright test tests/e2e/launcher.spec.ts -g captures */
+test("captures du panneau (SHOTS=1)", async ({ page }) => {
+  test.skip(!process.env.SHOTS, "captures à la demande");
+  for (const width of [1440, 375]) {
+    const out = `docs/screenshots/launcher/${width}`;
+    await page.setViewportSize({ width, height: width === 1440 ? 900 : 780 });
+    await page.goto("/fr", { waitUntil: "load" });
+    await page.getByTestId("composer-launcher").click();
+    const dialog = page.getByRole("dialog");
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${out}-1-vide.png` });
+
+    await dialog.locator("#launcher-wish").fill("Huit jours au calme, du désert et de belles ruines, en octobre");
+    await page.screenshot({ path: `${out}-2-saisie.png` });
+
+    // Sending: the page to come is held back so that the quiet dots can be seen.
+    await page.route("**/composer", async (route) => {
+      try {
+        const response = await route.fetch();
+        await new Promise((r) => setTimeout(r, 4000));
+        await route.fulfill({ response });
+      } catch {
+        // the capture left the page meanwhile
+      }
+    });
+    await dialog.getByRole("button", { name: "Composer mon voyage" }).click();
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${out}-5-chargement-envoi.png` });
+    await page.unroute("**/composer");
+    await page.goto("/fr", { waitUntil: "load" });
+    await page.getByTestId("composer-launcher").click();
+
+    await dialog.getByRole("tab", { name: "Photo" }).click();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${out}-3-photo.png` });
+
+    await page.route("**/api/ai/photo", async (route) => {
+      try {
+        const response = await route.fetch();
+        await new Promise((r) => setTimeout(r, 3000));
+        await route.fulfill({ response });
+      } catch {
+        // the capture left the page meanwhile
+      }
+    });
+    await dialog.locator("#launcher-photo-file").setInputFiles({ name: "douz.png", mimeType: "image/png", buffer: await png(600) });
+    await dialog.getByRole("button", { name: "Trouver ce lieu" }).click();
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: `${out}-5-chargement-photo.png` });
+    await expect(dialog.locator(".postcard[data-flipped]")).toBeVisible({ timeout: 15000 });
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: `${out}-4-carte-postale.png` });
+    await page.unroute("**/api/ai/photo");
+  }
 });

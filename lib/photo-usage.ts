@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "./prisma";
 import { PHOTOS, photoSrc, type Photo } from "./images";
 import { placeMatches } from "./map/stops";
-import { ACCOUNT_BANNER, LAUNCHER_PHOTO, POSTCARD_PHOTOS } from "./composer-postcards";
+import { ACCOUNT_BANNER, LAUNCHER_PHOTO, POSTCARD_PHOTOS, SUGGESTION_PHOTOS } from "./composer-postcards";
 
 export type PhotoOwner = { owner: string; label: string };
 
@@ -30,6 +30,7 @@ export async function getPhotoUsage(): Promise<Record<string, PhotoOwner>> {
   // The three postcards of the composer page (fixed in code): reserved so no circuit or article picks them.
   for (const p of POSTCARD_PHOTOS) add(p.src, "page:composer", "Page « Composeur » (cartes postales)");
   add(LAUNCHER_PHOTO.src, "page:launcher", "Bouton flottant « Composer mon voyage »");
+  for (const p of SUGGESTION_PHOTOS) add(p.src, "page:launcher", "Bouton flottant « Composer mon voyage » (suggestions)");
   add(ACCOUNT_BANNER.src, "page:account", "Page « Espace client » (bannière)");
   return usage;
 }

@@ -1181,30 +1181,29 @@ html.admin-root #admin-main .bg-surface.border {
 .launcher-card { animation: launcher-card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes launcher-card-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-/* Panel: sand, with a barely visible dot pattern; the door opens on it once. */
-.launcher-dots {
-  background-image: radial-gradient(circle, rgba(15, 91, 167, 0.07) 1px, transparent 1.6px);
-  background-size: 22px 22px;
-}
-.launcher-panel { animation: launcher-panel-in 0.35s ease-out; }
+/* Panel: a floating card (bottom sheet on a phone), plain sand. It only fades in. */
+.launcher-panel { animation: launcher-panel-in 0.25s ease-out; }
 @keyframes launcher-panel-in { from { opacity: 0; } to { opacity: 1; } }
-.launcher-doors { position: absolute; inset: 0; perspective: 1400px; overflow: hidden; pointer-events: none; z-index: 20; animation: launcher-doors-gone 0s linear 1.1s forwards; }
-@keyframes launcher-doors-gone { to { visibility: hidden; } }
-.launcher-door {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  background-color: #0b3d6e;
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.8) 2px, transparent 2.6px);
-  background-size: 28px 28px;
-  background-position: 14px 14px;
-  border: 1px solid #082b4e;
-}
-.launcher-door-l { left: 0; transform-origin: left center; animation: launcher-open-l 0.95s cubic-bezier(0.65, 0, 0.35, 1) 0.08s forwards; }
-.launcher-door-r { right: 0; transform-origin: right center; animation: launcher-open-r 0.95s cubic-bezier(0.65, 0, 0.35, 1) 0.08s forwards; }
-@keyframes launcher-open-l { to { transform: rotateY(-105deg); } }
-@keyframes launcher-open-r { to { transform: rotateY(105deg); } }
+
+/* Tabs: the indicator slides (transform only). */
+.launcher-tab-indicator { transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
+
+/* Suggestions: a row that scrolls sideways, without a scrollbar. */
+.launcher-scroll { scrollbar-width: none; }
+.launcher-scroll::-webkit-scrollbar { display: none; }
+
+/* Three quiet dots (loading): opacity only. */
+.loading-dots i { display: block; width: 6px; height: 6px; border-radius: 9999px; background: currentColor; animation: loading-dot 1.2s ease-in-out infinite; }
+.loading-dots i:nth-child(2) { animation-delay: 0.2s; }
+.loading-dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes loading-dot { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+
+/* The result of a photo search turns over like a postcard, once (the one effect of the panel). */
+.postcard { perspective: 1200px; }
+.postcard-inner { display: grid; transform-style: preserve-3d; transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
+.postcard[data-flipped] .postcard-inner { transform: rotateY(180deg); }
+.postcard-face { grid-area: 1 / 1; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.postcard-back { transform: rotateY(180deg); }
 
 /* Microphone: rings while listening. */
 .launcher-mic-on::before,
@@ -1220,21 +1219,18 @@ html.admin-root #admin-main .bg-surface.border {
 .launcher-mic-on::after { animation-delay: 0.9s; }
 @keyframes launcher-ring { from { transform: scale(1); opacity: 0.6; } to { transform: scale(1.9); opacity: 0; } }
 
-/* Photo search in the panel: the picture breathes while it is analysed (opacity only). */
-.ps-scan { animation: ps-breathe 1.6s ease-in-out infinite; }
-@keyframes ps-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
-
 @media (prefers-reduced-motion: reduce) {
-  .ps-scan { animation: none; }
   .launcher::after,
   .launcher-card,
   .launcher-panel,
   .launcher-mic-on::before,
-  .launcher-mic-on::after { animation: none; }
+  .launcher-mic-on::after,
+  .loading-dots i { animation: none; }
+  .launcher-tab-indicator,
+  .postcard-inner { transition: none; }
   .launcher-leaf { transition: none; }
   .launcher:hover .launcher-leaf-l,
   .launcher:focus-visible .launcher-leaf-l,
   .launcher:hover .launcher-leaf-r,
   .launcher:focus-visible .launcher-leaf-r { transform: none; }
-  .launcher-doors { display: none; }
 }

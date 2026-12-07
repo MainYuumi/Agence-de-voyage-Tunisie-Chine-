@@ -14,3 +14,6 @@ export const ACCOUNT_BANNER = PHOTOS.accountBanner;
 
 /** Header of the floating composer panel (components/ai/ComposerLauncher.tsx): reserved to it. */
 export const LAUNCHER_PHOTO = PHOTOS.launcherAlley;
+
+/** The three round photos of the suggestions in the floating panel (desert, hills of Kroumirie, sea): reserved to it. */
+export const SUGGESTION_PHOTOS = [PHOTOS.douzDunes, PHOTOS.ainDrahamTown, PHOTOS.mahdiaBeach] as const;

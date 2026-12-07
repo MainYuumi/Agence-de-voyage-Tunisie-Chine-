@@ -1,20 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import Image from "next/image";
-import { ArrowRight, Camera, Mic, Square, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { hasBottomBar, launcherVisible } from "@/lib/composer-launcher";
-import { useDictation } from "./useDictation";
 import { HANDOFF_KEY } from "./handoff";
-import { LauncherPhotoSearch } from "./LauncherPhotoSearch";
+import { LauncherPanel, type LauncherPhoto } from "./LauncherPanel";
 
-export type LauncherPhoto = { src: string; alt: string; credit: string };
+export type { LauncherPhoto };
 
 const CARD_CLOSED = "composer-launcher:card-closed";
 const CARD_SHOWN = "composer-launcher:card-shown";
-const MIN_CHARS = 4;
 const FOCUSABLE = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
 /** Five-petal jasmine, as in the logo (white petals, blue edge, pale heart). */
@@ -47,15 +44,13 @@ function DoorFace({ name, tagline }: { name: string; tagline: string }) {
  * Floating arch (the blue door of the intro) on public pages. It opens a panel: a photo, the field, three ideas, the microphone
  * and the photo search. The sentence is handed to /composer (sessionStorage): the AI, Turnstile and the hourly limit stay there.
  */
-export function ComposerLauncher({ photo, count }: { photo: LauncherPhoto; count: number }) {
+export function ComposerLauncher({ photo, count, suggestionPhotos }: { photo: LauncherPhoto; count: number; suggestionPhotos: string[] }) {
   const t = useTranslations("composer");
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [card, setCard] = useState(false);
-  // "text": the field and ideas; "photo": the photo search step, in the same panel.
-  const [step, setStep] = useState<"text" | "photo">("text");
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -72,9 +67,6 @@ export function ComposerLauncher({ photo, count }: { photo: LauncherPhoto; count
   }, []);
 
   useEffect(() => setOpen(false), [pathname]);
-  useEffect(() => {
-    if (!open) setStep("text");
-  }, [open]);
 
   // Opens a circuit, or the catalogue narrowed to a place. Already on the catalogue the page stays mounted: its filters
   // read the address again on "popstate" (TourCatalogue), so the address is set by hand and the panel closes.
@@ -205,179 +197,31 @@ export function ComposerLauncher({ photo, count }: { photo: LauncherPhoto; count
 
       {open ? (
         <div className="fixed inset-0 z-[70]">
-          <div className="absolute inset-0 bg-ink/50" onClick={close} aria-hidden data-testid="launcher-backdrop" />
+          <div className="absolute inset-0 bg-ink/35 backdrop-blur-sm" onClick={close} aria-hidden data-testid="launcher-backdrop" />
           <div
             ref={panel}
             role="dialog"
             aria-modal="true"
-            aria-labelledby={step === "text" ? titleId : undefined}
-            aria-label={step === "photo" ? t("psTitle") : undefined}
-            className="launcher-panel absolute inset-x-0 bottom-0 flex h-[92dvh] flex-col overflow-hidden rounded-t-[2rem] border border-blue-deep bg-peche shadow-2xl sm:inset-y-0 sm:left-auto sm:right-0 sm:h-auto sm:w-[480px] sm:rounded-none sm:border-y-0 sm:border-r-0"
+            aria-labelledby={titleId}
+            data-testid="launcher-panel"
+            className="launcher-panel absolute inset-x-0 bottom-0 h-[92dvh] overflow-hidden rounded-t-[28px] bg-peche shadow-[0_-18px_60px_-24px_rgba(11,61,110,0.5)] sm:inset-x-auto sm:bottom-6 sm:right-6 sm:h-[min(760px,calc(100dvh-3rem))] sm:w-[460px] sm:rounded-[28px] sm:shadow-[0_30px_80px_-30px_rgba(11,61,110,0.55)]"
           >
-            <div className="launcher-dots flex-1 overflow-y-auto overscroll-contain px-5 pb-8 pt-5 sm:px-8 sm:pt-8">
-              {step === "photo" ? (
-                <LauncherPhotoSearch
-                  locale={locale}
-                  onBack={() => {
-                    setStep("text");
-                    window.setTimeout(() => panel.current?.querySelector<HTMLElement>("textarea")?.focus(), 0);
-                  }}
-                  onGo={go}
-                />
-              ) : (
-                <>
-                <div className="relative mx-auto w-full max-w-[26rem] overflow-hidden rounded-t-[999px] border border-blue-deep" style={{ aspectRatio: "16 / 10" }}>
-                  <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 640px) 416px, 90vw" className="object-cover" priority />
-                  <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-ink/80 via-ink/35 to-transparent" aria-hidden />
-                  <h2 id={titleId} className="absolute inset-x-0 bottom-0 px-7 pb-5 text-center font-serif text-[1.65rem] leading-tight text-chaux sm:text-[1.9rem]">
-                    {t("teaserTitle")}
-                  </h2>
-                </div>
-                <p className="mx-auto mt-2 max-w-[26rem] text-center text-xs text-muted">{t("launcherPhotoBy", { credit: photo.credit })}</p>
-
-                <LauncherForm
-                  locale={locale}
-                  onSubmit={(text) => {
-                    sessionStorage.setItem(HANDOFF_KEY, text);
-                    router.push("/composer");
-                  }}
-                />
-
-                <p className="mt-5 text-center text-sm text-muted">{t("launcherTrust", { count })}</p>
-
-                <button
-                  type="button"
-                  data-testid="launcher-photo-card"
-                  onClick={() => setStep("photo")}
-                  className="mt-6 flex w-full items-center gap-4 border border-rule bg-surface p-4 text-left transition-colors hover:border-blue-deep focus-visible:border-blue-deep"
-                >
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-deep/10 text-blue-deep">
-                    <Camera size={22} strokeWidth={1.4} aria-hidden />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-serif text-xl leading-tight">{t("launcherPhotoTitle")}</span>
-                    <span className="mt-1 block text-sm text-muted">{t("launcherPhotoText")}</span>
-                  </span>
-                  <ArrowRight size={18} strokeWidth={1.4} aria-hidden className="shrink-0 text-blue-deep" />
-                </button>
-                </>
-              )}
-            </div>
-
-            <button type="button" onClick={close} aria-label={t("launcherClose")} className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-surface/90 text-ink shadow">
-              <X size={20} strokeWidth={1.5} aria-hidden />
-            </button>
-
-            {/* The two leaves of the door open on the panel, once. */}
-            <div className="launcher-doors" aria-hidden>
-              <span className="launcher-door launcher-door-l" />
-              <span className="launcher-door launcher-door-r" />
-            </div>
+            <LauncherPanel
+              photo={photo}
+              suggestionPhotos={suggestionPhotos}
+              count={count}
+              locale={locale}
+              titleId={titleId}
+              onClose={close}
+              onSubmit={(text) => {
+                sessionStorage.setItem(HANDOFF_KEY, text);
+                router.push("/composer");
+              }}
+              onGo={go}
+            />
           </div>
         </div>
       ) : null}
     </>
-  );
-}
-
-function LauncherForm({ locale, onSubmit }: { locale: string; onSubmit: (text: string) => void }) {
-  const t = useTranslations("composer");
-  const [text, setText] = useState("");
-  const [touched, setTouched] = useState(false);
-  const [pending, setPending] = useState(false);
-  const field = useRef<HTMLTextAreaElement>(null);
-  const base = useRef("");
-  const dictation = useDictation(locale, (heard) => setText(`${base.current}${base.current && heard ? " " : ""}${heard}`.slice(0, 600)));
-  const short = text.trim().length < MIN_CHARS;
-
-  const toggle = () => {
-    if (dictation.listening) return dictation.stop();
-    base.current = text.trim();
-    dictation.start();
-  };
-  const suggestions = [t("launcherSuggest1"), t("launcherSuggest2"), t("launcherSuggest3")];
-
-  return (
-    <form
-      noValidate
-      className="mx-auto mt-6 max-w-[26rem]"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (dictation.listening) dictation.stop();
-        if (short) {
-          setTouched(true);
-          field.current?.focus();
-          return;
-        }
-        setPending(true);
-        onSubmit(text.trim());
-      }}
-    >
-      <label htmlFor="launcher-wish" className="sr-only">
-        {t("wishLabel")}
-      </label>
-      <div className="relative border border-blue-deep/40 bg-surface shadow-[0_8px_22px_-16px_rgba(11,61,110,0.5)]">
-        <textarea
-          id="launcher-wish"
-          ref={field}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          maxLength={600}
-          rows={4}
-          placeholder={t("wishPlaceholder")}
-          aria-describedby="launcher-hint"
-          className="letter-lines block w-full resize-none bg-transparent py-1 pl-5 pr-16 font-serif text-[20px] leading-[2.4rem] text-ink outline-none placeholder:text-muted/80 sm:leading-[3rem]"
-        />
-        {dictation.supported ? (
-          <button
-            type="button"
-            onClick={toggle}
-            aria-pressed={dictation.listening}
-            aria-label={dictation.listening ? t("dictating") : t("dictateLabel")}
-            title={dictation.listening ? t("dictating") : t("dictate")}
-            className={`launcher-mic absolute bottom-3 right-3 flex h-12 w-12 items-center justify-center rounded-full border transition-colors ${
-              dictation.listening ? "launcher-mic-on border-blue-deep bg-blue-deep text-chaux" : "border-blue-deep/40 bg-surface text-blue-deep hover:border-blue-deep"
-            }`}
-          >
-            {dictation.listening ? <Square size={16} strokeWidth={1.5} aria-hidden /> : <Mic size={20} strokeWidth={1.5} aria-hidden />}
-          </button>
-        ) : null}
-      </div>
-      <p className="sr-only" aria-live="polite">
-        {dictation.listening ? t("dictating") : ""}
-      </p>
-
-      <ul aria-label={t("launcherSuggestLabel")} className="mt-4 flex flex-wrap gap-2">
-        {suggestions.map((s) => (
-          <li key={s}>
-            <button
-              type="button"
-              onClick={() => {
-                setText(s);
-                field.current?.focus();
-              }}
-              className="border border-blue-deep/30 bg-surface px-3 py-2 text-left text-sm text-blue-deep transition-colors hover:border-blue-deep hover:bg-blue-deep/5"
-            >
-              {s}
-            </button>
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <button
-          type="submit"
-          aria-disabled={short || pending}
-          aria-describedby="launcher-hint"
-          className={`btn btn-primary transition-opacity ${short ? "opacity-80" : ""}`}
-        >
-          {pending ? t("composing") : t("submit")}
-          <ArrowRight size={16} strokeWidth={1.25} aria-hidden />
-        </button>
-        <p id="launcher-hint" className={`text-sm ${touched && short ? "text-blue-deep" : "text-muted"}`} aria-live="polite">
-          {short ? t("launcherShort") : ""}
-        </p>
-      </div>
-    </form>
   );
 }

@@ -64,6 +64,7 @@ export async function POST(req: NextRequest) {
   const perPlace = [...new Map(guess.matches.map((m) => [PHOTOS[m.id].place.en, m])).values()].map((m) => ({
     en: PHOTOS[m.id].place.en,
     name: pick(PHOTOS[m.id].place, locale),
+    zh: PHOTOS[m.id].place.zh,
     confidence: m.confidence,
     matched: matchTours({ placeType: guess.placeType, matches: [m] }, forMatch),
   }));
@@ -75,7 +76,7 @@ export async function POST(req: NextRequest) {
     const regions = through.map((slug) => bySlug.get(slug)?.region).filter((r): r is NonNullable<typeof r> => !!r && r !== "TROIS");
     const region = [...new Set(regions)].sort((a, b) => regions.filter((r) => r === b).length - regions.filter((r) => r === a).length)[0] ?? null;
     const nearby = (region ? tours.filter((t) => (t.region === region || t.region === "TROIS") && !through.includes(t.slug)).map((t) => t.slug) : p.matched.map((x) => x.slug).filter((s) => !through.includes(s))).slice(0, 3);
-    return { name: p.name, confidence: p.confidence, tours: p.matched.map((x) => x.slug), through, nearby, region };
+    return { name: p.name, nameZh: p.zh, confidence: p.confidence, tours: p.matched.map((x) => x.slug), through, nearby, region };
   });
   // Every circuit that may be shown: the overall answer first, then those only a chosen place leads to.
   const shown = new Map(matched.map((x) => [x.slug, x.reason]));

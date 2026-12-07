@@ -335,6 +335,9 @@ Layout `app/[locale]/compte/layout.tsx` : bannière en arche (photo `accountBann
 ## Fiche circuit (/circuits/[slug])
 Sections de texte sur `.tour-panel` (fond uni `#FBF8F3`), titres `.tour-heading`, programme `ProgrammeAccordion` en frise (`.tour-timeline`, `.tour-day`, grand numéro 48-56 px) ; styles dans `app/[locale]/circuits/[slug]/tour-detail.css`. Photo d'un jour : `getDayPhotos` (`lib/photo-usage.ts`), jamais une photo déjà utilisée ailleurs, sinon aucune. Le bouton flottant (`data-compact`) est une arche de 64 px : à gauche dès 1024 px, au-dessus de la barre mobile en dessous et masqué quand `#reserver` est à l'écran : ne jamais le laisser recouvrir le formulaire (`tests/e2e/tour-page.spec.ts`).
 
+## Panneau « Composer mon voyage » (bouton flottant)
+`ComposerLauncher.tsx` (bouton, carte d'invitation, dialogue) + `LauncherPanel.tsx` (onglets Écrire / Parler / Photo, pilule de saisie, suggestions) + `LauncherPhotoSearch.tsx` (polaroïd, carte postale). Carte flottante de 460 px sur ordinateur, feuille du bas sur téléphone, fond sable uni. **Un seul effet marquant : la carte postale du résultat photo.** Interdits : texte qui s'écrit seul, zoom sur la photo, porte à l'ouverture, carte qui se dessine ; chargement = trois points (`Dots`). Animations en `transform` / `opacity`, coupées avec `prefers-reduced-motion`. Les 3 photos des suggestions (`SUGGESTION_PHOTOS`) sont réservées au panneau (`lib/photo-usage.ts`).
+
 ## Éditeur du back-office
 Circuits, expériences et articles partagent `components/admin/editor/` : onglets de langue (`lang.tsx`, un seul onglet,
 panneaux `hidden` et non démontés), `ImageField` (galerie de la photothèque, photos utilisées grisées via `lib/photo-usage.ts`),

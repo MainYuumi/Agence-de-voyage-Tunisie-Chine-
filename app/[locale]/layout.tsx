@@ -14,7 +14,7 @@ import { DoorIntro, INTRO_BOOT_SCRIPT } from "@/components/sbs/DoorIntro";
 import { RevealProvider } from "@/components/ui/Reveal";
 import { ComposerLauncher } from "@/components/ai/ComposerLauncher";
 import { aiEnabled } from "@/lib/ai/config";
-import { LAUNCHER_PHOTO } from "@/lib/composer-postcards";
+import { LAUNCHER_PHOTO, SUGGESTION_PHOTOS } from "@/lib/composer-postcards";
 import { pick } from "@/lib/localized";
 import { getPublishedTourCount } from "@/lib/queries";
 import { VisitorProvider } from "@/components/layout/VisitorProvider";
@@ -115,6 +115,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             <ComposerLauncher
               count={tourCount}
               photo={{ src: LAUNCHER_PHOTO.src, alt: pick(LAUNCHER_PHOTO.alt, locale), credit: LAUNCHER_PHOTO.credit }}
+              suggestionPhotos={SUGGESTION_PHOTOS.map((p) => p.src)}
             />
           ) : null}
           <DoorIntro

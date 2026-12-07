@@ -6,6 +6,8 @@ export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export type PhotoPlace = {
   name: string;
+  /** Name in Chinese (for the postmark). */
+  nameZh: string;
   confidence: "low" | "medium" | "high";
   /** Circuits of the same kind of place (the page's list). */
   tours: string[];
