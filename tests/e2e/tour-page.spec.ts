@@ -79,3 +79,21 @@ test("captures de la fiche circuit (SHOTS=1)", async ({ page }) => {
     await page.screenshot({ path: `${out}-carte-devis.png` });
   }
 });
+
+test("captures du panneau du composeur avec la recherche par photo (SHOTS=1)", async ({ page }) => {
+  test.skip(!process.env.SHOTS, "captures à la demande");
+  const sharp = (await import("sharp")).default;
+  const photo = await sharp({ create: { width: 600, height: 400, channels: 3, background: { r: 200, g: 170, b: 120 } } }).png().toBuffer();
+  for (const width of [1440, 375]) {
+    await page.setViewportSize({ width, height: width === 1440 ? 900 : 780 });
+    await page.goto("/fr", { waitUntil: "load" });
+    await page.getByTestId("composer-launcher").click();
+    const dialog = page.getByRole("dialog");
+    await page.screenshot({ path: `docs/screenshots/tour/${width}-composeur-panneau.png` });
+    await dialog.getByRole("button", { name: /Une photo vous inspire/ }).click();
+    await dialog.locator("#launcher-photo-file").setInputFiles({ name: "lieu.png", mimeType: "image/png", buffer: photo });
+    await dialog.getByRole("button", { name: "Trouver ce lieu" }).click();
+    await expect(dialog.getByTestId("photo-place")).toBeVisible();
+    await page.screenshot({ path: `docs/screenshots/tour/${width}-composeur-recherche-photo.png` });
+  }
+});
