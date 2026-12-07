@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { aiEnabled } from "@/lib/ai/config";
+import { toursThroughPlace } from "@/lib/map/stops";
 import { MAX_PHOTO_BYTES, PHOTO_SYSTEM, isUncertain, matchTours, parsePhotoGuess, photoUserPrompt, prepareImage } from "@/lib/ai/photo";
 import { AiBusyError, getProvider } from "@/lib/ai/provider";
 import { PHOTOS, photoSrc, resolvePhoto } from "@/lib/images";
@@ -54,7 +55,7 @@ export async function POST(req: NextRequest) {
   const tours = await prisma.tour.findMany({
     where: { published: true },
     orderBy: { sortOrder: "asc" },
-    include: { images: { select: { url: true } } },
+    include: { images: { select: { url: true } }, days: { select: { place: true, lat: true, lng: true } } },
   });
   const matched = matchTours(guess, tours.map((t) => ({ slug: t.slug, theme: t.theme, photoSrcs: [t.heroImage, ...t.images.map((i) => i.url)].map(photoSrc) })));
   const bySlug = new Map(tours.map((t) => [t.slug, t]));
@@ -66,11 +67,11 @@ export async function POST(req: NextRequest) {
     confidence: m.confidence,
     matched: matchTours({ placeType: guess.placeType, matches: [m] }, forMatch),
   }));
-  // "Passes through": the circuits that show a photo of that very place (not just the same kind of place). Their region
-  // is the place's region; when none shows it, the circuits of the same kind of place are offered as "nearby".
+  // "Passes through": the circuits whose programme names the place or has a stage within 15 km of it (lib/map/stops.ts),
+  // not just those that show a photo of it. Their region is the place's region; when none goes through it, the circuits
+  // of the same kind of place are offered as "nearby".
   const places = perPlace.map((p) => {
-    const srcs = new Set((Object.keys(PHOTOS) as (keyof typeof PHOTOS)[]).filter((k) => PHOTOS[k].place.en === p.en).map((k) => PHOTOS[k].src));
-    const through = forMatch.filter((t) => t.photoSrcs.some((s) => srcs.has(s))).map((t) => t.slug);
+    const through = toursThroughPlace(PHOTOS[guess.matches.find((m) => PHOTOS[m.id].place.en === p.en)!.id].place, tours);
     const regions = through.map((slug) => bySlug.get(slug)?.region).filter((r): r is NonNullable<typeof r> => !!r && r !== "TROIS");
     const region = [...new Set(regions)].sort((a, b) => regions.filter((r) => r === b).length - regions.filter((r) => r === a).length)[0] ?? null;
     const nearby = (region ? tours.filter((t) => (t.region === region || t.region === "TROIS") && !through.includes(t.slug)).map((t) => t.slug) : p.matched.map((x) => x.slug).filter((s) => !through.includes(s))).slice(0, 3);

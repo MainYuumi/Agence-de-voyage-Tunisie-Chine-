@@ -1,8 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-vi.mock("@/lib/prisma", () => ({ prisma: {} }));
-
-import { placeMatches } from "@/lib/photo-usage";
+import { placeMatches } from "@/lib/map/stops";
 
 const tozeur = { place: { zh: "托泽尔", fr: "Tozeur", en: "Tozeur" } };
 const douz = { place: { zh: "杜兹", fr: "Douz", en: "Douz" } };

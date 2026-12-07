@@ -46,3 +46,23 @@ describe("carte de la Tunisie", () => {
     expect(res.sfax).toEqual([]);
   });
 });
+
+import { toursThroughPlace } from "@/lib/map/stops";
+
+describe("un circuit passe par un lieu", () => {
+  const place = { zh: "托泽尔", fr: "Tozeur", en: "Tozeur" };
+  const tours = [
+    { slug: "named", days: [{ place: "Tozeur · Chebika", lat: 0, lng: 0 }] },
+    { slug: "near", days: [{ place: "Étape voisine", lat: 33.93, lng: 8.2 }] },
+    { slug: "far", days: [{ place: "Tabarka", lat: 36.95, lng: 8.75 }] },
+  ];
+  it("le nom figure dans le programme, ou une étape est à moins de 15 km", () => {
+    const out = toursThroughPlace(place, tours);
+    expect(out).toContain("named");
+    expect(out).toContain("near");
+    expect(out).not.toContain("far");
+  });
+  it("une étape à plus de 15 km sans le nom n'en fait pas un circuit qui y passe", () => {
+    expect(toursThroughPlace(place, [{ slug: "x", days: [{ place: "Douz", lat: 33.46, lng: 9.02 }] }])).toEqual([]);
+  });
+});

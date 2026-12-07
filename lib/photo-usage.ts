@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "./prisma";
 import { PHOTOS, photoSrc, type Photo } from "./images";
+import { placeMatches } from "./map/stops";
 import { ACCOUNT_BANNER, LAUNCHER_PHOTO, POSTCARD_PHOTOS } from "./composer-postcards";
 
 export type PhotoOwner = { owner: string; label: string };
@@ -31,23 +32,6 @@ export async function getPhotoUsage(): Promise<Record<string, PhotoOwner>> {
   add(LAUNCHER_PHOTO.src, "page:launcher", "Bouton flottant « Composer mon voyage »");
   add(ACCOUNT_BANNER.src, "page:account", "Page « Espace client » (bannière)");
   return usage;
-}
-
-const norm = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .trim();
-
-/** True when the photo's place and the day's place name the same town (accents and case ignored; « Tozeur » matches « Tozeur · Chebika »). */
-export function placeMatches(photo: Pick<Photo, "place">, dayPlace: string): boolean {
-  const day = norm(dayPlace);
-  if (!day) return false;
-  return Object.values(photo.place).some((p) => {
-    const n = norm(p);
-    return n.length >= 2 && (day === n || day.includes(n) || (n.length >= 5 && n.includes(day)));
-  });
 }
 
 /**
