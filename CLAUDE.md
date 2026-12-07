@@ -338,6 +338,9 @@ sinon 12 h (callback `jwt`). Ces pages sont hors sitemap (noindex).
 ## Espace client (/compte)
 Layout `app/[locale]/compte/layout.tsx` : bannière en arche (photo `accountBanner`, réservée à la page : `lib/composer-postcards.ts`, `lib/photo-usage.ts`), salutation `firstName(...)`, `AccountNav` (pastilles, vrais liens, `aria-current`). Page réservations : carte d'embarquement (`.pass-main` / `.pass-stub`, `TourMiniMap` serveur réutilise `lib/map/route.ts`), `BookingTimeline` (`bookingStep`). Noms : toujours `formatPersonName` / `initials` / `firstName` (`lib/person-name.ts`, test unitaire), à réutiliser dans `/admin`. Toute photo ajoutée : `scripts/geo/fetch-photos.py` + `lib/images.ts` + `docs/credits.md`.
 
+## Fiche circuit (/circuits/[slug])
+Sections de texte sur `.tour-panel` (fond uni `#FBF8F3`), titres `.tour-heading`, programme `ProgrammeAccordion` en frise (`.tour-timeline`, `.tour-day`, grand numéro 48-56 px) ; styles dans `app/[locale]/circuits/[slug]/tour-detail.css`. Photo d'un jour : `getDayPhotos` (`lib/photo-usage.ts`), jamais une photo déjà utilisée ailleurs, sinon aucune. Le bouton flottant (`data-compact`) est une arche de 64 px : à gauche dès 1024 px, au-dessus de la barre mobile en dessous et masqué quand `#reserver` est à l'écran : ne jamais le laisser recouvrir le formulaire (`tests/e2e/tour-page.spec.ts`).
+
 ## Éditeur du back-office
 Circuits, expériences et articles partagent `components/admin/editor/` : onglets de langue (`lang.tsx`, un seul onglet,
 panneaux `hidden` et non démontés), `ImageField` (galerie de la photothèque, photos utilisées grisées via `lib/photo-usage.ts`),

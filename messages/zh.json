@@ -230,6 +230,7 @@
     "gallery": "图集",
     "programme": "每日行程",
     "day": "第 {n} 天",
+    "dayWord": "第",
     "map": "路线",
     "mapLabel": "行程路线地图",
     "included": "费用包含",

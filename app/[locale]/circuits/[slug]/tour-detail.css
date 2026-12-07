@@ -1,0 +1,180 @@
+/* Circuit detail page: solid panels for the text, a day-by-day timeline, a firmer booking card.
+   Colours stay those of the site (ink #0e2238, Sidi Bou Said blue #0F5BA7). No animation here. */
+
+.tour-panel {
+  background: #fbf8f3;
+  border: 1px solid var(--color-rule);
+  box-shadow:
+    0 1px 2px rgba(11, 61, 110, 0.06),
+    0 14px 30px -20px rgba(11, 61, 110, 0.3);
+  padding: 1.5rem 1.25rem;
+}
+@media (min-width: 768px) {
+  .tour-panel {
+    padding: 2.5rem;
+  }
+}
+
+.tour-heading {
+  font-family: var(--font-serif), serif;
+  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+  line-height: 1.1;
+  font-weight: 400;
+  color: var(--color-ink);
+  margin-bottom: 1.75rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 2px solid #0f5ba7;
+}
+.tour-heading .index-num {
+  font-size: 1.1rem;
+  vertical-align: 0.35em;
+}
+.tour-heading-sm {
+  font-size: 1.6rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom-width: 1px;
+}
+:lang(zh) .tour-heading {
+  line-height: 1.25;
+}
+
+/* Timeline */
+.tour-timeline {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0 0 0 1.75rem;
+}
+.tour-day {
+  position: relative;
+  margin-bottom: 0.5rem;
+  border: 1px solid transparent;
+}
+.tour-day::before {
+  content: "";
+  position: absolute;
+  left: -1.2rem;
+  top: 3.4rem;
+  bottom: -1.6rem;
+  border-left: 2px dotted #0f5ba7;
+}
+.tour-day:last-child::before {
+  display: none;
+}
+.tour-day-marker {
+  position: absolute;
+  left: calc(-1.2rem - 0.55rem - 1px);
+  top: 2.2rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  border: 2px solid #0f5ba7;
+  background: #fbf8f3;
+}
+.tour-day[data-open] .tour-day-marker {
+  background: #0f5ba7;
+  box-shadow: 0 0 0 4px rgba(15, 91, 167, 0.18);
+}
+.tour-day[data-open] {
+  background: #fffefb;
+  border-color: var(--color-rule);
+  box-shadow: 0 10px 24px -18px rgba(11, 61, 110, 0.35);
+}
+.tour-day-button {
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: start;
+  width: 100%;
+  min-height: 44px;
+  padding: 1.25rem 0.75rem;
+  text-align: left;
+}
+@media (min-width: 768px) {
+  .tour-day-button {
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+    padding: 1.4rem 1.25rem;
+  }
+}
+.tour-day-number {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+.tour-day-word {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #0f5ba7;
+}
+.tour-day-digit {
+  font-family: var(--font-serif), serif;
+  font-size: 3rem;
+  line-height: 1.02;
+  color: #0f5ba7;
+  font-variant-numeric: lining-nums;
+}
+@media (min-width: 768px) {
+  .tour-day-digit {
+    font-size: 3.5rem;
+  }
+}
+.tour-day-panel {
+  display: grid;
+  gap: 1.25rem;
+  padding: 0 0.75rem 1.5rem;
+}
+.tour-day-panel[hidden] {
+  display: none;
+}
+@media (min-width: 768px) {
+  .tour-day-panel {
+    padding: 0 1.25rem 1.75rem calc(1.25rem + 4.5rem + 1rem);
+  }
+  .tour-day-panel:has(.tour-day-photo) {
+    grid-template-columns: 13.75rem minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.tour-day-photo {
+  max-width: 16rem;
+  margin: 0;
+}
+
+/* Booking card: firmer fields, labels in ink. */
+.tour-booking form {
+  background: #fbf8f3;
+  border-color: rgba(11, 61, 110, 0.35);
+  box-shadow: 0 16px 34px -22px rgba(11, 61, 110, 0.4);
+}
+.tour-booking .field-label {
+  color: var(--color-ink);
+}
+.tour-booking .field,
+.tour-booking .tour-stepper {
+  border-color: #8f8170;
+  background: #fffefb;
+}
+.tour-booking .field:hover {
+  border-color: var(--color-ink);
+}
+.tour-booking-price {
+  border-bottom: 1px solid var(--color-rule);
+  padding-bottom: 1.1rem;
+}
+
+/* Floating button on a tour page: compact arch (the booking form is never covered). */
+.launcher[data-compact] {
+  --lw: 64px;
+  --lh: 76px;
+  --ry: 32px;
+}
+.launcher[data-compact] .launcher-name,
+.launcher[data-compact] .launcher-tagline {
+  display: none;
+}
+.launcher[data-compact] .launcher-text {
+  padding-top: 8px;
+}

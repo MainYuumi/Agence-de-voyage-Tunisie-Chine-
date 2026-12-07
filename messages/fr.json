@@ -230,6 +230,7 @@
     "gallery": "Galerie",
     "programme": "Programme jour par jour",
     "day": "Jour {n}",
+    "dayWord": "Jour",
     "map": "Itinéraire",
     "mapLabel": "Carte de l’itinéraire",
     "included": "Inclus",

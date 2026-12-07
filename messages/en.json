@@ -230,6 +230,7 @@
     "gallery": "Gallery",
     "programme": "Day by day",
     "day": "Day {n}",
+    "dayWord": "Day",
     "map": "Route",
     "mapLabel": "Route map",
     "included": "Included",

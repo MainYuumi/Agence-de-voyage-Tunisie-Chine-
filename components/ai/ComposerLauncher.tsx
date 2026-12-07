@@ -116,14 +116,42 @@ export function ComposerLauncher({ photo, count }: { photo: LauncherPhoto; count
     };
   }, [open, close]);
 
+  // Tour page: the booking form must never be covered. Compact arch; at 1024 px and above it moves to the left corner
+  // (the form is a sticky column on the right), below it steps aside while the form is on screen.
+  const tourPage = hasBottomBar(pathname);
+  const [overForm, setOverForm] = useState(false);
+  useEffect(() => {
+    setOverForm(false);
+    if (!tourPage) return;
+    const form = document.getElementById("reserver");
+    if (!form) return;
+    const narrow = window.matchMedia("(max-width: 1023.98px)");
+    let inView = false;
+    const update = () => setOverForm(inView && narrow.matches);
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      update();
+    });
+    observer.observe(form);
+    narrow.addEventListener("change", update);
+    return () => {
+      observer.disconnect();
+      narrow.removeEventListener("change", update);
+    };
+  }, [tourPage, pathname]);
+
   if (!visible) return null;
-  const raised = hasBottomBar(pathname);
   const name = t("launcherName");
   const tagline = t("launcherTagline");
 
   return (
     <>
-      <div className={`fixed right-3 z-30 flex items-end gap-3 sm:right-6 ${raised ? "bottom-24 lg:bottom-6" : "bottom-4 sm:bottom-6"}`}>
+      <div
+        data-testid="launcher-slot"
+        className={`fixed z-30 flex items-end gap-3 ${
+          tourPage ? `bottom-24 right-3 sm:right-6 lg:bottom-6 lg:left-3 lg:right-auto lg:flex-row-reverse ${overForm && !open ? "invisible" : ""}` : "bottom-4 right-3 sm:bottom-6 sm:right-6"
+        }`}
+      >
         {card && !open ? (
           <div data-testid="launcher-card" className="launcher-card relative mb-2 max-w-[13.5rem] border border-blue-deep bg-surface py-3 pl-4 pr-10 shadow-lg sm:max-w-[17rem]">
             <p className="font-serif text-lg leading-snug text-ink">{t("launcherCardText")}</p>
@@ -137,6 +165,7 @@ export function ComposerLauncher({ photo, count }: { photo: LauncherPhoto; count
           type="button"
           data-testid="composer-launcher"
           data-no-transition
+          data-compact={tourPage ? "" : undefined}
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-label={`${name}. ${tagline}`}
