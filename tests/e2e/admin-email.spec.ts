@@ -34,6 +34,7 @@ test("code par email : rien n'est accessible avant, mauvais code refusé, bon co
   await page.goto("/connexion");
   await expect(page.locator("#email, input[type='email']").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Administration" })).toHaveCount(0);
+  await page.goto("/admin/2fa");
 
   const wrong = code === "000000" ? "111111" : "000000";
   await page.locator("#mfa-code").fill(wrong);

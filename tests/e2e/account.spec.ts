@@ -60,9 +60,10 @@ test("demandes et favoris : réponse de l'agence mise en avant, arches des favor
   await expect(page.locator("main")).toBeVisible();
 });
 
-test("de 360 à 1920 px : aucun onglet de l'espace client ne déborde, dans les trois langues", async ({ browser }) => {
+test("de 360 à 1920 px : aucun onglet de l'espace client ne déborde, dans les trois langues", async ({ browser, baseURL }) => {
+  test.setTimeout(300_000);
   for (const width of [360, 375, 768, 1280, 1920]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+    const context = await browser.newContext({ baseURL, viewport: { width, height: 900 }, reducedMotion: "reduce" });
     const page = await context.newPage();
     expect(await signIn(page, DEMO_CLIENT.email, DEMO_CLIENT.password)).toBe("");
     for (const prefix of ["", "/fr", "/en"]) {

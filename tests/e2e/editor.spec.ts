@@ -89,7 +89,7 @@ test("éditeur : article, brouillon puis publication, langue vide bloquée, supp
 
   // Leaving with unsaved changes asks first (dismissed here), then delete with confirmation.
   page.once("dialog", (d) => void d.dismiss());
-  await page.getByRole("link", { name: "Journal", exact: true }).click();
+  await page.getByRole("navigation", { name: "Administration" }).getByRole("link", { name: "Journal", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/journal\/c/);
   await page.getByRole("button", { name: "Supprimer", exact: true }).click();
   await page.locator("dialog[open]").getByRole("button", { name: /Supprimer définitivement/ }).click();
