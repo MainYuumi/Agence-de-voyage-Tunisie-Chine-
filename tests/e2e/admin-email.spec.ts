@@ -27,6 +27,13 @@ test("code par email : rien n'est accessible avant, mauvais code refusé, bon co
   await page.goto("/admin/reservations");
   await expect(page).toHaveURL(/\/admin\/2fa$/);
   expect((await page.request.get("/api/admin/reservations")).status()).toBe(403);
+  // Not signed in elsewhere either: the account area sends back to the second step, the sign-in page shows its form,
+  // and the header does not offer « Administration ».
+  await page.goto("/compte");
+  await expect(page).toHaveURL(/\/admin\/2fa$/);
+  await page.goto("/connexion");
+  await expect(page.locator("#email, input[type='email']").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Administration" })).toHaveCount(0);
 
   const wrong = code === "000000" ? "111111" : "000000";
   await page.locator("#mfa-code").fill(wrong);
