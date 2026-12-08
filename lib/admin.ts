@@ -1,7 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import type { Session } from "next-auth";
-import { auth } from "@/auth";
+import { authAnyStep as auth } from "@/auth";
 import { admin2faMethod } from "./env";
 import { prisma } from "./prisma";
 

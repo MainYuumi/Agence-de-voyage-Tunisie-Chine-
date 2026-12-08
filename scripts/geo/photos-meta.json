@@ -458,5 +458,15 @@
   "width": 1800,
   "height": 396,
   "orig": "4912x1080"
+ },
+ "launcherAlley": {
+  "slug": "launcher-alley",
+  "title": "Ruelle Sidi Bou Said.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Ruelle_Sidi_Bou_Said.JPG",
+  "author": "Cimoi",
+  "license": "CC BY-SA 3.0",
+  "width": 1800,
+  "height": 1350,
+  "orig": "3072x2304"
  }
 }

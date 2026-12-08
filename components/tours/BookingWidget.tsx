@@ -85,7 +85,16 @@ export function BookingWidget({ tour, minDate, quote = false }: Props) {
 
   return (
     <form onSubmit={submit} noValidate className="border border-rule bg-surface p-6 md:p-8" aria-labelledby="booking-title">
-      <h2 id="booking-title" className="font-serif text-3xl">
+      <div className="tour-booking-price">
+        <p className="caption">
+          {c("from")} · {c("perPerson")}
+        </p>
+        <p className="mt-1 font-serif text-5xl leading-none text-earth" data-testid="booking-from-price">
+          {eur(tour.priceEur)}
+        </p>
+        <p className="mt-1.5 text-xs text-muted">{c("indicative", { amount: formatCny(tour.priceEur, locale) })}</p>
+      </div>
+      <h2 id="booking-title" className="mt-5 font-serif text-3xl text-ink">
         {quote ? t("quoteTitle") : t("title")}
       </h2>
 
@@ -114,7 +123,7 @@ export function BookingWidget({ tour, minDate, quote = false }: Props) {
         <span className="field-label" id="bw-travelers-label">
           {t("travelers")}
         </span>
-        <div className="flex items-center border border-rule bg-sand/40" role="group" aria-labelledby="bw-travelers-label">
+        <div className="tour-stepper flex items-center border border-rule bg-sand/40" role="group" aria-labelledby="bw-travelers-label">
           <button
             type="button"
             className="flex h-12 w-12 items-center justify-center disabled:opacity-30"

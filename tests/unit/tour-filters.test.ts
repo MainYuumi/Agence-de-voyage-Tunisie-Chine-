@@ -75,3 +75,20 @@ describe("parseTourFilters", () => {
     expect(parseTourFilters(new URLSearchParams("season=monsoon")).season).toBeUndefined();
   });
 });
+
+describe("circuits d'un lieu (recherche par photo)", () => {
+  const withSlugs = catalogue.map((t) => ({ ...t, slug: `${t.id}-slug` }));
+
+  it("?circuits= ne garde que ces circuits, ?lieu= n'est lu qu'avec eux", () => {
+    const f = parseTourFilters(new URLSearchParams("circuits=nord-slug,sud-slug&lieu=Douz"));
+    expect(f.slugs).toEqual(["nord-slug", "sud-slug"]);
+    expect(f.place).toBe("Douz");
+    expect(ids(filterTours(withSlugs, f))).toEqual(["sud", "nord"]);
+    expect(parseTourFilters(new URLSearchParams("lieu=Douz")).place).toBeUndefined();
+  });
+
+  it("les identifiants invalides sont ignorés", () => {
+    expect(parseTourFilters(new URLSearchParams("circuits=../x,<b>,ok-1")).slugs).toEqual(["ok-1"]);
+    expect(parseTourFilters(new URLSearchParams("circuits=%3Cb%3E")).slugs).toBeUndefined();
+  });
+});

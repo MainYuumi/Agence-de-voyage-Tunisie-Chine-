@@ -6,28 +6,10 @@ import { ImagePlus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { formatCny, formatEur } from "@/lib/format";
+import { PHOTO_TYPES, searchByPhoto, type PhotoResult } from "./photo-upload";
 
 const MAX_BYTES = 5 * 1024 * 1024;
-const TYPES = ["image/jpeg", "image/png", "image/webp"];
-
-type Result = {
-  placeType: "desert" | "oasis" | "ksar" | "medina" | "roman" | "coast" | "mountain" | "forest" | "island" | "other";
-  uncertain: boolean;
-  places: { name: string; confidence: "low" | "medium" | "high"; tours: string[] }[];
-  tours: { slug: string; reason: "photo" | "type"; title: string; subtitle: string; region: string; days: number; priceEur: number; photo: { src: string; alt: string } }[];
-};
-
-/** Shrinks the picture in the browser before sending (also drops its metadata, GPS position included). */
-async function shrink(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("encode"))), "image/jpeg", 0.85));
-}
+type Result = PhotoResult;
 
 export function PhotoSearch() {
   const t = useTranslations("photoSearch");
@@ -54,24 +36,15 @@ export function PhotoSearch() {
     setError(null);
     setResult(null);
     setChosen(null);
-    if (!TYPES.includes(file.type)) return setError(t("errorType"));
+    if (!PHOTO_TYPES.includes(file.type)) return setError(t("errorType"));
     if (file.size > MAX_BYTES) return setError(t("errorTooLarge"));
     setPreview(URL.createObjectURL(file));
     setBusy(true);
-    try {
-      const form = new FormData();
-      form.set("photo", await shrink(file), "photo.jpg");
-      form.set("locale", locale);
-      const res = await fetch("/api/ai/photo", { method: "POST", body: form });
-      const data = (await res.json()) as ({ ok: true } & Result) | { ok: false; error: string };
-      if (data.ok) setResult(data);
-      else setError(errorText(data.error));
-    } catch {
-      setError(t("errorType"));
-    } finally {
-      setBusy(false);
-      if (input.current) input.current.value = "";
-    }
+    const data = await searchByPhoto(file, locale);
+    if (data.ok) setResult(data);
+    else setError(errorText(data.error));
+    setBusy(false);
+    if (input.current) input.current.value = "";
   };
 
   // The circuits of the chosen place, else of the overall answer (the type of place decides).

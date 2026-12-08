@@ -28,7 +28,7 @@ class SignInRefused extends CredentialsSignin {
 /** Compared when the address has no account, so that both cases take the same time. */
 const DUMMY_HASH = bcrypt.hashSync("no account for this address", 10);
 
-export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
+export const { handlers, auth: authAnyStep, signIn, signOut, unstable_update } = NextAuth({
   ...authConfig,
   providers: [
     Credentials({
@@ -68,3 +68,13 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
     }),
   ],
 });
+
+/**
+ * The session of a visitor who is fully signed in. An admin who has given the password only
+ * (second factor still pending) is NOT signed in here: pages, actions and the account area
+ * treat them as a stranger. Only the second-step pages and the admin guards use `authAnyStep`.
+ */
+export async function auth() {
+  const session = await authAnyStep();
+  return session?.user?.mfaPending ? null : session;
+}

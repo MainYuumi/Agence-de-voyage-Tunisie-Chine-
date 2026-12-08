@@ -1089,23 +1089,148 @@ html.admin-root #admin-main .bg-surface.border {
   box-shadow: 0 1px 2px rgba(11, 61, 110, 0.06), 0 10px 24px -16px rgba(11, 61, 110, 0.28);
 }
 
-/* Floating composer button: a soft halo every few seconds, transform and opacity only. */
-.composer-launcher::after {
+/* Floating composer launcher: an arch like the blue door of the intro. Two leaves (each draws the whole face, clipped to its half)
+   open a little on hover and show a warm light. Transform and opacity only. */
+.launcher {
+  --lw: 64px;
+  --lh: 76px;
+  --ry: 32px;
+  position: relative;
+  display: block;
+  width: var(--lw);
+  height: var(--lh);
+  perspective: 700px;
+  border-radius: calc(var(--lw) / 2) calc(var(--lw) / 2) 12px 12px / var(--ry) var(--ry) 12px 12px;
+  filter: drop-shadow(0 10px 18px rgba(11, 61, 110, 0.35));
+  outline-offset: 4px;
+}
+@media (min-width: 640px) {
+  .launcher { --lw: 216px; --lh: 98px; --ry: 60px; }
+}
+.launcher:focus-visible { outline: 2px solid #0b3d6e; }
+.launcher-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 50% 60%, #ffe9b0 0%, #f2b33d 70%);
+}
+.launcher::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid #0b3d6e;
+  opacity: 0;
+  pointer-events: none;
+  animation: launcher-halo 8s ease-out 4s infinite;
+}
+@keyframes launcher-halo {
+  0% { transform: scale(1); opacity: 0.5; }
+  25%, 100% { transform: scale(1.22); opacity: 0; }
+}
+.launcher-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(50% + 0.5px);
+  overflow: hidden;
+  transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.launcher-leaf-l { left: 0; transform-origin: left center; }
+.launcher-leaf-r { right: 0; transform-origin: right center; }
+.launcher:hover .launcher-leaf-l,
+.launcher:focus-visible .launcher-leaf-l { transform: rotateY(-9deg); }
+.launcher:hover .launcher-leaf-r,
+.launcher:focus-visible .launcher-leaf-r { transform: rotateY(9deg); }
+.launcher-face {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--lw);
+  background: #0b3d6e;
+  border-radius: calc(var(--lw) / 2) calc(var(--lw) / 2) 12px 12px / var(--ry) var(--ry) 12px 12px;
+}
+.launcher-leaf-l .launcher-face { left: 0; }
+.launcher-leaf-r .launcher-face { right: 0; }
+/* The thin line of white studs along the edge, as on the door. */
+.launcher-studs {
+  position: absolute;
+  inset: 5px;
+  border-radius: inherit;
+  border: 2px dotted rgba(255, 255, 255, 0.75);
+}
+.launcher-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding-top: 8px;
+  color: #fbfcfd;
+  text-align: center;
+}
+.launcher-name,
+.launcher-tagline { display: none; }
+@media (min-width: 640px) {
+  .launcher-text { padding-top: 14px; }
+  .launcher-name { display: block; font-family: var(--font-serif), serif; font-size: 1.28rem; line-height: 1.1; white-space: nowrap; }
+  .launcher-tagline { display: block; font-size: 0.72rem; line-height: 1.2; letter-spacing: 0.02em; color: #dbe7f3; white-space: nowrap; }
+}
+.launcher-card { animation: launcher-card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes launcher-card-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Panel: a floating card (bottom sheet on a phone), plain sand. It only fades in. */
+.launcher-panel { animation: launcher-panel-in 0.25s ease-out; }
+@keyframes launcher-panel-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Tabs: the indicator slides (transform only). */
+.launcher-tab-indicator { transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
+
+/* Suggestions: a row that scrolls sideways, without a scrollbar. */
+.launcher-scroll { scrollbar-width: none; }
+.launcher-scroll::-webkit-scrollbar { display: none; }
+
+/* Three quiet dots (loading): opacity only. */
+.loading-dots i { display: block; width: 6px; height: 6px; border-radius: 9999px; background: currentColor; animation: loading-dot 1.2s ease-in-out infinite; }
+.loading-dots i:nth-child(2) { animation-delay: 0.2s; }
+.loading-dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes loading-dot { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+
+/* The result of a photo search turns over like a postcard, once (the one effect of the panel). */
+.postcard { perspective: 1200px; }
+.postcard-inner { display: grid; transform-style: preserve-3d; transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
+.postcard[data-flipped] .postcard-inner { transform: rotateY(180deg); }
+.postcard-face { grid-area: 1 / 1; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.postcard-back { transform: rotateY(180deg); }
+
+/* Microphone: rings while listening. */
+.launcher-mic-on::before,
+.launcher-mic-on::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 9999px;
   border: 2px solid #0b3d6e;
   opacity: 0;
-  pointer-events: none;
-  animation: launcher-pulse 6s ease-out 3s infinite;
+  animation: launcher-ring 1.8s ease-out infinite;
 }
-@keyframes launcher-pulse {
-  0% { transform: scale(1); opacity: 0.55; }
-  30%, 100% { transform: scale(1.35); opacity: 0; }
-}
-.composer-panel { animation: panel-in 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
-@keyframes panel-in { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+.launcher-mic-on::after { animation-delay: 0.9s; }
+@keyframes launcher-ring { from { transform: scale(1); opacity: 0.6; } to { transform: scale(1.9); opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
-  .composer-launcher::after, .composer-panel { animation: none; }
+  .launcher::after,
+  .launcher-card,
+  .launcher-panel,
+  .launcher-mic-on::before,
+  .launcher-mic-on::after,
+  .loading-dots i { animation: none; }
+  .launcher-tab-indicator,
+  .postcard-inner { transition: none; }
+  .launcher-leaf { transition: none; }
+  .launcher:hover .launcher-leaf-l,
+  .launcher:focus-visible .launcher-leaf-l,
+  .launcher:hover .launcher-leaf-r,
+  .launcher:focus-visible .launcher-leaf-r { transform: none; }
 }

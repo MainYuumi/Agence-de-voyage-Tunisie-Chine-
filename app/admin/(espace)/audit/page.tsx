@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireAdminPage } from "@/lib/admin";
 
@@ -46,19 +47,35 @@ const ACTIONS: Record<string, string> = {
 };
 
 const PAGE = 100;
+type Params = { action?: string; qui?: string; du?: string; au?: string; page?: string };
 
-export default async function AuditPage({ searchParams }: { searchParams: Promise<{ action?: string; page?: string }> }) {
+/** `YYYY-MM-DD` that is a real date, else undefined. */
+const day = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) ? v : undefined);
+
+export default async function AuditPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireAdminPage();
   const sp = await searchParams;
-  const action = sp.action && sp.action in ACTIONS ? sp.action : undefined;
+  // Every filter is read and validated here; the query is filtered by the database, never in the browser.
+  const action = sp.action && /^[a-z0-9.]{1,60}$/.test(sp.action) ? sp.action : undefined;
+  const qui = sp.qui?.trim().slice(0, 120) || undefined;
+  const du = day(sp.du);
+  const au = day(sp.au);
   const page = Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1);
-  const where = action ? { action } : {};
+  // Days are Tunis days (UTC+1 all year since 2009).
+  const createdAt = du || au ? { ...(du ? { gte: new Date(`${du}T00:00:00+01:00`) } : {}), ...(au ? { lte: new Date(`${au}T23:59:59.999+01:00`) } : {}) } : undefined;
+  const where = {
+    ...(action ? { action } : {}),
+    ...(qui ? { actorEmail: { contains: qui, mode: "insensitive" as const } } : {}),
+    ...(createdAt ? { createdAt } : {}),
+  };
+  const filtered = Object.keys(where).length > 0;
   const [entries, total] = await Promise.all([
     prisma.auditLog.findMany({ where, orderBy: { createdAt: "desc" }, take: PAGE, skip: (page - 1) * PAGE }),
     prisma.auditLog.count({ where }),
   ]);
   const fmt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "medium", timeZone: "Africa/Tunis" });
-  const href = (p: number) => `/admin/audit?${new URLSearchParams({ ...(action ? { action } : {}), page: String(p) })}`;
+  const href = (p: number) => `/admin/audit?${new URLSearchParams({ ...(action ? { action } : {}), ...(qui ? { qui } : {}), ...(du ? { du } : {}), ...(au ? { au } : {}), page: String(p) })}`;
+  const options = action && !(action in ACTIONS) ? { ...ACTIONS, [action]: action } : ACTIONS;
 
   return (
     <div className="space-y-8">
@@ -77,16 +94,39 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           </label>
           <select id="action" name="action" defaultValue={action ?? ""} className="field mt-2">
             <option value="">Toutes</option>
-            {Object.entries(ACTIONS).map(([k, v]) => (
+            {Object.entries(options).map(([k, v]) => (
               <option key={k} value={k}>
                 {v}
               </option>
             ))}
           </select>
         </div>
+        <div>
+          <label htmlFor="qui" className="field-label">
+            Qui (email)
+          </label>
+          <input id="qui" name="qui" type="search" defaultValue={qui ?? ""} maxLength={120} className="field mt-2" />
+        </div>
+        <div>
+          <label htmlFor="du" className="field-label">
+            Du
+          </label>
+          <input id="du" name="du" type="date" defaultValue={du ?? ""} className="field mt-2" />
+        </div>
+        <div>
+          <label htmlFor="au" className="field-label">
+            Au
+          </label>
+          <input id="au" name="au" type="date" defaultValue={au ?? ""} className="field mt-2" />
+        </div>
         <button type="submit" className="btn btn-outline">
           Filtrer
         </button>
+        {filtered ? (
+          <Link href="/admin/audit" className="link-line pb-3 text-sm">
+            Tout afficher
+          </Link>
+        ) : null}
       </form>
       <div className="overflow-x-auto border border-rule bg-surface">
         <table className="w-full min-w-[760px] text-sm">
@@ -103,7 +143,16 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
             {entries.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-4 py-10 text-center text-muted">
-                  Aucune entrée.
+                  {filtered ? (
+                    <>
+                      Aucune entrée pour ce filtre.{" "}
+                      <Link href="/admin/audit" className="link-line">
+                        Tout afficher
+                      </Link>
+                    </>
+                  ) : (
+                    "Aucune entrée."
+                  )}
                 </td>
               </tr>
             ) : (

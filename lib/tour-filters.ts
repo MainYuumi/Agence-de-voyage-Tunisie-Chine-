@@ -7,10 +7,15 @@ export type TourFilterValues = {
   duration?: string; // short | medium | long
   budget?: string; // low | mid | high
   sort?: string; // featured | price-asc | price-desc | duration
+  /** Only these circuits (`?circuits=a,b`), from the photo search of the launcher panel. */
+  slugs?: string[];
+  /** Name of the place they lead to (`?lieu=`), shown above the list; not a filter by itself. */
+  place?: string;
 };
 
 /** What the filters need to know about a tour (plain data: safe to send to the browser). */
 export type TourFacts = {
+  slug?: string;
   region: string;
   theme: string;
   /** Comma-separated SEASONS (empty = no indication). */
@@ -31,7 +36,14 @@ export function parseTourFilters(params: URLSearchParams): TourFilterValues {
     const v = params.get(name);
     return v && allowed.includes(v) ? v : undefined;
   };
+  const slugs = (params.get("circuits") ?? "")
+    .split(",")
+    .filter((x) => /^[a-z0-9-]{1,80}$/.test(x))
+    .slice(0, 20);
+  const place = (params.get("lieu") ?? "").trim().slice(0, 80);
   return {
+    slugs: slugs.length ? slugs : undefined,
+    place: slugs.length && place ? place : undefined,
     region: one("region", REGIONS),
     theme: one("theme", THEMES),
     season: one("season", SEASONS),
@@ -42,6 +54,7 @@ export function parseTourFilters(params: URLSearchParams): TourFilterValues {
 }
 
 function matches(t: TourFacts, f: TourFilterValues): boolean {
+  if (f.slugs && !f.slugs.includes(t.slug ?? "")) return false;
   // A region also lists the grand tour that crosses all three.
   if (f.region && t.region !== f.region && t.region !== "TROIS") return false;
   if (f.theme && t.theme !== f.theme) return false;

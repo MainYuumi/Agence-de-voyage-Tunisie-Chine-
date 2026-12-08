@@ -164,7 +164,7 @@ Pas de chatbot. L'IA ne fait que **comprendre** (critères structurés, ou lieu 
   `AI_MODEL`, `AI_BASE_URL` (validées dans `lib/env.ts`, documentées dans `.env.example`). **Sans `AI_API_KEY` tout est masqué** : lien d'en-tête,
   section d'accueil, sitemap, `/composer`, `/recherche-photo` et `/api/ai/photo` en 404. `fake` (`lib/ai/fake.ts`) : tests automatisés, refusé en
   production. Fournisseurs : `lib/ai/provider.ts` (interface `AiProvider`, `getProvider()`), erreurs journalisées sans contenu.
-- Lanceur flottant `components/ai/ComposerLauncher.tsx` (layout `[locale]`, seulement si `aiEnabled()`) : remplace la section d'accueil ; pages exclues et décalage au-dessus de la barre mobile des fiches dans `lib/composer-launcher.ts` ; panneau latéral 440 px / plein écran, la phrase part via `HANDOFF_KEY` vers `/composer` (rien d'IA dans le panneau). Toute nouvelle barre fixe en bas d'écran doit être ajoutée à `hasBottomBar`.
+- Lanceur flottant `components/ai/ComposerLauncher.tsx` (layout `[locale]`, seulement si `aiEnabled()`) : remplace la section d'accueil ; pages exclues et décalage au-dessus de la barre mobile des fiches dans `lib/composer-launcher.ts` ; arche (deux battants qui s'entrouvrent), carte d'invitation (6 s, `localStorage` à la fermeture), panneau 480 px / feuille du bas, photo réservée `LAUNCHER_PHOTO`, la phrase part via `HANDOFF_KEY` vers `/composer` (rien d'IA dans le champ texte). La carte photo ouvre l'étape `LauncherPhotoSearch` dans le même panneau : mêmes requête et limite que `/recherche-photo` (`components/ai/photo-upload.ts` → `POST /api/ai/photo`, pas de Turnstile sur cette route), 8 Mo côté navigateur (réduite avant l'envoi), « passe par » = `through` (photo du lieu précis), sinon `nearby` ; le catalogue lit `?circuits=a,b&lieu=X` (`parseTourFilters`, `TourFacts.slug`). Le faux fournisseur reconnaît des images de largeur 600 (Douz), 601 (Sidi Bou Saïd, aucun circuit) et 602 (rien). Toute nouvelle barre fixe en bas d'écran doit être ajoutée à `hasBottomBar`.
 - Page `/composer` (refonte « lettre → carnet ») : `components/ai/Letter.tsx` (lettre + cartes postales, bouton jamais `disabled`), `TripComposer.tsx` (carnet : `JourneyMap`, billet `.ticket-top/.ticket-bottom` collant, panneau `<details>` « Affiner mon voyage », frise verticale `ol[aria-label]`, barre `data-testid="ticket-bar"` sur téléphone). Carte : `components/map/JourneyMap.tsx` + `lib/map/route.ts` (trajet toujours sur la terre, test `tests/unit/route.test.ts`) ; plus de Leaflet dans le composeur. Photos des cartes postales réservées (`lib/composer-postcards.ts`, `lib/photo-usage.ts`). `HANDOFF_KEY` vit dans `components/ai/handoff.ts` (l'accueil n'importe pas tout le composeur).
 - Composeur : `understandWish` (`lib/actions/ai.ts`) → `sanitizeDescription` → fournisseur → `parseCriteria` (zod, `lib/ai/criteria.ts`) →
   `paramsFromCriteria`. Assemblage dans `lib/ai/compose.ts` (`composeTrip`, **pur et déterministe**, importé aussi par le navigateur : les curseurs
@@ -244,24 +244,18 @@ Expérience 3D (CSS 3D transforms + Framer Motion, Three.js seulement si nécess
   (arc, clous en motifs, heurtoir) sur un mur blanchi à la chaux texturé (grain + enduit irrégulier
   en `feTurbulence`, découpé autour de l'embrasure par un masque), sol de terrasse, deux jasmins
   grimpants sortant de pots en terre cuite (`DoorJasmine.tsx` : tiges SVG + photos détourées, placements
-  à graine fixe arrondis) et quelques fleurs qui tombent. À chaque chargement complet (première
-  visite et rechargement, toutes pages) et à chaque navigation interne, en overlay sur la page déjà rendue. La porte reste
+  à graine fixe arrondis) et quelques fleurs qui tombent. Une seule fois par session
+  de navigateur (`sessionStorage` « door-seen », posé par `INTRO_BOOT_SCRIPT`) : à la première arrivée, jamais sur un rechargement ni une navigation interne, en overlay sur la page déjà rendue. La porte reste
   immobile ~1 s puis s'ouvre seule (clic, scroll ou clavier l'ouvrent plus tôt) : battants
   rotateY ±105°, perspective 1600px, 1,6 s cubic-bezier(0.65, 0, 0.35, 1), lumière chaude dans
   l'embrasure, puis fondu de 0,8 s pendant que `#main` passe de scale 1.04 à 1. L'ouverture attend
   aussi un fil principal calme (aucune tâche longue depuis 300 ms, plafond 6 s après le premier
   rendu) pour ne pas croiser l'hydratation. Bouton « Passer ». Désactivée si `prefers-reduced-motion`.
-- Entre deux pages : la même porte complète (décor compris). Au clic sur un lien interne, elle apparaît
-  en fondu sur la page courante, la navigation se fait derrière, puis elle s'ouvre (version courte, ci-dessous). Liens internes uniquement (pas les ancres ni les changements de query sur la
-  même page, ni retour/avant, ni `/admin`, `/api`) ; `data-no-transition` sur un lien l'exclut.
-  Pas de battants bleus unis (refusés). Entre deux pages, version courte (`data-mode="nav"`,
-  `html[data-intro-nav]`) : la navigation part au clic, la porte apparaît en 0,25 s, s'ouvre dès que la
-  nouvelle page est peinte (sans immobilité), battants en 0,85 s, fondu 0,45 s ; page préchargée en entier
-  au survol (`router.prefetch` kind full, sauf compte / réservation / connexion). Mesuré en production :
-  clic → ouverture 0,4 à 0,7 s, ouverture ~0,95 s à ~60 images/s. Entre deux passages, l'overlay reste
-  dessiné mais transparent et `inert` (avec `display: none` il mettait 400 à 650 ms à réapparaître),
-  fleurs qui tombent en pause. Le mur passe au-dessus des battants et masque ce qui dépasse du cadre
-  (pas de clip arrondi sur du contenu 3D) ; l'anneau de focus est dessiné au-dessus du mur.
+- Aucune porte entre deux pages : `DoorIntro` n'intercepte aucun lien et n'appelle jamais `router.push/replace`
+  (l'ancienne porte de navigation annulait parfois la navigation quand on cliquait « Passer »). « Passer » ferme
+  seulement la porte. Pas de battants bleus unis (refusés). Entre deux passages l'overlay est `display: none` ; le mur
+  passe au-dessus des battants et masque ce qui dépasse du cadre (pas de clip arrondi sur du contenu 3D) ;
+  l'anneau de focus est dessiné au-dessus du mur. Test : `tests/e2e/intro.spec.ts`.
 - Cartes de circuits : photo dans une arche de Sidi Bou Saïd (`ArchPhoto` / `ArchCard`),
   passe-partout = trait `#0B3D6E` de 1 px décalé de 8 px, même hauteur pour toutes, alignées en
   haut. Survol : zoom lent (1.06, 800 ms), voile sombre en bas avec « Découvrir le circuit → ».
@@ -337,6 +331,12 @@ sinon 12 h (callback `jwt`). Ces pages sont hors sitemap (noindex).
 
 ## Espace client (/compte)
 Layout `app/[locale]/compte/layout.tsx` : bannière en arche (photo `accountBanner`, réservée à la page : `lib/composer-postcards.ts`, `lib/photo-usage.ts`), salutation `firstName(...)`, `AccountNav` (pastilles, vrais liens, `aria-current`). Page réservations : carte d'embarquement (`.pass-main` / `.pass-stub`, `TourMiniMap` serveur réutilise `lib/map/route.ts`), `BookingTimeline` (`bookingStep`). Noms : toujours `formatPersonName` / `initials` / `firstName` (`lib/person-name.ts`, test unitaire), à réutiliser dans `/admin`. Toute photo ajoutée : `scripts/geo/fetch-photos.py` + `lib/images.ts` + `docs/credits.md`.
+
+## Fiche circuit (/circuits/[slug])
+Sections de texte sur `.tour-panel` (fond uni `#FBF8F3`), titres `.tour-heading`, programme `ProgrammeAccordion` en frise (`.tour-timeline`, `.tour-day`, grand numéro 48-56 px) ; styles dans `app/[locale]/circuits/[slug]/tour-detail.css`. Photo d'un jour : `getDayPhotos` (`lib/photo-usage.ts`), jamais une photo déjà utilisée ailleurs, sinon aucune. Le bouton flottant (`data-compact`) est une arche de 64 px : à gauche dès 1024 px, au-dessus de la barre mobile en dessous et masqué quand `#reserver` est à l'écran : ne jamais le laisser recouvrir le formulaire (`tests/e2e/tour-page.spec.ts`).
+
+## Panneau « Composer mon voyage » (bouton flottant)
+`ComposerLauncher.tsx` (bouton, carte d'invitation, dialogue) + `LauncherPanel.tsx` (onglets Écrire / Parler / Photo, pilule de saisie, suggestions) + `LauncherPhotoSearch.tsx` (polaroïd, carte postale). Carte flottante de 460 px sur ordinateur, feuille du bas sur téléphone, fond sable uni. **Un seul effet marquant : la carte postale du résultat photo.** Interdits : texte qui s'écrit seul, zoom sur la photo, porte à l'ouverture, carte qui se dessine ; chargement = trois points (`Dots`). Animations en `transform` / `opacity`, coupées avec `prefers-reduced-motion`. Les 3 photos des suggestions (`SUGGESTION_PHOTOS`) sont réservées au panneau (`lib/photo-usage.ts`).
 
 ## Éditeur du back-office
 Circuits, expériences et articles partagent `components/admin/editor/` : onglets de langue (`lang.tsx`, un seul onglet,

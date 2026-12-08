@@ -1,6 +1,6 @@
 import "./load-env";
 import { spawnSync } from "node:child_process";
-import { COMPANY_FIXTURE, KONNECT_URL } from "../tests/support/constants";
+import { COMPANY_FIXTURE, KONNECT_URL, TURNSTILE_TEST_KEYS } from "../tests/support/constants";
 
 /**
  * `npm run build:e2e`: production build for the end-to-end tests (playwright.config.ts). The site address,
@@ -14,6 +14,8 @@ const env = {
   DEMO_MODE: "true",
   NEXT_DIST_DIR: ".next-e2e",
   ...COMPANY_FIXTURE,
+  // Official test keys, whatever .env holds: the widget in the build always passes.
+  ...TURNSTILE_TEST_KEYS,
   DATABASE_URL: process.env.DATABASE_URL_TEST ?? process.env.DATABASE_URL,
   DIRECT_URL: process.env.DATABASE_URL_TEST ?? process.env.DIRECT_URL,
   SENTRY_DSN: "",

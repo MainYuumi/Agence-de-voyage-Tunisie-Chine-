@@ -13,13 +13,21 @@ import { MIN_LEAD_DAYS } from "@/lib/constants";
 import { onlineBooking } from "@/lib/payments";
 import { RichText } from "@/components/ui/RichText";
 import { addDays, formatEur, pad2, splitLines, toDateInput, todayUtc } from "@/lib/format";
-import { photoSrc, pickUnused, resolvePhoto } from "@/lib/images";
+import { creditLine, photoSrc, pickUnused, resolvePhoto } from "@/lib/images";
+import { getDayPhotos } from "@/lib/photo-usage";
+import "./tour-detail.css";
 import { pick, tr } from "@/lib/localized";
 import { getOtherTours, getPublishedTourSlugs, getTourBySlug } from "@/lib/queries";
 import { routing } from "@/i18n/routing";
 import { SITE_URL, buildMetadata, localePath, jsonLdString } from "@/lib/site";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
+
+/** A day's photo, ready for the accordion: source, text in the page language, credit. */
+function dayPhoto(ref: string, locale: string) {
+  const p = resolvePhoto(ref);
+  return p ? { src: p.src, alt: pick(p.alt, locale), credit: creditLine(p.credit), place: pick(p.place, locale) } : undefined;
+}
 
 /** The earliest bookable date moves with the calendar: rebuilt at least once an hour (and when the admin saves). */
 export const revalidate = 3600;
@@ -49,12 +57,13 @@ export default async function TourPage({ params }: Props) {
   const tour = await getTourBySlug(slug);
   if (!tour) notFound();
 
-  const [t, c, regions, themes, others] = await Promise.all([
+  const [t, c, regions, themes, others, dayPhotos] = await Promise.all([
     getTranslations({ locale, namespace: "tour" }),
     getTranslations({ locale, namespace: "common" }),
     getTranslations({ locale, namespace: "regions" }),
     getTranslations({ locale, namespace: "themes" }),
     getOtherTours(tour),
+    getDayPhotos(tour.slug),
   ]);
 
   const title = tr(tour, "title", locale);
@@ -145,11 +154,11 @@ export default async function TourPage({ params }: Props) {
       <div className="container-x mt-20 grid gap-16 lg:grid-cols-12 lg:gap-10">
         <div className="space-y-24 lg:col-span-7 md:space-y-32">
           {/* Overview */}
-          <section aria-labelledby="overview-title">
-            <p className="eyebrow">
+          <section aria-labelledby="overview-title" className="tour-panel">
+            <h2 className="tour-heading">
               <span className="index-num mr-4">01</span>
               <span id="overview-title">{t("overview")}</span>
-            </p>
+            </h2>
             <div className="prose-editorial reveal mt-8 text-lg leading-relaxed">
               <RichText text={tr(tour, "description", locale)} />
             </div>
@@ -190,11 +199,11 @@ export default async function TourPage({ params }: Props) {
           ) : null}
 
           {/* Programme */}
-          <section aria-labelledby="programme-title">
-            <p className="eyebrow">
+          <section aria-labelledby="programme-title" className="tour-panel">
+            <h2 className="tour-heading">
               <span className="index-num mr-4">02</span>
               <span id="programme-title">{t("programme")}</span>
-            </p>
+            </h2>
             <div className="mt-4">
               <ProgrammeAccordion
                 days={tour.days.map((d) => ({
@@ -203,24 +212,25 @@ export default async function TourPage({ params }: Props) {
                   title: tr(d, "title", locale),
                   description: tr(d, "description", locale),
                   place: d.place,
+                  photo: dayPhotos[d.id] ? dayPhoto(dayPhotos[d.id], locale) : undefined,
                 }))}
               />
             </div>
           </section>
 
           {/* Map */}
-          <section aria-labelledby="map-title">
-            <p className="eyebrow">
+          <section aria-labelledby="map-title" className="tour-panel">
+            <h2 className="tour-heading">
               <span className="index-num mr-4">03</span>
               <span id="map-title">{t("map")}</span>
-            </p>
+            </h2>
             <div className="mt-8">
               <RouteMap
                 label={t("mapLabel")}
                 stops={tour.days.map((d) => ({ lat: d.lat, lng: d.lng, label: d.place, index: pad2(d.dayNumber) }))}
               />
             </div>
-            <ol className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+            <ol className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink">
               {tour.days.map((d) => (
                 <li key={d.id}>
                   <span className="index-num mr-2">{pad2(d.dayNumber)}</span>
@@ -232,11 +242,11 @@ export default async function TourPage({ params }: Props) {
 
           {/* Gallery: offset, mixed sizes */}
           {gallery.length > 0 ? (
-            <section aria-labelledby="gallery-title">
-              <p className="eyebrow">
+            <section aria-labelledby="gallery-title" className="tour-panel">
+              <h2 className="tour-heading">
                 <span className="index-num mr-4">04</span>
                 <span id="gallery-title">{t("gallery")}</span>
-              </p>
+              </h2>
               <div className="mt-8 grid grid-cols-6 gap-4 md:gap-6">
                 {gallery.map((img, i) => {
                   const spans = ["col-span-6", "col-span-6 sm:col-span-3 sm:mt-16", "col-span-6 sm:col-span-3"];
@@ -258,9 +268,9 @@ export default async function TourPage({ params }: Props) {
           ) : null}
 
           {/* Included / not included */}
-          <section className="grid gap-12 md:grid-cols-2" aria-label={`${t("included")} / ${t("excluded")}`}>
+          <section className="tour-panel grid gap-12 md:grid-cols-2" aria-label={`${t("included")} / ${t("excluded")}`}>
             <div>
-              <h2 className="eyebrow">{t("included")}</h2>
+              <h2 className="tour-heading tour-heading-sm">{t("included")}</h2>
               <ul className="mt-6 divide-y divide-rule border-y border-rule">
                 {splitLines(tr(tour, "included", locale)).map((line, i) => (
                   <li key={i} className="flex gap-3 py-3 text-[0.95rem]">
@@ -271,10 +281,10 @@ export default async function TourPage({ params }: Props) {
               </ul>
             </div>
             <div>
-              <h2 className="eyebrow">{t("excluded")}</h2>
+              <h2 className="tour-heading tour-heading-sm">{t("excluded")}</h2>
               <ul className="mt-6 divide-y divide-rule border-y border-rule">
                 {splitLines(tr(tour, "excluded", locale)).map((line, i) => (
-                  <li key={i} className="flex gap-3 py-3 text-[0.95rem] text-muted">
+                  <li key={i} className="flex gap-3 py-3 text-[0.95rem] text-ink">
                     <Minus size={16} strokeWidth={1.25} className="mt-1 shrink-0" aria-hidden />
                     {line}
                   </li>
@@ -284,18 +294,18 @@ export default async function TourPage({ params }: Props) {
           </section>
 
           {/* Accommodation */}
-          <section aria-labelledby="stay-title">
-            <p className="eyebrow">
+          <section aria-labelledby="stay-title" className="tour-panel">
+            <h2 className="tour-heading">
               <span className="index-num mr-4">05</span>
               <span id="stay-title">{t("accommodations")}</span>
-            </p>
+            </h2>
             <ul className="mt-8 border-t border-rule">
               {splitLines(tr(tour, "accommodations", locale)).map((line, i) => {
                 const [place, ...rest] = line.split("·");
                 return (
                   <li key={i} className="grid gap-1 border-b border-rule py-5 sm:grid-cols-[12rem_1fr] sm:gap-6">
                     <span className="font-serif text-xl">{place.trim()}</span>
-                    <span className="text-muted">{rest.join("·").trim()}</span>
+                    <span className="text-ink/85">{rest.join("·").trim()}</span>
                   </li>
                 );
               })}
@@ -304,7 +314,7 @@ export default async function TourPage({ params }: Props) {
 
             {lodgings.length > 0 ? (
               <div className="mt-14">
-                <h3 className="font-serif text-2xl">{t("whereToSleep")}</h3>
+                <h3 className="tour-heading tour-heading-sm">{t("whereToSleep")}</h3>
                 <ul className="mt-6 border-t border-rule">
                   {lodgings.map((l) => (
                     <li key={l.id} className="grid gap-2 border-b border-rule py-5 sm:grid-cols-[12rem_1fr] sm:gap-6">
@@ -315,7 +325,7 @@ export default async function TourPage({ params }: Props) {
                         </p>
                       </div>
                       <div>
-                        <p className="text-muted">{pick({ zh: l.descriptionZh, fr: l.descriptionFr, en: l.descriptionEn }, locale)}</p>
+                        <p className="text-ink/85">{pick({ zh: l.descriptionZh, fr: l.descriptionFr, en: l.descriptionEn }, locale)}</p>
                         <p className="mt-2 text-sm">
                           {t("lodgingNights", { days: l.nights.join(", ") })}
                           {l.website ? (
@@ -338,7 +348,7 @@ export default async function TourPage({ params }: Props) {
 
         {/* Sticky booking form */}
         <aside id="reserver" className="scroll-mt-24 lg:col-span-4 lg:col-start-9">
-          <div className="lg:sticky lg:top-28">
+          <div className="tour-booking lg:sticky lg:top-28">
             <BookingWidget
               tour={{ slug: tour.slug, priceEur: tour.priceEur, singleSupplementEur: tour.singleSupplementEur, durationDays: tour.durationDays }}
               minDate={minDate}
@@ -350,9 +360,12 @@ export default async function TourPage({ params }: Props) {
       </div>
 
       {/* Small screens: the form sits low on the page, so a slim bar links to it. */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-rule bg-sand px-5 py-3 lg:hidden">
-        <p className="text-sm">
-          <span className="text-muted">{c("from")}</span> <span className="font-serif text-xl">{formatEur(tour.priceEur, locale)}</span>
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-blue-deep/30 bg-surface px-5 py-3 shadow-[0_-6px_18px_-10px_rgba(11,61,110,0.35)] lg:hidden">
+        <p className="text-sm leading-tight">
+          <span className="block text-xs text-muted">
+            {c("from")} · {c("perPerson")}
+          </span>
+          <span className="font-serif text-2xl text-ink">{formatEur(tour.priceEur, locale)}</span>
         </p>
         <a href="#reserver" className="btn btn-primary btn-sm">
           {t("bookNow")}

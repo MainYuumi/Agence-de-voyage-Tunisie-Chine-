@@ -1599,6 +1599,18 @@ export const PHOTOS = {
       en: "Panorama of Sidi Bou Said, its white houses and blue shutters",
     },
   },
+  launcherAlley: {
+    src: c("launcher-alley"),
+    width: 1800,
+    height: 1350,
+    credit: "Cimoi · CC BY-SA 3.0 / Wikimedia Commons",
+    place: { zh: "西迪布赛义德", fr: "Sidi Bou Saïd", en: "Sidi Bou Said" },
+    alt: {
+      zh: "西迪布赛义德的白墙小巷，蓝色窗棂与台阶",
+      fr: "Une ruelle blanchie à la chaux de Sidi Bou Saïd, ses fenêtres bleues et ses marches",
+      en: "A whitewashed lane in Sidi Bou Said, with blue window grilles and steps",
+    },
+  },
 } satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof PHOTOS;

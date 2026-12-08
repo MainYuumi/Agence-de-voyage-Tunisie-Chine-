@@ -53,6 +53,7 @@ PHOTOS = {
  "postcardGhilane": ("postcard-ghilane", "Ksar Ghilane, Tunisia (Unsplash).jpg"),
  "postcardSbeitla": ("postcard-sbeitla", "Trois temples de Sbeitla.jpg"),
  "postcardHammamet": ("postcard-hammamet", "Plage de Hammamet, septembre 2013.jpg"),
+ "launcherAlley": ("launcher-alley", "Ruelle Sidi Bou Said.JPG"),
 }
 strip = lambda s: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s or "")).strip()
 def fetch(url, tries=6):

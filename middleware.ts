@@ -58,7 +58,8 @@ const guarded = auth((req) => {
     return withCsp(NextResponse.next({ request: { headers } }), csp);
   }
 
-  // Account and booking: signed-in visitors only.
+  // Account and booking: signed-in visitors only; an admin who has not given the second factor is not signed in.
+  if (session?.user?.mfaPending) return NextResponse.redirect(new URL("/admin/2fa", req.nextUrl));
   if (!session?.user) {
     const prefix = pathname.match(LOCALE_PREFIX)?.[0] ?? "";
     const url = new URL(`${prefix}/connexion`, req.nextUrl);

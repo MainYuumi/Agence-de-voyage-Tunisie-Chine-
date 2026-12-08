@@ -27,6 +27,14 @@ test("code par email : rien n'est accessible avant, mauvais code refusé, bon co
   await page.goto("/admin/reservations");
   await expect(page).toHaveURL(/\/admin\/2fa$/);
   expect((await page.request.get("/api/admin/reservations")).status()).toBe(403);
+  // Not signed in elsewhere either: the account area sends back to the second step, the sign-in page shows its form,
+  // and the header does not offer « Administration ».
+  await page.goto("/compte");
+  await expect(page).toHaveURL(/\/admin\/2fa$/);
+  await page.goto("/connexion");
+  await expect(page.locator("#email, input[type='email']").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Administration" })).toHaveCount(0);
+  await page.goto("/admin/2fa");
 
   const wrong = code === "000000" ? "111111" : "000000";
   await page.locator("#mfa-code").fill(wrong);
@@ -137,4 +145,59 @@ test("cinq mauvais essais annulent le code ; codes de secours si l'email est ina
   await page.locator("#mfa-code").fill(backup);
   await page.getByRole("button", { name: "Valider" }).click();
   await expect(page).toHaveURL(/\/admin$/);
+});
+
+test("journal d'audit : le filtre par action s'applique côté serveur, le menu garde son choix, une action absente affiche un message vide", async ({ page }) => {
+  const before = adminCodeCount();
+  await signIn(page, DEMO_ADMIN.email, DEMO_ADMIN.password, "/connexion?callbackUrl=/admin");
+  await page.locator("#mfa-code").fill(await adminCodeAfter(before));
+  await page.getByRole("button", { name: "Valider" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await db.auditLog.deleteMany({ where: { action: "auth.password.reset" } });
+
+  // Unfiltered: the sign-in produced several kinds of entries.
+  await page.goto("/admin/audit", { waitUntil: "load" });
+  const rows = page.locator("tbody tr");
+  expect(await rows.count()).toBeGreaterThan(1);
+  const all = await rows.count();
+
+  // An action that is present: only those rows, the menu keeps its value, the address is shareable.
+  await page.locator("#action").selectOption("auth.2fa.code.sent");
+  await page.getByRole("button", { name: "Filtrer" }).click();
+  await expect(page).toHaveURL(/\/admin\/audit\?.*action=auth\.2fa\.code\.sent/);
+  await expect(page.locator("#action")).toHaveValue("auth.2fa.code.sent");
+  const texts = await rows.allInnerTexts();
+  expect(texts.length).toBeGreaterThan(0);
+  for (const t of texts) expect(t).toContain("Code de connexion envoyé par email");
+  expect(texts.length).toBeLessThan(all);
+  await page.reload({ waitUntil: "load" });
+  await expect(page.locator("#action")).toHaveValue("auth.2fa.code.sent");
+
+  // An action with no entry: a message and a link, never the full list.
+  await page.locator("#action").selectOption("auth.password.reset");
+  await page.getByRole("button", { name: "Filtrer" }).click();
+  await expect(page).toHaveURL(/action=auth\.password\.reset/);
+  await expect(page.getByText("Aucune entrée pour ce filtre")).toBeVisible();
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await expect(page.locator("tbody").getByRole("link", { name: "Tout afficher" })).toHaveAttribute("href", "/admin/audit");
+  await expect(page.locator("#action")).toHaveValue("auth.password.reset");
+  await page.locator("tbody").getByRole("link", { name: "Tout afficher" }).click();
+  await expect(page).toHaveURL(/\/admin\/audit$/);
+  expect(await page.locator("tbody tr").count()).toBe(all);
+
+  // An unknown value in the address never shows the full list.
+  await page.goto("/admin/audit?action=nope.nothing", { waitUntil: "load" });
+  await expect(page.getByText("Aucune entrée pour ce filtre")).toBeVisible();
+
+  // By person and by period (Tunis days).
+  await page.goto(`/admin/audit?qui=${encodeURIComponent(DEMO_ADMIN.email.toUpperCase())}`, { waitUntil: "load" });
+  expect(await page.locator("tbody tr").count()).toBeGreaterThan(0);
+  await expect(page.locator("#qui")).toHaveValue(DEMO_ADMIN.email.toUpperCase());
+  await page.goto("/admin/audit?qui=personne-inconnue", { waitUntil: "load" });
+  await expect(page.getByText("Aucune entrée pour ce filtre")).toBeVisible();
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Tunis" }).format(new Date());
+  await page.goto(`/admin/audit?du=${today}&au=${today}`, { waitUntil: "load" });
+  expect(await page.locator("tbody tr").count()).toBe(all);
+  await page.goto("/admin/audit?du=2001-01-01&au=2001-01-02", { waitUntil: "load" });
+  await expect(page.getByText("Aucune entrée pour ce filtre")).toBeVisible();
 });

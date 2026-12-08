@@ -84,6 +84,7 @@ export default async function ToursPage({ params }: Props) {
   // Each row is built here, once; the browser only filters, sorts and numbers them (TourCatalogue).
   const tours: CatalogueTour[] = all.map((tour) => ({
     id: tour.id,
+    slug: tour.slug,
     region: tour.region,
     theme: tour.theme,
     seasons: tour.seasons,

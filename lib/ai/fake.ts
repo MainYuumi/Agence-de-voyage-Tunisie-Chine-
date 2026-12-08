@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { criteriaFromText } from "./keywords";
 import type { AiProvider, AiRequest } from "./provider";
 
@@ -23,9 +24,21 @@ function photoAnswer(user: string): string {
   return JSON.stringify({ placeType: "desert", matches });
 }
 
+/**
+ * Test pictures told apart by their width (the browser keeps small pictures as they are): 600 px = Douz, sure, then
+ * Tozeur; 601 px = Thuburbo Majus, sure (no circuit goes through it); 602 px = nothing recognised. Any other width: the default above.
+ */
+async function knownPhotoAnswer(image: { base64: string }): Promise<string | null> {
+  const width = (await sharp(Buffer.from(image.base64, "base64")).metadata()).width;
+  if (width === 600) return JSON.stringify({ placeType: "desert", matches: [{ id: "douzDune", confidence: "high" }, { id: "tozeurCamel", confidence: "low" }] });
+  if (width === 601) return JSON.stringify({ placeType: "roman", matches: [{ id: "thuburboMajus", confidence: "high" }] });
+  if (width === 602) return JSON.stringify({ placeType: "other", matches: [] });
+  return null;
+}
+
 export const fakeProvider: AiProvider = {
   async complete(request: AiRequest) {
-    if (request.image) return photoAnswer(request.user);
+    if (request.image) return (await knownPhotoAnswer(request.image)) ?? photoAnswer(request.user);
     const wish = /<wish>\n([\s\S]*?)\n<\/wish>/.exec(request.user)?.[1] ?? "";
     return composerAnswer(wish);
   },

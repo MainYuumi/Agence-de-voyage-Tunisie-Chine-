@@ -22,8 +22,8 @@ export function VisitorProvider({ children }: { children: ReactNode }) {
     let live = true;
     fetch("/api/auth/session", { credentials: "same-origin", cache: "no-store" })
       .then((res) => (res.ok ? res.json() : {}))
-      .then((s: { user?: { id?: string; name?: string | null; role?: string } }) => {
-        if (live) setVisitor(s?.user?.id ? { id: s.user.id, name: s.user.name ?? "", isAdmin: s.user.role === "ADMIN" } : null);
+      .then((s: { user?: { id?: string; name?: string | null; role?: string; mfaPending?: boolean } }) => {
+        if (live) setVisitor(s?.user?.id && !s.user.mfaPending ? { id: s.user.id, name: s.user.name ?? "", isAdmin: s.user.role === "ADMIN" } : null);
       })
       .catch(() => live && setVisitor(null));
     return () => {
